@@ -27,8 +27,9 @@
    En COURSE, des objets contre les autres :
      R ralentir (tous les autres pendant 3 s)
      F flaque d'eau (qui passe dessus glisse : immobilisé 1 s)
-     G grappin : si un adversaire est assez proche devant, on s'accroche
-       à LUI (il est ramené derrière, on prend son élan)
+     G grappin : on s'accroche au joueur devant le plus proche, quelle que
+       soit la distance (il est ramené derrière, on est projeté en avant avec
+       un petit boost) ; si on est premier, il marche comme en solo
      et le laser immobilise aussi les joueurs devant dans l'écran (1,2 s).
 
    SOLO : contre-la-montre sur 1000 blocs. Score = 166 667 / temps (s)
@@ -124,8 +125,9 @@
     if (!sac.length || !j || etat !== "jeu") return;
     const o = sac.shift();
     if (o === "grappin") {
-      // en course : un adversaire pas trop loin devant → on s'accroche à lui (il est tiré en arrière, on prend son élan)
-      const cible = mode === "course" && Object.entries(autres).filter(([, d]) => d.d > j.x && d.d - j.x < 15 * U && d.e !== "arrive").sort((a, b) => a[1].d - b[1].d)[0];
+      // en course : on s'accroche au joueur devant le plus proche, quelle que soit la distance
+      // (il est ramené derrière, on est projeté en avant avec un petit boost) ; si on est premier : comme en solo
+      const cible = mode === "course" && Object.entries(autres).filter(([, d]) => d.d > j.x && d.e !== "arrive").sort((a, b) => a[1].d - b[1].d)[0];
       if (cible) {
         liens.push({ de: X_CUBE + U / 2, dy: j.y + U / 2, vers: cible[1].d, vy: cible[1].y + U / 2, t: 0.5 });
         evenement("grappin", { cible: cible[0], d: j.x });
@@ -169,7 +171,9 @@
     if (ev.includes("portail")) { eclat(X_CUBE + U / 2, j.y + U / 2, "#ffe14d", 14); secousse = 0.1; }
     if (ev.includes("porte")) eclat(X_CUBE + U, j.y, "#3dff7a", 12);
     if (ev.includes("chute")) { eclat(X_CUBE + U / 2, j.y + U / 2, COULEURS[maCouleur], 20); secousse = 0.25; }
-    if (j.sol && Math.random() < 0.6) particules.push({ x: X_CUBE, y: j.grav < 0 ? j.y : j.y + U - 2, vx: -150, vy: -Math.random() * 60, t: 0.3, c: j.boost > 0 ? "#ff8a1f" : COULEURS[maCouleur] });
+    // vaisseau : petits jets de carrés derrière (plus nombreux quand on monte), comme le cube qui glisse au sol
+    if (j.mode === "vaisseau" && Math.random() < (appui ? 0.9 : 0.35)) particules.push({ x: X_CUBE - 2, y: j.y + U / 2 - 2 + (Math.random() - 0.5) * 8, vx: -170 - Math.random() * 60, vy: (Math.random() - 0.5) * 50 + (appui ? 40 : -20) * j.grav, t: 0.3, c: j.boost > 0 ? "#ff8a1f" : j.mini > 0 ? "#ffe14d" : COULEURS[maCouleur] });
+    if (j.sol && Math.random() < 0.6) particules.push({ x: X_CUBE, y: j.grav < 0 ? j.y : j.y + U - 2, vx: -150, vy: -Math.random() * 60, t: 0.3, c: j.boost > 0 ? "#ff8a1f" : j.mini > 0 ? "#ffe14d" : COULEURS[maCouleur] });
     temps = (performance.now() - depart) / 1000;
     if (mode === "course") {
       if (ev.includes("fini")) arriver();
@@ -339,7 +343,6 @@
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(x + U / 2, y + U / 2); ctx.rotate(rot);
-    if (monte) { ctx.fillStyle = "#ff8a1f"; ctx.beginPath(); ctx.moveTo(-U / 2, -6); ctx.lineTo(-U / 2 - 10 - Math.random() * 6, 0); ctx.lineTo(-U / 2, 6); ctx.fill(); }
     ctx.fillStyle = couleur; ctx.shadowColor = couleur; ctx.shadowBlur = 16;
     ctx.beginPath(); ctx.moveTo(U / 2 + 4, 0); ctx.lineTo(-U / 2, -U / 2 + 2); ctx.lineTo(-U / 2, U / 2 - 2); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
     ctx.fillStyle = "#05010f"; ctx.beginPath(); ctx.moveTo(U / 2 - 6, 0); ctx.lineTo(-U / 2 + 4, -U / 2 + 9); ctx.lineTo(-U / 2 + 4, U / 2 - 9); ctx.closePath(); ctx.fill();

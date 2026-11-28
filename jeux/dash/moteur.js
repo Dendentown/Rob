@@ -473,8 +473,7 @@
         if (t === "courant") {
           // COURANT D'AIR : une zone pousse le vaisseau vers le haut ou vers le bas (il faut compenser),
           // avec deux blocs en suspension à éviter
-          // courant FORT (vers le haut : relâcher fait encore descendre lentement ; vers le bas : appuyer fait encore monter)
-          const f = a() < 0.5 ? -1380 : 1680;
+          const f = a() < 0.5 ? -1100 : 1100; // force d'avant (les piques au sol et au plafond restent)
           m.courants.push({ id: m.id++, x: cx + U, w: 17 * U, y1: haut, y2: sol0, f });
           // des piques tout le long du sol et du plafond : impossible de se laisser plaquer
           for (let i = 1; i < 18; i++) { pique(m, cx + i * U, sol0); pique(m, cx + i * U, haut, true); }
@@ -1420,7 +1419,7 @@
   const ACCEL = 520;
   const VAISSEAU_MONTE = 1900, VAISSEAU_DESCEND = 1500, VAISSEAU_VMAX = 380;
   function nouveauJoueur() {
-    return { x: 0, y: yDe(0) - U, vy: 0, v: 0, sol: true, rot: 0, bouclier: false, boost: 0, lent: 0, stun: 0, inv: 0,
+    return { x: 0, y: yDe(0) - U, vy: 0, v: 0, sol: true, rot: 0, bouclier: false, boost: 0, mini: 0, lent: 0, stun: 0, inv: 0,
       anneaux: [], flaques: [], boites: [], vites: [], t: 0, recul: 0, elanT: 0, elanV: 0, tirage: null, mode: "cube", grav: 1, tenu: false, prec: false, charge: false, rebonds: 0, tapis: 0, trig: {}, attente: {}, bulles: [], lazY: {} };
   }
   // copie indépendante (pour les simulations)
@@ -1441,7 +1440,7 @@
       charge: false, rebonds: 0, tapis: 0, trig: {}, attente: {}, bulles: [], vites: [], lazY: {} });
   }
 
-  const vitesseCroisiere = (j) => vitesseBase(j.x) * (j.boost > 0 ? 1.5 : 1) * (j.lent > 0 ? 0.6 : 1) * (j.tapis > 0 ? 1.6 : j.tapis < 0 ? 0.5 : 1);
+  const vitesseCroisiere = (j) => vitesseBase(j.x) * (j.boost > 0 ? 1.5 : j.mini > 0 ? 1.3 : 1) * (j.lent > 0 ? 0.6 : 1) * (j.tapis > 0 ? 1.6 : j.tapis < 0 ? 0.5 : 1);
   const vitesseJoueur = (j) => j.v;
 
   // ---------- Pièges animés (leur état dépend du temps du joueur et de ce qu'il a déclenché) ----------
@@ -1489,7 +1488,7 @@
     j.t += dt;
     const s = j.grav; // 1 = normal, -1 = la tête en bas
     const presse = appui && !j.prec; j.prec = appui;
-    ["boost", "lent", "stun", "inv", "elanT"].forEach((k) => { if (j[k] > 0) j[k] = Math.max(0, j[k] - dt); });
+    ["boost", "mini", "lent", "stun", "inv", "elanT"].forEach((k) => { if (j[k] > 0) j[k] = Math.max(0, j[k] - dt); });
     if (j.croc) { balancer(j, m, dt, ev); if (j.croc) { if (j.x >= m.fin) ev.push("fini"); return ev; } }
     // scies et pendules synchronisés : ils démarrent quand le joueur arrive à o.dist pixels
     for (const o of m.scies) if (o.sync && j.trig[o.id] == null && o.x - j.x < o.dist) j.trig[o.id] = j.t;
@@ -1505,7 +1504,7 @@
     if (j.tirage) { // tiré par le grappin vers un adversaire : accélération croissante
       const q = j.tirage; q.t += dt; const f = Math.min(1, q.t / q.d);
       j.v = q.v0 + (q.vmax - q.v0) * f * f;
-      if (f >= 1) { j.elanV = q.vmax; j.elanT = ELAN_DUREE; j.tirage = null; ev.push("lache"); }
+      if (f >= 1) { j.elanV = q.vmax; j.elanT = ELAN_DUREE; j.mini = PETIT_BOOST; j.tirage = null; ev.push("lache"); }
     }
     const vaisseau = j.mode === "vaisseau";
     if (vaisseau) { /* le vaisseau ne saute pas : appuyer = monter, relâcher = descendre */ }
@@ -1698,23 +1697,22 @@
   // le cube part en arrière du point d'accroche et accélère en descendant : vitesse MAXIMALE au point
   // le plus bas. Tant qu'on garde le bouton appuyé, on continue de se balancer ; en le lâchant, le cube
   // part avec sa vitesse du moment, qu'il GARDE pendant 1 s.
-  const BALANCE_DEPART = -0.75, BALANCE_LEVAGE = 0.12, BALANCE_MAX = 3, ELAN_DUREE = 1;
+  const BALANCE_DEPART = -0.75, BALANCE_LEVAGE = 0.12, BALANCE_MAX = 3, ELAN_DUREE = 1, PETIT_BOOST = 1;
   function accrocher(j, m) {
     const s = j.grav, cx = j.x + U / 2, cy = j.y + U / 2;
     const k = Math.sin(-BALANCE_DEPART);                // décalage horizontal relatif du point d'accroche
-    let L = 6 * U, air = true;
-    // plafond le plus proche au-dessus (ou au-dessous à l'envers) entre le cube et le point d'accroche
+    // le câble s'accroche TOUJOURS au plafond : le plus proche au-dessus du cube (ou au-dessous à l'envers),
+    // sinon le haut de l'écran (le bas à l'envers)
     let lim = s > 0 ? 0 : H;
     for (const r of m.rects) {
-      if (r.detruit || r.x > cx + k * 7 * U || r.x + r.w < cx) continue;
+      if (r.detruit || r.traverse || r.x > cx + 10 * U || r.x + r.w < cx) continue; // tout ce qui est au-dessus sur le trajet compte comme plafond
       if (s > 0 && r.y + r.h <= j.y + 1) lim = Math.max(lim, r.y + r.h);
       if (s < 0 && r.y >= j.y + U - 1) lim = Math.min(lim, r.y);
     }
-    const place = Math.abs(cy - lim);
-    L = Math.max(3 * U, Math.min(6 * U, place)); air = place > 6 * U;
-    // le point le plus bas du balancier est à la hauteur actuelle du cube
-    const ax = cx + L * k, ay = cy - s * L;
-    j.croc = { ax, ay, L, th: BALANCE_DEPART, w: Math.max(j.v, 150) / L, t: 0, tenu: true, air, s,
+    // le point le plus bas du balancier est 1,5 bloc au-dessus du cube : on passe au-dessus des petits obstacles
+    const L = Math.max(3 * U, Math.abs(cy - lim) - 1.5 * U);
+    const ay = lim, ax = cx + L * k; // point d'accroche : sur le plafond
+    j.croc = { ax, ay, L, th: BALANCE_DEPART, w: Math.max(j.v, 150) / L, t: 0, tenu: true, air: false, s,
       x0: j.x, y0: j.y };
     j.sol = false; j.tenu = false; j.tirage = null;
   }
@@ -1724,6 +1722,7 @@
     j.vy = bloque ? 0 : -s * c.L * c.w * Math.sin(c.th);
     j.v = Math.max(0, vx);
     if (j.v > vitesseCroisiere(j)) { j.elanV = j.v; j.elanT = ELAN_DUREE; } // l'élan reste 1 s
+    if (!bloque) j.mini = PETIT_BOOST; // à la fin du balancement : petit boost (×1,3 pendant 1 s, moins que le turbo)
     j.croc = null; ev.push("lache");
   }
   function balancer(j, m, dt, ev) {
