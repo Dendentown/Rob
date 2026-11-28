@@ -52,11 +52,27 @@
   const W = 800;
   const LONGUEUR_COURSE = 1000; // blocs
   const COULEURS = ["#19f0ff", "#ff2bd6", "#3dff7a", "#ffe14d", "#ff8a1f", "#b388ff", "#ff3b3b", "#ffffff"];
+  // Objets : couleurs bien distinctes + icône en pixel art 12×12
+  // (o = contour foncé, m = couleur, h = reflet, w = blanc, f = flamme)
   const OBJETS = {
-    turbo: { lettre: "T", nom: "TURBO", c: "#ff8a1f" }, bouclier: { lettre: "B", nom: "BOUCLIER", c: "#3dff7a" }, laser: { lettre: "L", nom: "LASER", c: "#ff2bd6" },
-    ralentir: { lettre: "R", nom: "RALENTIR", c: "#b388ff" }, flaque: { lettre: "F", nom: "FLAQUE", c: "#19f0ff" }, grappin: { lettre: "G", nom: "GRAPPIN", c: "#ffe14d" },
-    retrecir: { lettre: "P", nom: "RÉTRÉCIR", c: "#7dfcff" }, slowmo: { lettre: "S", nom: "SLOW-MO", c: "#9dff5c" }, fusee: { lettre: "V", nom: "FUSÉE", c: "#ff8a1f" },
+    turbo: { nom: "TURBO", c: "#ff8a1f", pal: ["#7a3300", "#ff8a1f", "#ffd29a"], px: ["............", ".oo...oo....", ".ohm..ohm...", "..ohm..ohm..", "...ohm..ohm.", "....ohm..ohm", "....ohm..ohm", "...ohm..ohm.", "..ohm..ohm..", ".ohm..ohm...", ".oo...oo....", "............"] },
+    grappin: { nom: "GRAPPIN", c: "#ffe14d", pal: ["#6b5600", "#ffe14d", "#fff6b8"], px: [".....oo.....", "....ohho....", "....ohmo....", ".....mo.....", ".....mo.....", ".....mo.....", ".o...mo...o.", ".hm..mo..mh.", ".ohm.mo.mho.", "..ohmmmmho..", "...oohhoo...", "............"] },
+    laser: { nom: "LASER", c: "#ff2bd6", pal: ["#6b0057", "#ff2bd6", "#ffb3f0"], px: ["............", "............", ".oooo.......", "ohhmmo......", "ommmmmhhhhhh", "ommmmmwwwwww", "ohmmmo......", ".oooom......", "...omo......", "...oo.......", "............", "............"] },
+    ralentir: { nom: "RALENTIR", c: "#b388ff", pal: ["#3a1f73", "#b388ff", "#e6d9ff"], px: [".oooooooooo.", ".ohhhhhhhho.", "..ommmmmmo..", "...ommmmo...", "....ommo....", ".....oo.....", ".....oo.....", "....ohmo....", "...ohmmmo...", "..ohmmmmmo..", ".ohhhhhhhho.", ".oooooooooo."] },
+    flaque: { nom: "FLAQUE", c: "#4fc3ff", pal: ["#0b4a73", "#4fc3ff", "#c9efff"], px: [".....oo.....", "....ohmo....", "....ohmo....", "...ohwmmo...", "...owmmmo...", "..ohmmmmmo..", "..ommmmmmo..", "...ommmmo...", "....oooo....", "............", ".ommmmmmmmo.", "..oooooooo.."] },
+    retrecir: { nom: "RÉTRÉCIR", c: "#ffffff", pal: ["#6e6e8a", "#ffffff", "#ffffff"], px: ["ooooooo.....", "ohhhhho.....", "ohmmmmo.....", "ohmmmmo.....", "ohmmmmo.....", "ohmmmmo.....", "ooooooo.....", ".......h....", "........h...", ".........ooo", ".........ohm", ".........omm"] },
+    slowmo: { nom: "SLOW-MO", c: "#9dff5c", pal: ["#2f6b00", "#9dff5c", "#e4ffcc"], px: ["....oooo....", ".....oo.....", "...oommoo...", "..ohhhhmmo..", ".ohhwmmmmmo.", ".ohmmwmmmmo.", ".ommmwwwmmo.", ".ommmmmmmmo.", ".ommmmmmmmo.", "..ommmmmmo..", "...oommoo...", ".....oo....."] },
+    fusee: { nom: "FUSÉE", c: "#ff3b3b", pal: ["#730b0b", "#ff3b3b", "#ffc0c0"], px: ["............", "............", "....oo......", "....ohoo....", ".ffoohhmmoo.", "ffffhwwmmmmo", "fffohwmmmmmo", ".ffoommmmoo.", "....ommo....", "....oo......", "............", "............"] },
+    bouclier: { nom: "BOUCLIER", c: "#3dff7a", pal: ["#0b6b2a", "#3dff7a", "#c8ffd9"], px: ["..oooooooo..", ".ohhhhhhmmo.", ".ohmmmmmmmo.", ".ohmmwwmmmo.", ".ohmmwwmmmo.", ".ommmmmmmmo.", ".ommmmmmmmo.", "..ommmmmmo..", "..ommmmmmo..", "...ommmmo...", "....ommo....", ".....oo....."] },
   };
+  const ICONES = {}; // petite toile 12×12 par objet (agrandie sans flou)
+  function icone(o) {
+    if (ICONES[o]) return ICONES[o];
+    const d = OBJETS[o], cv = document.createElement("canvas"); cv.width = cv.height = 12;
+    const x = cv.getContext("2d"), col = { o: d.pal[0], m: d.pal[1], h: d.pal[2], w: "#ffffff", f: "#ffb020" };
+    d.px.forEach((l, y) => [...l].forEach((ch, i) => { if (col[ch]) { x.fillStyle = col[ch]; x.fillRect(i, y, 1, 1); } }));
+    return (ICONES[o] = cv);
+  }
   const canvas = document.querySelector("#ecran");
   const ctx = canvas.getContext("2d");
   const $ = (s) => document.querySelector(s);
@@ -64,7 +80,7 @@
   // etat : "menu" | "compte" (3,2,1) | "jeu" | "arrive"
   let mode = "menu", etat = "menu";
   let monde = null, j = null, appui = false, demande = false, sac = [], particules = [], rayons = [], compte = 0;
-  let course = null, depart = 0, temps = 0, autres = {}, maCouleur = 0, liens = [], secousse = 0, slowmo = 0;
+  let ramasse = null, course = null, depart = 0, temps = 0, autres = {}, maCouleur = 0, liens = [], secousse = 0, slowmo = 0;
 
   const score = () => Math.floor((j ? j.x : 0) / U);
   const COURSE_OBJETS = ["turbo", "grappin", "laser", "ralentir", "flaque", "grappin", "laser", "ralentir", "flaque", "turbo"];
@@ -87,7 +103,8 @@
   function presser() { if (etat === "jeu") { appui = true; demande = true; } } // demande : un tap très bref compte quand même
   addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
-    if (["e", "shift", "enter", "arrowright"].includes(k)) { e.preventDefault(); if (!e.repeat) utiliserObjet(); return; }
+    if (["e", "shift", "enter", "arrowright"].includes(k)) { e.preventDefault(); if (!e.repeat) utiliserObjet(0); return; }
+    if (k === "r") { e.preventDefault(); if (!e.repeat) utiliserObjet(1); return; }
     if (e.repeat) return;
     if (k === " " || k === "arrowup" || k === "z" || k === "w") {
       e.preventDefault();
@@ -97,7 +114,7 @@
   addEventListener("keyup", (e) => {
     const k = e.key.toLowerCase();
     if (k === " " || k === "arrowup" || k === "z" || k === "w") appui = false;
-    if (["e", "shift", "enter", "arrowright"].includes(k)) lacherGrappin();
+    if (["e", "shift", "enter", "arrowright", "r"].includes(k)) lacherGrappin();
   });
   // on saute en appuyant n'importe où sur l'écran (sauf sur les boutons) ; plus l'appui dure, plus le saut est haut
   addEventListener("pointerdown", (e) => {
@@ -109,13 +126,13 @@
   // le grappin reste accroché tant qu'on garde le bouton objet (ou la touche) appuyé
   function lacherGrappin() { if (j && j.croc) j.croc.tenu = false; }
   addEventListener("pointercancel", () => { appui = false; });
-  $("#btn-objet").addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); utiliserObjet(); });
+  [0, 1].forEach((k) => $("#btn-objet" + (k + 1)).addEventListener("pointerdown", (e) => { e.preventDefault(); e.stopPropagation(); utiliserObjet(k); }));
 
   // ---------- Objets ----------
   // Sac : un objet en main + un en réserve ; on les utilise dans l'ordre où on les a ramassés
   const SAC_MAX = 2;
   function donnerObjet() {
-    if (sac.length >= SAC_MAX) return;
+    if (sac[0] && sac[1]) return;
     const liste = mode === "course" ? COURSE_OBJETS : ["turbo", "grappin", "laser"];
     let o = liste[(Math.random() * liste.length) | 0];
     if (mode === "course") {
@@ -129,22 +146,28 @@
         else { const r = Math.random(); if (dernier && r < 0.05) o = "fusee"; else if (r > 0.95) o = "retrecir"; } // sinon : petite chance (5 %)
       }
     }
-    sac.push(o);
+    sac[sac[0] ? 1 : 0] = o; // dans la première case vide
+    ramasse = { o, t: 1 };
     majBoutonObjet();
   }
+  // deux boutons : case 1 et case 2, chacun avec l'icône de son objet (sans texte)
   function majBoutonObjet() {
-    const b = $("#btn-objet"), o = sac[0], r = sac[1];
-    b.replaceChildren();
-    if (o) {
-      b.append(OBJETS[o].nom);
-      if (r) { const sp = document.createElement("span"); sp.className = "reserve"; sp.textContent = OBJETS[r].nom; sp.style.color = OBJETS[r].c; b.append(sp); }
-    } else b.append("—");
-    b.style.setProperty("--c", o ? OBJETS[o].c : "#4a3a66");
-    b.disabled = !o;
+    [0, 1].forEach((k) => {
+      const b = $("#btn-objet" + (k + 1)), o = sac[k];
+      b.replaceChildren();
+      if (o) {
+        const cv = document.createElement("canvas"); cv.width = cv.height = 48; cv.className = "ico";
+        const x = cv.getContext("2d"); x.imageSmoothingEnabled = false; x.drawImage(icone(o), 0, 0, 48, 48);
+        b.append(cv); b.setAttribute("aria-label", OBJETS[o].nom);
+      } else b.setAttribute("aria-label", "Case vide");
+      b.style.setProperty("--c", o ? OBJETS[o].c : "#4a3a66");
+      b.disabled = !o;
+    });
   }
-  function utiliserObjet() {
-    if (!sac.length || !j || etat !== "jeu") return;
-    const o = sac.shift();
+  function utiliserObjet(k) {
+    k = k || 0;
+    if (!sac[k] || !j || etat !== "jeu") return;
+    const o = sac[k]; sac[k] = null;
     if (o === "grappin") {
       // en course : on s'accroche automatiquement au joueur devant le plus proche, sans limite de distance
       // (rien ne l'empêche, même les murs). Recul et avance de n blocs, n = 5·ln(1 + écart/5) :
@@ -723,6 +746,12 @@
       else if (j.mode === "vaisseau") dessinerVaisseau(X_CUBE, j.y, j.rot, j.boost > 0 ? "#ff8a1f" : COULEURS[maCouleur], clignote ? 0.4 : 1, appui, ech);
       else dessinerCube(X_CUBE, j.y, j.stun > 0 ? j.rot + t / 60 : j.rot, j.boost > 0 ? "#ff8a1f" : COULEURS[maCouleur], clignote ? 0.4 : 1, ech);
       if (slowmo > 0) texte("SLOW-MO " + Math.ceil(slowmo), W / 2, 60, 12, "#9dff5c");
+      if (ramasse && ramasse.t > 0) { // l'objet ramassé s'affiche un instant au-dessus du cube
+        ctx.globalAlpha = Math.min(1, ramasse.t * 2); ctx.imageSmoothingEnabled = false;
+        ctx.shadowColor = OBJETS[ramasse.o].c; ctx.shadowBlur = 12;
+        ctx.drawImage(icone(ramasse.o), X_CUBE + U / 2 - 12, j.y - 34 - (1 - ramasse.t) * 14, 24, 24);
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+      }
       if (j.bouclier) { ctx.strokeStyle = "#3dff7a"; ctx.lineWidth = 2; ctx.shadowColor = "#3dff7a"; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(X_CUBE + U / 2, j.y + U / 2, 26, 0, Math.PI * 2); ctx.stroke(); ctx.shadowBlur = 0; }
       if (j.lent > 0) texte("~", X_CUBE + U / 2, j.y - 12, 14, "#b388ff");
     }
@@ -769,6 +798,7 @@
     particules = particules.filter((p) => p.t > 0);
     rayons.forEach((r) => (r.t -= dt)); rayons = rayons.filter((r) => r.t > 0);
     liens.forEach((l) => (l.t -= dt)); liens = liens.filter((l) => l.t > 0);
+    if (ramasse) ramasse.t -= dt;
     if (secousse > 0) secousse -= dt;
     if (monde) dessiner(t); else { ctx.fillStyle = teinte(); ctx.fillRect(0, 0, W, H); }
     requestAnimationFrame(boucle);
@@ -776,7 +806,7 @@
 
   window.__dash = {
     get etat() { return etat; }, get mode() { return mode; }, get distance() { return j ? j.x : 0; }, get joueur() { return j; }, get monde() { return monde; },
-    get objet() { return sac[0] || null; }, set objet(o) { sac = o ? [o] : []; majBoutonObjet(); }, get sac() { return sac; }, get autres() { return autres; }, get temps() { return temps; },
+    get objet() { return sac[0] || null; }, set objet(o) { sac = o ? [o] : []; majBoutonObjet(); }, set objet2(o) { sac[1] = o || null; majBoutonObjet(); }, get sac() { return sac; }, get autres() { return autres; }, get temps() { return temps; },
     set appui(v) { appui = v; }, nouvellePartie, utiliserObjet, lancerCourse, classement,
     allerA(x) { M.etendre(monde, x + 2 * W); j.x = x; M.reprise(j, monde); },
   };

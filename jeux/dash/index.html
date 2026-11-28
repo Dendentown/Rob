@@ -9,14 +9,16 @@
   <style>
     #ov-texte { white-space: pre-line; text-align: left; }
     .barre-objet { flex: none; display: flex; justify-content: center; padding: 0 var(--marge) var(--marge); }
-    #btn-objet {
-      width: min(420px, 70vw); height: clamp(40px, 8vh, 58px); padding: 0;
+    .barre-objet { gap: var(--marge); }
+    .btn-objet {
+      width: min(200px, 34vw); height: clamp(40px, 8vh, 58px); padding: 0;
       font: clamp(0.6rem, 2vh, 0.9rem) var(--pixel); color: var(--c); border: 3px solid var(--c);
       box-shadow: 0 0 14px var(--c); background: rgba(5, 1, 15, 0.8); touch-action: manipulation;
     }
-    #btn-objet { display: flex; align-items: center; justify-content: center; gap: 0.8rem; }
-    #btn-objet .reserve { font-size: 0.75em; opacity: 0.75; border-left: 2px solid #4a3a66; padding-left: 0.8rem; }
-    #btn-objet:disabled { opacity: 0.35; box-shadow: none; }
+    .btn-objet { display: flex; align-items: center; justify-content: center; position: relative; }
+    .btn-objet .ico { height: 80%; aspect-ratio: 1; image-rendering: pixelated; filter: drop-shadow(0 0 6px var(--c)); }
+    .btn-objet::before { content: attr(data-n); position: absolute; left: 6px; top: 4px; font-size: 0.6em; opacity: 0.6; }
+    .btn-objet:disabled { opacity: 0.35; box-shadow: none; }
     body { touch-action: none; -webkit-user-select: none; user-select: none; }
     /* Téléphone : affichage PAYSAGE compact (terrain le plus grand possible) ;
        tenu en hauteur, tout l'écran pivote (.pivote) : on tourne le téléphone */
@@ -35,8 +37,8 @@
     body.paysage .info-jeu .val { font-size: calc(2.8 * var(--court)); }
     body.paysage .salle { flex-direction: column; flex-wrap: nowrap; font-size: calc(3.6 * var(--court)); }
     body.paysage .panneau-lateral .barre-objet { margin-top: auto; padding: 0; }
-    body.paysage #btn-objet { width: 100%; height: calc(14 * var(--court)); font-size: calc(3 * var(--court)); flex-direction: column; gap: 2px; }
-    body.paysage #btn-objet .reserve { border-left: 0; padding-left: 0; }
+    body.paysage .barre-objet { flex-direction: column; gap: calc(1.5 * var(--court)); }
+    body.paysage .btn-objet { width: 100%; height: calc(12 * var(--court)); font-size: calc(3 * var(--court)); }
     body.paysage .overlay h2 { font-size: calc(5 * var(--court)); }
     body.paysage .overlay p { font-size: calc(4.4 * var(--court)); }
     body.paysage .overlay .bouton { font-size: calc(3 * var(--court)); padding: calc(2 * var(--court)) calc(4 * var(--court)); }
@@ -67,7 +69,7 @@
     </aside>
   </div>
 
-  <div class="barre-objet"><button id="btn-objet" aria-label="Utiliser l'objet" title="Objet (E)" disabled></button></div>
+  <div class="barre-objet"><button id="btn-objet1" class="btn-objet" data-n="1" aria-label="Case vide" title="Objet 1 (E)" disabled></button><button id="btn-objet2" class="btn-objet" data-n="2" aria-label="Case vide" title="Objet 2 (R)" disabled></button></div>
 
   <div class="modal" id="modal-classement" hidden>
     <div class="modal-boite">
@@ -85,7 +87,7 @@
   <script src="../../commun/salle.js"></script>
   <script src="../../commun/coop.js"></script>
   <script src="../../commun/page.js"></script>
-  <script src="moteur.js?v=20261129p"></script>
+  <script src="moteur.js?v=20261129q"></script>
   <script>
     // téléphone (écran tactile) → affichage paysage compact ; tenu en hauteur → tout pivote
     (function () {
@@ -104,6 +106,6 @@
       orienter();
     })();
   </script>
-  <script src="dash.js?v=20261129p"></script>
+  <script src="dash.js?v=20261129q"></script>
 </body>
 </html>
