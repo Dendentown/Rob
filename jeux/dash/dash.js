@@ -27,9 +27,13 @@
    En COURSE, des objets contre les autres :
      R ralentir (tous les autres pendant 3 s)
      F flaque d'eau (qui passe dessus glisse : immobilisé 1 s)
-     G grappin : on s'accroche au joueur devant le plus proche, quelle que
-       soit la distance (il est ramené derrière, on est projeté en avant avec
-       un petit boost) ; si on est premier, il marche comme en solo
+     G grappin : on s'accroche au joueur devant le plus proche, sans limite
+       de distance ; il recule de n = 5·ln(1 + écart/5) blocs (puis ralenti),
+       on avance d'autant (puis petit boost) ; si on est premier : comme en solo
+     P rétrécir (seulement le dernier, à plus de 20 blocs : 1 chance sur 3) :
+       les autres sont plus petits et plus lents (×0,7) pendant 3 s
+     S slow-mo (si le premier a plus de 60 blocs d'avance : 1 chance sur 4
+       pour les autres) : le premier joue au ralenti (×0,5) pendant 5 s
      et le laser immobilise aussi les joueurs devant dans l'écran (1,2 s).
 
    SOLO : contre-la-montre sur 1000 blocs. Score = 166 667 / temps (s)
@@ -47,6 +51,7 @@
   const OBJETS = {
     turbo: { lettre: "T", nom: "TURBO", c: "#ff8a1f" }, bouclier: { lettre: "B", nom: "BOUCLIER", c: "#3dff7a" }, laser: { lettre: "L", nom: "LASER", c: "#ff2bd6" },
     ralentir: { lettre: "R", nom: "RALENTIR", c: "#b388ff" }, flaque: { lettre: "F", nom: "FLAQUE", c: "#19f0ff" }, grappin: { lettre: "G", nom: "GRAPPIN", c: "#ffe14d" },
+    retrecir: { lettre: "P", nom: "RÉTRÉCIR", c: "#7dfcff" }, slowmo: { lettre: "S", nom: "SLOW-MO", c: "#9dff5c" },
   };
   const canvas = document.querySelector("#ecran");
   const ctx = canvas.getContext("2d");
@@ -55,7 +60,7 @@
   // etat : "menu" | "compte" (3,2,1) | "jeu" | "arrive"
   let mode = "menu", etat = "menu";
   let monde = null, j = null, appui = false, demande = false, sac = [], particules = [], rayons = [], compte = 0;
-  let course = null, depart = 0, temps = 0, autres = {}, maCouleur = 0, liens = [], secousse = 0;
+  let course = null, depart = 0, temps = 0, autres = {}, maCouleur = 0, liens = [], secousse = 0, slowmo = 0;
 
   const score = () => Math.floor((j ? j.x : 0) / U);
   const COURSE_OBJETS = ["turbo", "grappin", "laser", "ralentir", "flaque", "grappin", "laser", "ralentir", "flaque", "turbo"];
@@ -66,7 +71,7 @@
     course = { id: 0, longueur: LONGUEUR_COURSE };
     monde = M.creerMonde((Math.random() * 2 ** 31) | 0, { longueur: LONGUEUR_COURSE });
     j = M.nouveauJoueur();
-    sac = []; particules = []; rayons = []; liens = []; autres = {}; temps = 0;
+    sac = []; particules = []; slowmo = 0; rayons = []; liens = []; autres = {}; temps = 0;
     etat = "compte"; compte = 3;
     $("#overlay").hidden = true;
     majBoutonObjet();
@@ -108,7 +113,16 @@
   function donnerObjet() {
     if (sac.length >= SAC_MAX) return;
     const liste = mode === "course" ? COURSE_OBJETS : ["turbo", "grappin", "laser"];
-    sac.push(liste[(Math.random() * liste.length) | 0]);
+    let o = liste[(Math.random() * liste.length) | 0];
+    if (mode === "course") {
+      // positions des coureurs encore en course (moi compris), du premier au dernier
+      const pos = Object.values(autres).filter((d) => d.e !== "arrive").map((d) => d.d).concat([j.x]).sort((a, b) => b - a);
+      // le premier a plus de 60 blocs d'avance sur le deuxième : 1 chance sur 4 d'avoir SLOW-MO (sauf pour lui)
+      if (pos.length >= 2 && pos[0] - pos[1] > 60 * U && j.x < pos[0] && Math.random() < 0.25) o = "slowmo";
+      // je suis le dernier, à plus de 20 blocs du joueur juste devant : 1 chance sur 3 d'avoir RÉTRÉCIR
+      else if (pos.length >= 2 && j.x === pos[pos.length - 1] && pos[pos.length - 2] - j.x > 20 * U && Math.random() < 1 / 3) o = "retrecir";
+    }
+    sac.push(o);
     majBoutonObjet();
   }
   function majBoutonObjet() {
@@ -125,14 +139,21 @@
     if (!sac.length || !j || etat !== "jeu") return;
     const o = sac.shift();
     if (o === "grappin") {
-      // en course : on s'accroche au joueur devant le plus proche, quelle que soit la distance
-      // (il est ramené derrière, on est projeté en avant avec un petit boost) ; si on est premier : comme en solo
+      // en course : on s'accroche automatiquement au joueur devant le plus proche, sans limite de distance
+      // (rien ne l'empêche, même les murs). Recul et avance de n blocs, n = 5·ln(1 + écart/5) :
+      // de près le grab est faible mais suffit à passer devant ; de loin il fait beaucoup reculer, sans passer devant.
       const cible = mode === "course" && Object.entries(autres).filter(([, d]) => d.d > j.x && d.e !== "arrive").sort((a, b) => a[1].d - b[1].d)[0];
       if (cible) {
+        const ecart = (cible[1].d - j.x) / U, n = 5 * Math.log(1 + ecart / 5);
         liens.push({ de: X_CUBE + U / 2, dy: j.y + U / 2, vers: cible[1].d, vy: cible[1].y + U / 2, t: 0.5 });
-        evenement("grappin", { cible: cible[0], d: j.x });
-        M.tirer(j, 0.5); // accélération maximale à la fin du tirage, puis élan 1 s
-      } else M.accrocher(j, monde); // sinon : au plafond, et on se balance vers l'avant
+        evenement("grappin", { cible: cible[0], d: j.x, n });
+        deplacer(n * U); j.mini = 1; // projeté en avant, avec le petit boost
+      } else M.accrocher(j, monde); // premier (personne devant) : comme en solo, au plafond
+    }
+    if (o === "retrecir") evenement("retrecir", {});
+    if (o === "slowmo") {
+      const premier = Object.entries(autres).filter(([, d]) => d.e !== "arrive").sort((a, b) => b[1].d - a[1].d)[0];
+      if (premier && premier[1].d > j.x) evenement("slowmo", { cible: premier[0] });
     }
     majBoutonObjet();
     if (o === "turbo") j.boost = 1.5;
@@ -147,6 +168,28 @@
     eclat(X_CUBE + U / 2, j.y, OBJETS[o].c, 14);
   }
 
+  // déplace mon cube de dx : posé sur le sol (ou une plateforme) le plus proche de l'arrivée, en cherchant
+  // jusqu'à 10 blocs plus loin dans le sens du déplacement ; sinon au point de reprise
+  function appui_sous(x) { // dessus d'un sol / bloc à l'abscisse x (le plus bas, pour ne pas finir coincé en hauteur)
+    let best = null;
+    for (const r of monde.rects) {
+      if (r.detruit || r.type === "plafond" || r.haut || r.x > x + 2 || r.x + r.w < x + U - 2 || r.y < 60) continue;
+      const libre = !monde.rects.some((q) => q !== r && !q.detruit && q.x < x + U && q.x + q.w > x && q.y < r.y && q.y + q.h > r.y - U);
+      if (libre && (best == null || r.y > best)) best = r.y;
+    }
+    return best;
+  }
+  function deplacer(dx) {
+    M.etendre(monde, j.x + dx + 2 * W);
+    if (j.mode === "vaisseau") { j.x = Math.max(0, j.x + dx); return; }
+    const sens = dx >= 0 ? 1 : -1;
+    if (j.grav > 0) for (let k = 0; k <= 20; k++) {
+      const x = Math.max(0, j.x + dx + sens * k * U / 2), y = appui_sous(x);
+      if (y != null) { Object.assign(j, { x, y: y - U, vy: 0, sol: true, croc: null, tirage: null }); return; }
+    }
+    M.reprise(j, monde, j.x + dx);
+  }
+
   // ---------- Boucle de jeu ----------
   function eclat(x, y, c, n) {
     for (let i = 0; i < n; i++) particules.push({ x, y, vx: (Math.random() - 0.5) * 400, vy: (Math.random() - 0.8) * 400, t: 0.6, c, monde: false });
@@ -155,7 +198,8 @@
   function mettreAJour(dt) {
     M.etendre(monde, j.x + 2 * W);
     if (mode === "solo" && Math.random() < 0.01) M.nettoyer(monde, j.x - 2000);
-    const ev = M.etape(j, monde, dt, appui || demande); demande = false;
+    if (slowmo > 0) slowmo -= dt; // SLOW-MO : tout mon jeu tourne à vitesse ×0,5
+    const ev = M.etape(j, monde, slowmo > 0 ? dt / 2 : dt, appui || demande); demande = false;
     if (ev.includes("boite")) { donnerObjet(); eclat(X_CUBE + U / 2, j.y, "#ffe14d", 10); }
     if (ev.includes("bouclier")) eclat(X_CUBE + U / 2, j.y + U / 2, "#3dff7a", 16);
     if (ev.includes("casse")) eclat(X_CUBE + U, j.y + U / 2, "#ff8a1f", 10);
@@ -231,7 +275,7 @@
     course = c; mode = "course";
     monde = M.creerMonde(c.graine, { longueur: c.longueur, course: true });
     j = M.nouveauJoueur();
-    sac = []; particules = []; rayons = []; liens = []; autres = {}; temps = 0;
+    sac = []; particules = []; slowmo = 0; rayons = []; liens = []; autres = {}; temps = 0;
     majBoutonObjet();
     etat = "compte"; compte = 3;
     $("#overlay").hidden = true;
@@ -244,7 +288,7 @@
     dernierePos = t;
     base.child("joueurs/" + session.id).set(Reseau.enc({
       course: course.id, nom: Salle.pseudo(), c: maCouleur, d: Math.round(j.x), y: Math.round(j.y), r: +j.rot.toFixed(2),
-      e: etat, tps: etat === "arrive" ? +temps.toFixed(2) : null, st: j.stun > 0 ? 1 : 0, b: j.bouclier ? 1 : 0, bo: j.boost > 0 ? 1 : 0,
+      e: etat, tps: etat === "arrive" ? +temps.toFixed(2) : null, st: j.stun > 0 ? 1 : 0, b: j.bouclier ? 1 : 0, bo: j.boost > 0 ? 1 : 0, pe: j.petit > 0 ? 1 : 0, sm: slowmo > 0 ? 1 : 0,
     })).catch(() => {});
     Salle.publier(Math.floor(j.x / U), etat === "arrive" ? "fini" : "jeu");
   }
@@ -274,12 +318,17 @@
       const lanceur = autres[e.de];
       liens.push({ de: X_CUBE + U / 2, dy: j.y + U / 2, vers: e.d, vy: lanceur ? lanceur.y + U / 2 : j.y, t: 0.4, inverse: true });
       if (j.bouclier) { j.bouclier = false; eclat(X_CUBE + U / 2, j.y + U / 2, "#3dff7a", 16); return; }
-      // ramené derrière le lanceur (sur du sol, sinon au point de reprise)
-      const x = e.d - 2 * U, ySol = M.solSous(monde, x + U / 2);
-      if (ySol != null) Object.assign(j, { x, y: ySol - U, vy: 0, v: 0, sol: true });
-      else M.reprise(j, monde, x);
-      j.stun = 0.5; secousse = 0.3;
+      // ramené en arrière de n blocs (le même nombre que le lanceur avance), puis ralenti
+      deplacer(-(e.n || 0) * U); j.v = 0; j.lent = 1.5; secousse = 0.3;
       eclat(X_CUBE + U / 2, j.y + U / 2, "#ffe14d", 20);
+    }
+    if (e.type === "retrecir" && etat === "jeu") {
+      if (j.bouclier) { j.bouclier = false; eclat(X_CUBE + U / 2, j.y + U / 2, "#3dff7a", 16); }
+      else { j.petit = 3; eclat(X_CUBE + U / 2, j.y + U / 2, "#7dfcff", 16); }
+    }
+    if (e.type === "slowmo" && e.cible === session.id && etat === "jeu") {
+      if (j.bouclier) { j.bouclier = false; eclat(X_CUBE + U / 2, j.y + U / 2, "#3dff7a", 16); }
+      else { slowmo = 5; eclat(X_CUBE + U / 2, j.y + U / 2, "#9dff5c", 20); }
     }
   }
 
@@ -326,10 +375,10 @@
   function teinte() { return `hsl(${(280 + (j ? j.x : 0) / 40) % 360}, 80%, 8%)`; }
   const versEcran = (x) => x - (j ? j.x : 0) + X_CUBE;
 
-  function dessinerCube(x, y, rot, couleur, alpha) {
+  function dessinerCube(x, y, rot, couleur, alpha, echelle) {
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.translate(x + U / 2, y + U / 2); ctx.rotate(rot);
+    ctx.translate(x + U / 2, y + U / 2 + (echelle ? (U / 2) * (1 - echelle) : 0)); ctx.rotate(rot); if (echelle) ctx.scale(echelle, echelle);
     ctx.fillStyle = couleur; ctx.shadowColor = couleur; ctx.shadowBlur = 16;
     ctx.fillRect(-U / 2, -U / 2, U, U); ctx.shadowBlur = 0;
     ctx.fillStyle = "#05010f"; ctx.fillRect(-U / 2 + 4, -U / 2 + 4, U - 8, U - 8);
@@ -339,10 +388,10 @@
   }
 
   // le vaisseau : un triangle néon pointé vers l'avant, avec une flamme quand on monte
-  function dessinerVaisseau(x, y, rot, couleur, alpha, monte) {
+  function dessinerVaisseau(x, y, rot, couleur, alpha, monte, echelle) {
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.translate(x + U / 2, y + U / 2); ctx.rotate(rot);
+    ctx.translate(x + U / 2, y + U / 2); ctx.rotate(rot); if (echelle) ctx.scale(echelle, echelle);
     ctx.fillStyle = couleur; ctx.shadowColor = couleur; ctx.shadowBlur = 16;
     ctx.beginPath(); ctx.moveTo(U / 2 + 4, 0); ctx.lineTo(-U / 2, -U / 2 + 2); ctx.lineTo(-U / 2, U / 2 - 2); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
     ctx.fillStyle = "#05010f"; ctx.beginPath(); ctx.moveTo(U / 2 - 6, 0); ctx.lineTo(-U / 2 + 4, -U / 2 + 9); ctx.lineTo(-U / 2 + 4, U / 2 - 9); ctx.closePath(); ctx.fill();
@@ -641,7 +690,7 @@
     Object.values(autres).forEach((o) => {
       const X = versEcran(o.d);
       if (X < -U || X > W + U) return;
-      dessinerCube(X, o.y, o.r || 0, COULEURS[o.c % COULEURS.length], o.st ? 0.25 : 0.45);
+      dessinerCube(X, o.y, o.r || 0, COULEURS[o.c % COULEURS.length], o.st ? 0.25 : 0.45, o.pe ? 0.6 : 0);
       texte(o.nom, X + U / 2, o.y - 12, 7, COULEURS[o.c % COULEURS.length]);
     });
     // particules
@@ -660,8 +709,10 @@
     // mon cube
     {
       const clignote = (j.stun > 0 || j.inv > 0) && (t / 80) % 2 < 1;
-      if (j.mode === "vaisseau") dessinerVaisseau(X_CUBE, j.y, j.rot, j.boost > 0 ? "#ff8a1f" : COULEURS[maCouleur], clignote ? 0.4 : 1, appui);
-      else dessinerCube(X_CUBE, j.y, j.stun > 0 ? j.rot + t / 60 : j.rot, j.boost > 0 ? "#ff8a1f" : COULEURS[maCouleur], clignote ? 0.4 : 1);
+      const ech = j.petit > 0 ? 0.6 : 0; // RÉTRÉCIR : plus petit (la zone de collision ne change pas)
+      if (j.mode === "vaisseau") dessinerVaisseau(X_CUBE, j.y, j.rot, j.boost > 0 ? "#ff8a1f" : COULEURS[maCouleur], clignote ? 0.4 : 1, appui, ech);
+      else dessinerCube(X_CUBE, j.y, j.stun > 0 ? j.rot + t / 60 : j.rot, j.boost > 0 ? "#ff8a1f" : COULEURS[maCouleur], clignote ? 0.4 : 1, ech);
+      if (slowmo > 0) texte("SLOW-MO " + Math.ceil(slowmo), W / 2, 60, 12, "#9dff5c");
       if (j.bouclier) { ctx.strokeStyle = "#3dff7a"; ctx.lineWidth = 2; ctx.shadowColor = "#3dff7a"; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(X_CUBE + U / 2, j.y + U / 2, 26, 0, Math.PI * 2); ctx.stroke(); ctx.shadowBlur = 0; }
       if (j.lent > 0) texte("~", X_CUBE + U / 2, j.y - 12, 14, "#b388ff");
     }

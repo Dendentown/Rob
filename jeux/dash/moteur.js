@@ -1419,7 +1419,7 @@
   const ACCEL = 520;
   const VAISSEAU_MONTE = 1900, VAISSEAU_DESCEND = 1500, VAISSEAU_VMAX = 380;
   function nouveauJoueur() {
-    return { x: 0, y: yDe(0) - U, vy: 0, v: 0, sol: true, rot: 0, bouclier: false, boost: 0, mini: 0, lent: 0, stun: 0, inv: 0,
+    return { x: 0, y: yDe(0) - U, vy: 0, v: 0, sol: true, rot: 0, bouclier: false, boost: 0, mini: 0, petit: 0, lent: 0, stun: 0, inv: 0,
       anneaux: [], flaques: [], boites: [], vites: [], t: 0, recul: 0, elanT: 0, elanV: 0, tirage: null, mode: "cube", grav: 1, tenu: false, prec: false, charge: false, rebonds: 0, tapis: 0, trig: {}, attente: {}, bulles: [], lazY: {} };
   }
   // copie indépendante (pour les simulations)
@@ -1440,7 +1440,7 @@
       charge: false, rebonds: 0, tapis: 0, trig: {}, attente: {}, bulles: [], vites: [], lazY: {} });
   }
 
-  const vitesseCroisiere = (j) => vitesseBase(j.x) * (j.boost > 0 ? 1.5 : j.mini > 0 ? 1.3 : 1) * (j.lent > 0 ? 0.6 : 1) * (j.tapis > 0 ? 1.6 : j.tapis < 0 ? 0.5 : 1);
+  const vitesseCroisiere = (j) => vitesseBase(j.x) * (j.boost > 0 ? 1.5 : j.mini > 0 ? 1.3 : 1) * (j.lent > 0 ? 0.6 : 1) * (j.petit > 0 ? 0.7 : 1) * (j.tapis > 0 ? 1.6 : j.tapis < 0 ? 0.5 : 1);
   const vitesseJoueur = (j) => j.v;
 
   // ---------- Pièges animés (leur état dépend du temps du joueur et de ce qu'il a déclenché) ----------
@@ -1488,7 +1488,7 @@
     j.t += dt;
     const s = j.grav; // 1 = normal, -1 = la tête en bas
     const presse = appui && !j.prec; j.prec = appui;
-    ["boost", "mini", "lent", "stun", "inv", "elanT"].forEach((k) => { if (j[k] > 0) j[k] = Math.max(0, j[k] - dt); });
+    ["boost", "mini", "petit", "lent", "stun", "inv", "elanT"].forEach((k) => { if (j[k] > 0) j[k] = Math.max(0, j[k] - dt); });
     if (j.croc) { balancer(j, m, dt, ev); if (j.croc) { if (j.x >= m.fin) ev.push("fini"); return ev; } }
     // scies et pendules synchronisés : ils démarrent quand le joueur arrive à o.dist pixels
     for (const o of m.scies) if (o.sync && j.trig[o.id] == null && o.x - j.x < o.dist) j.trig[o.id] = j.t;
