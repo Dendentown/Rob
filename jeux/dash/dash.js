@@ -30,8 +30,10 @@
      G grappin : on s'accroche au joueur devant le plus proche, sans limite
        de distance ; il recule de n = 5·ln(1 + écart/5) blocs (puis ralenti),
        on avance d'autant (puis petit boost) ; si on est premier : comme en solo
-     P rétrécir (seulement le dernier, à plus de 20 blocs : 1 chance sur 3) :
+     P rétrécir (automatique pour le dernier à plus de 200 blocs de l'avant-dernier, sinon 5 %) :
        les autres sont plus petits et plus lents (×0,7) pendant 3 s
+     V fusée (automatique à plus de 300 blocs du premier, sinon 5 %) : 4 s en
+       vaisseau orange ×1,5 qui traverse tout, puis retour au point de reprise devant
      S slow-mo (si le premier a plus de 60 blocs d'avance : 1 chance sur 4
        pour les autres) : le premier joue au ralenti (×0,5) pendant 5 s
      et le laser immobilise aussi les joueurs devant dans l'écran (1,2 s).
@@ -51,7 +53,7 @@
   const OBJETS = {
     turbo: { lettre: "T", nom: "TURBO", c: "#ff8a1f" }, bouclier: { lettre: "B", nom: "BOUCLIER", c: "#3dff7a" }, laser: { lettre: "L", nom: "LASER", c: "#ff2bd6" },
     ralentir: { lettre: "R", nom: "RALENTIR", c: "#b388ff" }, flaque: { lettre: "F", nom: "FLAQUE", c: "#19f0ff" }, grappin: { lettre: "G", nom: "GRAPPIN", c: "#ffe14d" },
-    retrecir: { lettre: "P", nom: "RÉTRÉCIR", c: "#7dfcff" }, slowmo: { lettre: "S", nom: "SLOW-MO", c: "#9dff5c" },
+    retrecir: { lettre: "P", nom: "RÉTRÉCIR", c: "#7dfcff" }, slowmo: { lettre: "S", nom: "SLOW-MO", c: "#9dff5c" }, fusee: { lettre: "V", nom: "FUSÉE", c: "#ff8a1f" },
   };
   const canvas = document.querySelector("#ecran");
   const ctx = canvas.getContext("2d");
@@ -117,10 +119,11 @@
     if (mode === "course") {
       // positions des coureurs encore en course (moi compris), du premier au dernier
       const pos = Object.values(autres).filter((d) => d.e !== "arrive").map((d) => d.d).concat([j.x]).sort((a, b) => b - a);
-      // le premier a plus de 60 blocs d'avance sur le deuxième : 1 chance sur 4 d'avoir SLOW-MO (sauf pour lui)
-      if (pos.length >= 2 && pos[0] - pos[1] > 60 * U && j.x < pos[0] && Math.random() < 0.25) o = "slowmo";
-      // je suis le dernier, à plus de 20 blocs du joueur juste devant : 1 chance sur 3 d'avoir RÉTRÉCIR
-      else if (pos.length >= 2 && j.x === pos[pos.length - 1] && pos[pos.length - 2] - j.x > 20 * U && Math.random() < 1 / 3) o = "retrecir";
+      const n = pos.length, dernier = n >= 2 && j.x === pos[n - 1];
+      if (n >= 2 && j.x < pos[0] - 300 * U) o = "fusee";                                  // très en retard sur le premier : FUSÉE automatique
+      else if (dernier && pos[n - 2] - j.x > 200 * U) o = "retrecir";                    // dernier, loin de l'avant-dernier : RÉTRÉCIR automatique
+      else if (n >= 2 && pos[0] - pos[1] > 60 * U && j.x < pos[0] && Math.random() < 0.25) o = "slowmo"; // le premier s'envole : 1 chance sur 4
+      else { const r = Math.random(); if (r < 0.05) o = "fusee"; else if (r < 0.1) o = "retrecir"; } // sinon : petite chance (5 % chacun)
     }
     sac.push(o);
     majBoutonObjet();
@@ -151,6 +154,7 @@
       } else M.accrocher(j, monde); // premier (personne devant) : comme en solo, au plafond
     }
     if (o === "retrecir") evenement("retrecir", {});
+    if (o === "fusee") { j.fusee = 4; j.croc = null; j.vy = 0; }
     if (o === "slowmo") {
       const premier = Object.entries(autres).filter(([, d]) => d.e !== "arrive").sort((a, b) => b[1].d - a[1].d)[0];
       if (premier && premier[1].d > j.x) evenement("slowmo", { cible: premier[0] });
@@ -216,7 +220,8 @@
     if (ev.includes("porte")) eclat(X_CUBE + U, j.y, "#3dff7a", 12);
     if (ev.includes("chute")) { eclat(X_CUBE + U / 2, j.y + U / 2, COULEURS[maCouleur], 20); secousse = 0.25; }
     // vaisseau : petits jets de carrés derrière (plus nombreux quand on monte), comme le cube qui glisse au sol
-    if (j.mode === "vaisseau" && Math.random() < (appui ? 0.9 : 0.35)) particules.push({ x: X_CUBE - 2, y: j.y + U / 2 - 2 + (Math.random() - 0.5) * 8, vx: -170 - Math.random() * 60, vy: (Math.random() - 0.5) * 50 + (appui ? 40 : -20) * j.grav, t: 0.3, c: j.boost > 0 ? "#ff8a1f" : j.mini > 0 ? "#ffe14d" : COULEURS[maCouleur] });
+    if (ev.includes("atterrit")) eclat(X_CUBE + U / 2, j.y + U / 2, "#ff8a1f", 18);
+    if ((j.mode === "vaisseau" || j.fusee > 0) && Math.random() < (j.fusee > 0 ? 1 : appui ? 0.9 : 0.35)) particules.push({ x: X_CUBE - 2, y: j.y + U / 2 - 2 + (Math.random() - 0.5) * 8, vx: -170 - Math.random() * 60, vy: (Math.random() - 0.5) * 50 + (appui ? 40 : -20) * j.grav, t: 0.3, c: j.boost > 0 || j.fusee > 0 ? "#ff8a1f" : j.mini > 0 ? "#ffe14d" : COULEURS[maCouleur] });
     if (j.sol && Math.random() < 0.6) particules.push({ x: X_CUBE, y: j.grav < 0 ? j.y : j.y + U - 2, vx: -150, vy: -Math.random() * 60, t: 0.3, c: j.boost > 0 ? "#ff8a1f" : j.mini > 0 ? "#ffe14d" : COULEURS[maCouleur] });
     temps = (performance.now() - depart) / 1000;
     if (mode === "course") {
@@ -710,7 +715,8 @@
     {
       const clignote = (j.stun > 0 || j.inv > 0) && (t / 80) % 2 < 1;
       const ech = j.petit > 0 ? 0.6 : 0; // RÉTRÉCIR : plus petit (la zone de collision ne change pas)
-      if (j.mode === "vaisseau") dessinerVaisseau(X_CUBE, j.y, j.rot, j.boost > 0 ? "#ff8a1f" : COULEURS[maCouleur], clignote ? 0.4 : 1, appui, ech);
+      if (j.fusee > 0) dessinerVaisseau(X_CUBE, j.y, j.rot, "#ff8a1f", 1, appui, ech);
+      else if (j.mode === "vaisseau") dessinerVaisseau(X_CUBE, j.y, j.rot, j.boost > 0 ? "#ff8a1f" : COULEURS[maCouleur], clignote ? 0.4 : 1, appui, ech);
       else dessinerCube(X_CUBE, j.y, j.stun > 0 ? j.rot + t / 60 : j.rot, j.boost > 0 ? "#ff8a1f" : COULEURS[maCouleur], clignote ? 0.4 : 1, ech);
       if (slowmo > 0) texte("SLOW-MO " + Math.ceil(slowmo), W / 2, 60, 12, "#9dff5c");
       if (j.bouclier) { ctx.strokeStyle = "#3dff7a"; ctx.lineWidth = 2; ctx.shadowColor = "#3dff7a"; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(X_CUBE + U / 2, j.y + U / 2, 26, 0, Math.PI * 2); ctx.stroke(); ctx.shadowBlur = 0; }
