@@ -246,7 +246,7 @@
     const libres = [0, 1, 2, 3, 4, 5, 6, 7].filter((c) => c !== maCouleur);
     bots = NOMS_BOTS.map((nom, i) => {
       const q = M.nouveauJoueur(); q.handi = NIVEAUX[niveau].vit * (0.97 + 0.06 * Math.random()); q.tourL = monde.tourL || 0;
-      return { id: "bot" + (i + 1), nom: "BOT " + nom, c: libres[i * 2], j: q, appui: false, etat: "jeu", tps: null, sac: null, tObjet: 0, slowmo: 0, tCroc: 0, tour: i, tk: 0, tDeb: 0, mt: null };
+      return { id: "bot" + (i + 1), nom: "BOT " + nom, c: libres[i * 2], j: q, appui: false, etat: "jeu", tps: null, sac: null, tObjet: 0, slowmo: 0, tCroc: 0, tour: i, tk: 0, tDeb: 0, mt: null, tick: i, horloge: i / 90 }; // décalés : ils ne réfléchissent pas sur la même image
     });
     majAutresBots();
   }
@@ -285,7 +285,8 @@
     const q = b.j, nv = NIVEAUX[niveau];
     if (q.fusee) return q.y > 180;                      // fusée : rester vers le milieu
     if (q.croc) return true;
-    if (!b.plan || b.plan.length < 20 || (b.tick = (b.tick || 0) + 1) % 3 === 0) {
+    b.tick = (b.tick || 0) + 1;
+    if (!b.plan || b.plan.length < 20 || b.tick % 3 === 0) { // les bots sont décalés : ils ne refont pas leur plan sur la même image
       let r = planCube(q, b.plan ? nv.budget : nv.budget * 3, 30, b.plan);
       if (!r || !r.ok) r = planCube(q, nv.budget, 30, b.plan, true) || r;
       const p = r && r.p;
@@ -967,12 +968,14 @@
       ctx.strokeStyle = "#ffe14d"; ctx.lineWidth = 3; ctx.shadowColor = "#ffe14d"; ctx.shadowBlur = 12; ctx.globalAlpha = Math.min(1, l.t * 4);
       ctx.beginPath(); ctx.moveTo(l.de, l.dy); ctx.lineTo(x2, l.vy); ctx.stroke(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
     });
-    // fantômes des autres coureurs
+    // les autres coureurs : de simples carrés de couleur (pas de halo, pas de nom, pas d'animation) pour ne pas ralentir
     Object.values(autres).forEach((o) => {
       const X = versEcran(o.d);
       if (X < -U || X > W + U) return;
-      dessinerCube(X, o.y, o.r || 0, COULEURS[o.c % COULEURS.length], o.st ? 0.25 : o.bot ? 0.7 : 0.45, o.pe ? 0.6 : 0);
-      texte(o.nom, X + U / 2, o.y - 12, 7, COULEURS[o.c % COULEURS.length]);
+      const t = o.pe ? 18 : U - 6, dx = (U - t) / 2;
+      ctx.globalAlpha = o.st ? 0.3 : o.bot ? 0.75 : 0.55;
+      ctx.fillStyle = COULEURS[o.c % COULEURS.length]; ctx.fillRect(X + dx, o.y + (U - t) - (o.pe ? 0 : 3), t, t);
+      ctx.globalAlpha = 1;
     });
     // particules
     particules.forEach((p) => { ctx.globalAlpha = Math.max(0, p.t * 2); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 4, 4); });
