@@ -767,7 +767,6 @@
         h.tremplin(x + 3 * U, 0);
         h.pilier(x + 6 * U, 0, 2, 3);   // marche collée à la tour
         h.pilier(x + 9 * U, 0, 4, 3);
-        h.objet(x + 11.2 * U, 4.6);
         h.bulle(x + 7.4 * U, 8.4);  // au sommet du vol : appui → on remonte
         h.objet(x + 10 * U, 10.5); // seulement par la bulle (ni la catapulte seule, ni la tour)
         return { l: 16, g: 0 };
