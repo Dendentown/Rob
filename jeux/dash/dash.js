@@ -83,7 +83,7 @@
   // etat : "menu" | "compte" (3,2,1) | "jeu" | "arrive"
   let mode = "menu", etat = "menu";
   let monde = null, j = null, appui = false, demande = false, sac = [], particules = [], rayons = [], compte = 0;
-  let jeuType = "solo", tours = 1, tourCourant = 0, debutTour = 0, tempsTours = [], annonce = null, coupe = null, niveau = "moyen", bots = [], ramasse = null, course = null, depart = 0, temps = 0, autres = {}, maCouleur = 0, liens = [], secousse = 0, slowmo = 0;
+  let chaines = [], jeuType = "solo", tours = 1, tourCourant = 0, debutTour = 0, tempsTours = [], annonce = null, coupe = null, niveau = "moyen", bots = [], ramasse = null, course = null, depart = 0, temps = 0, autres = {}, maCouleur = 0, liens = [], secousse = 0, slowmo = 0;
 
   const score = () => Math.floor((j ? j.x : 0) / U);
   const COURSE_OBJETS = ["turbo", "grappin", "laser", "ralentir", "flaque", "grappin", "laser", "ralentir", "flaque", "turbo"];
@@ -101,7 +101,7 @@
     course = { id: 0, longueur: longueurTour(tours) * tours, tours };
     monde = nouveauMonde((Math.random() * 2 ** 31) | 0, tours, false);
     j = M.nouveauJoueur(); initTours();
-    sac = []; particules = []; slowmo = 0; rayons = []; liens = []; autres = {}; temps = 0;
+    sac = []; particules = []; slowmo = 0; rayons = []; liens = []; chaines = []; autres = {}; temps = 0;
     etat = "compte"; compte = 3;
     $("#overlay").hidden = true;
     majBoutonObjet();
@@ -190,9 +190,9 @@
       const cible = mode === "course" && Object.entries(autres).filter(([, d]) => d.d > j.x && d.e !== "arrive").sort((a, b) => a[1].d - b[1].d)[0];
       if (cible) {
         const ecart = (cible[1].d - j.x) / U, n = 5 * Math.log(1 + ecart / 5);
-        liens.push({ de: X_CUBE + U / 2, dy: j.y + U / 2, vers: cible[1].d, vy: cible[1].y + U / 2, t: 0.5 });
+        chaines.push({ de: MOI(), cible: cible[0], t: 0 });
         evenement("grappin", { cible: cible[0], d: j.x, n });
-        deplacer(n * U); j.mini = 1; // projeté en avant, avec le petit boost
+        lancerGlissade(j, n * U, "fronde"); // propulsé en avant par la chaîne
       } else M.accrocher(j, monde); // premier (personne devant) : comme en solo, au plafond
     }
     if (o === "retrecir") evenement("retrecir", {});
@@ -224,6 +224,45 @@
       if (libre && (best == null || r.y > best)) best = r.y;
     }
     return best;
+  }
+  // où se poserait le cube après un déplacement de dx (sans le déplacer) : {x, y} ou null (→ point de reprise)
+  function arrivee(q, dx) {
+    M.etendre(monde, q.x + dx + 2 * W);
+    if (q.mode === "vaisseau") return { x: Math.max(0, q.x + dx), y: q.y };
+    const sens = dx >= 0 ? 1 : -1;
+    if (q.grav > 0) for (let k = 0; k <= 20; k++) {
+      const x = Math.max(0, q.x + dx + sens * k * U / 2), y = appui_sous(x);
+      if (y != null) return { x, y: y - U };
+    }
+    return null;
+  }
+  // GRAPPIN EN COURSE : le cube glisse au lieu d'être téléporté.
+  //   « fronde » (lanceur) : attend le crochet 0,2 s puis part en accélérant (0,5 s), en arc, puis boost ×1,5 · 1,2 s
+  //   « tire » (cible) : attend 0,2 s puis est tiré en arrière (0,5 s), puis ralenti ×0,7 · 0,7 s
+  function lancerGlissade(q, dx, type) { q.anim = { type, dx, t: 0, attente: 0.2, d: 0.5, parti: false }; }
+  function avancerGlissade(q, dt) { // renvoie vrai tant que la glissade est en cours (le moteur ne bouge pas le cube)
+    const g = q.anim;
+    if (!g) return false;
+    g.t += dt;
+    if (g.t < g.attente) return g.type === "tire" ? false : true; // le lanceur s'arrête une fraction le temps que le crochet parte
+    if (!g.parti) { // départ : point d'arrivée calculé depuis la position du moment
+      const a = arrivee(q, g.dx);
+      Object.assign(g, { parti: true, x0: q.x, y0: q.y, x1: a ? a.x : q.x + g.dx, y1: a ? a.y : q.y, ok: !!a });
+    }
+    const f = Math.min(1, (g.t - g.attente) / g.d);
+    const e = g.type === "fronde" ? f * f : 1 - (1 - f) * (1 - f); // fronde : accélère ; tiré : arraché d'un coup puis freine
+    q.x = g.x0 + (g.x1 - g.x0) * e;
+    q.y = g.y0 + (g.y1 - g.y0) * e - (g.type === "fronde" ? Math.sin(f * Math.PI) * 1.2 * U : Math.sin(f * Math.PI) * 0.4 * U) * (q.grav || 1);
+    q.vy = 0; q.croc = null; q.tirage = null;
+    if (f >= 1) {
+      q.anim = null;
+      if (!g.ok) M.reprise(q, monde, g.x1);
+      else Object.assign(q, { x: g.x1, y: g.y1, sol: q.mode !== "vaisseau", vy: 0 });
+      if (g.type === "fronde") { q.fronde = 1.2; q.v = Math.max(q.v, M.vitesseBase(q.x) * 1.5); }
+      else { q.v = 0; q.lentG = 0.7; }
+      return false;
+    }
+    return true;
   }
   function deplacer(dx, q) {
     q = q || j;
@@ -329,7 +368,7 @@
       if ((b.horloge = (b.horloge || 0) + dt) >= 1 / 30) { b.horloge -= 1 / 30; b.appui = piloterBot(b); } // une commande toutes les 1/30 s
       if (b.slowmo > 0) b.slowmo -= dt;
       if (q.croc && (b.tCroc -= dt) <= 0) q.croc.tenu = false;
-      const ev = M.etape(q, monde, b.slowmo > 0 ? dt / 2 : dt, b.appui);
+      const ev = avancerGlissade(q, dt) ? [] : M.etape(q, monde, b.slowmo > 0 ? dt / 2 : dt, b.appui);
       if (ev.includes("boite") && !b.sac) { b.sac = tirerObjet(q.x, bots.filter((x) => x.etat !== "arrive").map((x) => x.j.x).concat(etat === "jeu" ? [j.x] : [])); b.tObjet = 0.6 + Math.random() * 2; }
       if (b.sac && (b.tObjet -= dt) <= 0) { utiliserObjetBot(b, b.sac); b.sac = null; }
       if (monde.tourL) { const k = Math.min(tours, Math.floor(q.x / monde.tourL)); if (k > b.tk) { const d = maintenant - b.tDeb; b.mt = b.mt == null ? d : Math.min(b.mt, d); b.tk = k; b.tDeb = maintenant; } }
@@ -344,7 +383,7 @@
     if (o === "turbo") q.boost = 1.5;
     if (o === "fusee") { q.fusee = 5; q.croc = null; q.vy = 0; }
     if (o === "grappin") {
-      if (devant.length) { const [id, x] = devant[0], n = 5 * Math.log(1 + (x - q.x) / U / 5); ev("grappin", { cible: id, d: q.x, n }); deplacer(n * U, q); q.mini = 1; }
+      if (devant.length) { const [id, x] = devant[0], n = 5 * Math.log(1 + (x - q.x) / U / 5); ev("grappin", { cible: id, d: q.x, n }); lancerGlissade(q, n * U, "fronde"); }
       else { M.accrocher(q, monde); b.tCroc = 0.7; }
     }
     if (o === "laser") { M.laser(q, monde, W - X_CUBE); ev("laser", { d: q.x }); }
@@ -363,7 +402,7 @@
     if (b.etat === "arrive") return;
     if (e.type === "ralentir") q.lent = 3;
     if (e.type === "laser" && q.x > e.d && q.x < e.d + (W - X_CUBE)) { q.stun = 1.2; q.v = 0; }
-    if (e.type === "grappin" && e.cible === b.id) { deplacer(-(e.n || 0) * U, q); q.v = 0; q.lent = 1.5; }
+    if (e.type === "grappin" && e.cible === b.id) lancerGlissade(q, -(e.n || 0) * U, "tire");
     if (e.type === "retrecir") q.petit = 3;
     if (e.type === "slowmo" && e.cible === b.id) b.slowmo = 5;
   }
@@ -377,7 +416,10 @@
     M.etendre(monde, j.x + 2 * W);
     if (mode === "solo" && Math.random() < 0.01) M.nettoyer(monde, j.x - 2000);
     if (slowmo > 0) slowmo -= dt; // SLOW-MO : tout mon jeu tourne à vitesse ×0,5
-    const ev = M.etape(j, monde, slowmo > 0 ? dt / 2 : dt, appui || demande); demande = false;
+    const glisse = avancerGlissade(j, dt);
+    const ev = glisse ? [] : M.etape(j, monde, slowmo > 0 ? dt / 2 : dt, appui || demande); demande = false;
+    if (glisse && j.anim && j.anim.t > j.anim.attente && Math.random() < 0.8) // traînée de la fronde / étincelles du tiré
+      particules.push({ x: X_CUBE + (j.anim.type === "fronde" ? 0 : U), y: j.y + Math.random() * U, vx: j.anim.type === "fronde" ? -260 : 200, vy: (Math.random() - 0.5) * 120, t: 0.35, c: "#ffe14d" });
     if (ev.includes("boite")) { donnerObjet(); eclat(X_CUBE + U / 2, j.y, "#ffe14d", 10); }
     if (ev.includes("bouclier")) eclat(X_CUBE + U / 2, j.y + U / 2, "#3dff7a", 16);
     if (ev.includes("casse")) eclat(X_CUBE + U, j.y + U / 2, "#ff8a1f", 10);
@@ -474,7 +516,7 @@
     if (jeuType !== "bots") { bots = []; arreterOuvrier(); }
     monde = nouveauMonde(c.graine, tours, true);
     j = M.nouveauJoueur(); initTours();
-    sac = []; particules = []; slowmo = 0; rayons = []; liens = []; autres = {}; temps = 0;
+    sac = []; particules = []; slowmo = 0; rayons = []; liens = []; chaines = []; autres = {}; temps = 0;
     majBoutonObjet();
     if (jeuType === "bots") creerBots();
     etat = "compte"; compte = 3;
@@ -520,13 +562,11 @@
       if (j.bouclier) j.bouclier = false; else { j.stun = 1.2; j.v = 0; }
       eclat(X_CUBE + U / 2, j.y + U / 2, "#ff2bd6", 16);
     }
+    if (e.type === "grappin") chaines.push({ de: e.de, cible: e.cible, t: 0, casse: e.cible === MOI() && j.bouclier }); // tout le monde voit la chaîne
     if (e.type === "grappin" && e.cible === MOI() && etat === "jeu") {
-      const lanceur = autres[e.de];
-      liens.push({ de: X_CUBE + U / 2, dy: j.y + U / 2, vers: e.d, vy: lanceur ? lanceur.y + U / 2 : j.y, t: 0.4, inverse: true });
       if (j.bouclier) { j.bouclier = false; eclat(X_CUBE + U / 2, j.y + U / 2, "#3dff7a", 16); return; }
       // ramené en arrière de n blocs (le même nombre que le lanceur avance), puis ralenti
-      deplacer(-(e.n || 0) * U); j.v = 0; j.lent = 1.5; secousse = 0.3;
-      eclat(X_CUBE + U / 2, j.y + U / 2, "#ffe14d", 20);
+      lancerGlissade(j, -(e.n || 0) * U, "tire"); secousse = 0.35;
     }
     if (e.type === "retrecir" && etat === "jeu") {
       if (j.bouclier) { j.bouclier = false; eclat(X_CUBE + U / 2, j.y + U / 2, "#3dff7a", 16); }
@@ -1045,6 +1085,34 @@
       ctx.strokeStyle = "#ffe14d"; ctx.lineWidth = 3; ctx.shadowColor = "#ffe14d"; ctx.shadowBlur = 12; ctx.globalAlpha = Math.min(1, l.t * 4);
       ctx.beginPath(); ctx.moveTo(l.de, l.dy); ctx.lineTo(x2, l.vy); ctx.stroke(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
     });
+    // chaînes du grappin en course : le crochet part (0,2 s), la chaîne se tend et vibre (0,5 s), puis casse
+    chaines.forEach((c) => {
+      const pos = (id) => (id === MOI() ? { x: j.x, y: j.y } : autres[id] ? { x: autres[id].d, y: autres[id].y } : null);
+      const a = pos(c.de), b = pos(c.cible);
+      if (!a || !b) return;
+      let x1 = versEcran(a.x) + U / 2, y1 = a.y + U / 2, x2 = versEcran(b.x) + U / 2, y2 = b.y + U / 2;
+      const lancer = Math.min(1, c.t / 0.2);
+      x2 = x1 + (x2 - x1) * lancer; y2 = y1 + (y2 - y1) * lancer;
+      // hors de l'écran : la chaîne s'arrête au bord, avec une flèche qui clignote
+      const bord = (x) => Math.max(6, Math.min(W - 6, x));
+      const coupe2 = x2 !== bord(x2), coupe1 = x1 !== bord(x1);
+      if (coupe2) { y2 = y1 + (y2 - y1) * ((bord(x2) - x1) / (x2 - x1 || 1)); x2 = bord(x2); }
+      if (coupe1) { y1 = y2 + (y1 - y2) * ((bord(x1) - x2) / (x1 - x2 || 1)); x1 = bord(x1); }
+      const casse = c.casse && c.t > 0.2, fin = c.t > 0.7;
+      const L = Math.hypot(x2 - x1, y2 - y1), n = Math.max(2, Math.floor(L / 9));
+      ctx.globalAlpha = fin ? Math.max(0, 1 - (c.t - 0.7) * 5) : 1;
+      for (let k = 0; k <= n; k++) {
+        const f = k / n, vib = c.t > 0.2 && !fin ? Math.sin(f * Math.PI) * Math.sin(c.t * 60 + f * 9) * 4 : 0;
+        const ex = fin || casse ? (Math.sin(k * 7.3) * (c.t - 0.2) * 60) : 0;
+        ctx.fillStyle = k % 2 ? "#ffe14d" : "#b89a1a";
+        ctx.fillRect(x1 + (x2 - x1) * f - 2 + ex, y1 + (y2 - y1) * f - 2 + vib + (fin || casse ? (c.t - 0.2) * 80 * Math.abs(Math.cos(k)) : 0), 5, 5);
+      }
+      if (!fin && !casse) { // le crochet
+        ctx.drawImage(icone("grappin"), x2 - 9, y2 - 9, 18, 18);
+        if (coupe2 || coupe1) { const bx = coupe2 ? x2 : x1, by = coupe2 ? y2 : y1; if (((c.t * 8) | 0) % 2) { ctx.fillStyle = "#ffe14d"; ctx.beginPath(); ctx.moveTo(bx + (coupe2 ? 6 : -6), by); ctx.lineTo(bx - (coupe2 ? 6 : -6), by - 8); ctx.lineTo(bx - (coupe2 ? 6 : -6), by + 8); ctx.fill(); } }
+      }
+      ctx.globalAlpha = 1;
+    });
     // les autres coureurs : leur cube qui tourne, comme avant (dessin précalculé, donc léger) ; sans nom ni particules
     Object.values(autres).forEach((o) => {
       const X = versEcran(o.d);
@@ -1133,6 +1201,7 @@
     particules = particules.filter((p) => p.t > 0);
     rayons.forEach((r) => (r.t -= dt)); rayons = rayons.filter((r) => r.t > 0);
     liens.forEach((l) => (l.t -= dt)); liens = liens.filter((l) => l.t > 0);
+    chaines.forEach((c) => (c.t += dt)); chaines = chaines.filter((c) => c.t < 0.9);
     if (ramasse) ramasse.t -= dt;
     if (annonce) annonce.t -= dt;
     if (secousse > 0) secousse -= dt;

@@ -7,7 +7,10 @@
 # à l'émulateur fbemu.js (lancer d'abord : cd outils/neon-dash/navigateur && npm i && node fbemu.js &).
 import os, mimetypes
 from playwright.sync_api import sync_playwright
-ICI = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.path.abspath("outils/neon-dash/navigateur")
+# dossier de ce fichier (même quand il est chargé par exec depuis un autre script, ou lancé depuis la racine du dépôt)
+_cands = [os.environ.get("ROB_OUTILS", ""), os.path.abspath("outils/neon-dash/navigateur"), os.path.abspath("navigateur"), os.path.abspath(".")]
+if "__file__" in globals(): _cands += [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.dirname(os.path.abspath(__file__)), "outils/neon-dash/navigateur")]
+ICI = next(c for c in _cands if c and os.path.exists(os.path.join(c, "fakefb.js")))
 DEPOT = os.path.abspath(os.path.join(ICI, "../../.."))
 FAKE = open(os.path.join(ICI, "fakefb.js")).read()
 B = "http://localhost:8766/rob/"
