@@ -265,6 +265,7 @@
     const memo = new Set(), pile = [[M.copier(j0), 0, null]]; let n = 0, best = null, bestX = -1;
     const chemin = (l) => { const r = []; for (; l; l = l.p) r.unshift(l.a); return r; };
     while (pile.length && n++ < budget) {
+      if ((n & 31) === 0 && performance.now() > finCalcul) break; // plus de temps de calcul sur cette image
       const [q, t, l] = pile.pop();
       if (t >= horizon) { if ((q.sol || q.mode === "vaisseau" || q.fusee || appuiDessous(q)) && q.x - j0.x > 3 * U) return { p: chemin(l), ok: true }; continue; } // il faut finir avec un appui… et avoir avancé
       if (l && q.x > bestX) { bestX = q.x; best = l; }
@@ -286,7 +287,7 @@
     if (q.fusee) return q.y > 180;                      // fusée : rester vers le milieu
     if (q.croc) return true;
     b.tick = (b.tick || 0) + 1;
-    if (!b.plan || b.plan.length < 20 || b.tick % 3 === 0) { // les bots sont décalés : ils ne refont pas leur plan sur la même image
+    if ((!b.plan || b.plan.length < 18 || b.tick % 6 === 0) && performance.now() < finCalcul) { // toutes les 0,2 s, si le temps de l'image le permet // les bots sont décalés : ils ne refont pas leur plan sur la même image
       let r = planCube(q, b.plan ? nv.budget : nv.budget * 3, 30, b.plan);
       if (!r || !r.ok) r = planCube(q, nv.budget, 30, b.plan, true) || r;
       const p = r && r.p;
@@ -296,8 +297,12 @@
     if (Math.random() < nv.err) a = !a;                // erreur de jugement
     return a;
   }
+  // temps de calcul maximal des bots par image (le reste de l'image est pour le jeu et le dessin)
+  let finCalcul = Infinity;
+  const BUDGET_BOTS_MS = 2;
   function majBots(dt, rang) {
     if (!bots.length) return;
+    finCalcul = performance.now() + BUDGET_BOTS_MS;
     const maintenant = (performance.now() - depart) / 1000;
     bots.forEach((b, i) => {
       const q = b.j;
