@@ -445,13 +445,24 @@
       if (a() < 0.6) boite(m, x + 12.5 * U, g + 4.8);
       return { l, g };
     } },
-    { nom: "sombre", min: 200, poids: 2, f(m, x, g, a) {
+    { nom: "sombre", min: 200, poids: 1, f(m, x, g, a) { // (poids partagé avec sombre-couloir depuis le 30/11)
       // zone sombre : seul un halo autour du cube éclaire
       const l = 21;
       sol(m, x, x + l * U, g);
       m.sombres.push({ id: m.id++, x: x + 2 * U, w: 18 * U });
       pique(m, x + 5 * U, yDe(g)); pique(m, x + 9 * U, yDe(g)); pique(m, x + 10 * U, yDe(g));
       bloc(m, x + 13 * U, g + 1); pique(m, x + 17 * U, yDe(g));
+      return { l, g };
+    } },
+    { nom: "sombre-couloir", min: 200, poids: 1, f(m, x, g, a) {
+      // 30/11 : couloir sombre sous un plafond : pique en bas, pique pendu au plafond, pique en bas ; à la sortie une bulle vers l'objet
+      const l = 22;
+      sol(m, x, x + l * U, g);
+      m.sombres.push({ id: m.id++, x: x + 2 * U, w: 18 * U });
+      plafond(m, x + 4 * U, x + 18 * U, yDe(g + 3.4));
+      pique(m, x + 7 * U, yDe(g)); pique(m, x + 11 * U, yDe(g + 3.4), true); pique(m, x + 14 * U, yDe(g));
+      m.bulles.push({ id: m.id++, x: x + 18.5 * U, y: yDe(g + 1.8) });
+      boite(m, x + 18.5 * U, g + 3.2);
       return { l, g };
     } },
     { nom: "vaisseau", min: 350, poids: 4, f(m, x, g, a) {
@@ -1312,7 +1323,7 @@
   })());
   // zones tampon (passages simples qui temporisent entre les motifs) et situations spéciales gardées
   const TAMPONS = ["montee", "descente", "multi-trous", "slalom"];
-  const SITUATIONS = ["souterrain", "eboulement", "ascenseurs", "effondrement", "mur-rebond", "lasers", "pendules", "porte", "deux-voies", "sombre", "tremplin", "anneau"];
+  const SITUATIONS = ["souterrain", "eboulement", "ascenseurs", "effondrement", "mur-rebond", "lasers", "pendules", "porte", "deux-voies", "sombre", "sombre-couloir", "tremplin", "anneau"];
   let infosFaites = false;
   function infosMotifs() { // hauteur de chaque motif, et s'il peut servir dans une partie à l'envers
     if (infosFaites) return; infosFaites = true;
