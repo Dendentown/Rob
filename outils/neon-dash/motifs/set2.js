@@ -1,11 +1,15 @@
 // Set 2 — positions en blocs depuis le début du motif (x), sol au niveau 0
 const U = 30;
 module.exports = [
-  { nom: "Marelle", f(h, x) {
-    h.sol(x, x + 2 * U, 0);
-    [4, 10, 16].forEach((c) => h.pilier(x + c * U, 0, 1, 3));
-    h.sol(x + 22 * U, x + 25 * U, 0);
-    return { l: 25, g: 0 };
+  { nom: "Toits", f(h, x) { // 29/11 : 3 toits de 12 à hauteur 2, un pique au milieu de chaque toit, écarts de 2 avec piques au sol
+    h.sol(x, x + 47 * U, 0);
+    for (let k = 0; k < 3; k++) {
+      const c = 3 + k * 14;
+      h.pilier(x + c * U, 0, 2, 12); h.pique(x + (c + 6) * U, 2);
+      if (k < 2) { h.pique(x + (c + 12) * U, 0); h.pique(x + (c + 13) * U, 0); }
+    }
+    h.objet(x + 16 * U, 4); // au-dessus du 1er écart
+    return { l: 47, g: 0 };
   } },
   { nom: "Rideau", f(h, x) {
     h.sol(x, x + 19 * U, 0);
