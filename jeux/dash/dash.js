@@ -101,7 +101,7 @@
     course = { id: 0, longueur: longueurTour(tours) * tours, tours };
     monde = nouveauMonde((Math.random() * 2 ** 31) | 0, tours, false);
     j = M.nouveauJoueur(); initTours();
-    sac = []; particules = []; slowmo = 0; slowmoCompte = 0; slowmoPris = 0; charges = []; monLaser = null; rayons = []; liens = []; chaines = []; autres = {}; temps = 0;
+    sac = []; particules = []; slowmo = 0; slowmoCompte = 0; slowmoPris = 0; vertesAttente = {}; charges = []; monLaser = null; rayons = []; liens = []; chaines = []; autres = {}; temps = 0;
     etat = "compte"; compte = 3;
     $("#overlay").hidden = true;
     majBoutonObjet();
@@ -306,7 +306,7 @@
   // avec au plus 2 ms de calcul par image.
   const cerveauLocal = window.DashCerveau ? window.DashCerveau(M, () => monde) : null;
   const VERSION = (document.querySelector('script[src*="dash.js"]') || {}).src?.split("?")[1] || "";
-  let ouvrier = null, detruitsEnvoyes = 0, tSync = 0;
+  let ouvrier = null, detruitsEnvoyes = 0, fermeesEnvoyees = 0, tSync = 0, vertesAttente = {};
   function demarrerOuvrier() {
     arreterOuvrier();
     try {
@@ -323,7 +323,7 @@
       };
       ouvrier.onerror = () => { arreterOuvrier(); bots.forEach((b) => (b.attente = false)); }; // secours : calcul local
       ouvrier.postMessage({ type: "init", graine: course.graine, longueur: longueurTour(tours), tours });
-      detruitsEnvoyes = 0;
+      detruitsEnvoyes = 0; fermeesEnvoyees = 0;
     } catch (e) { ouvrier = null; }
   }
   function arreterOuvrier() { if (ouvrier) { ouvrier.terminate(); ouvrier = null; } }
@@ -333,6 +333,24 @@
     const ids = [];
     for (const k of M.LISTES) for (const o of monde[k]) if (o.detruit && o.id != null) ids.push(o.id);
     if (ids.length !== detruitsEnvoyes) { detruitsEnvoyes = ids.length; ouvrier.postMessage({ type: "detruits", ids }); }
+    const f = monde.vertes.filter((o) => o.fermee).map((o) => o.id);
+    if (f.length !== fermeesEnvoyees) { fermeesEnvoyees = f.length; ouvrier.postMessage({ type: "vertes", ids: f }); }
+  }
+  // PORTES VERTES (Tunnel) : le premier qui passe la referme derrière lui ; contre elle, on attend 1 s et elle s'ouvre pour tous
+  function etatVerte(id, e) {
+    const o = monde.vertes.find((v) => v.id === id);
+    if (!o) { vertesAttente[id] = e; return false; } // pas encore générée chez moi : on l'appliquera plus tard
+    if (e === "fermee" && !o.fermee) { o.fermee = true; o.tF = performance.now(); return true; }
+    if (e === "forcee" && !o.detruit) { o.fermee = true; o.detruit = true; o.tO = performance.now(); return true; }
+    return false;
+  }
+  function appliquerVertesAttente() {
+    for (const id in vertesAttente) if (monde.vertes.some((v) => v.id === +id)) { const e = vertesAttente[id]; delete vertesAttente[id]; etatVerte(+id, e); }
+  }
+  function traiterVerte(q, ev, moi) {
+    if (q.porteV == null) return;
+    if (ev.includes("porteFermee") && mode === "course" && etatVerte(q.porteV, "fermee") && moi) evenement("porteVerte", { id: q.porteV, e: "fermee" });
+    if (ev.includes("porteForcee") && etatVerte(q.porteV, "forcee") && moi) evenement("porteVerte", { id: q.porteV, e: "forcee" });
   }
   // appelé toutes les 1/30 s : suit son plan, et le refait toutes les 0,1 s (en partant de l'ancien plan)
   function piloterBot(b) {
@@ -377,6 +395,7 @@
       if (b.slowmo > 0) b.slowmo -= dt;
       if (q.croc && (b.tCroc -= dt) <= 0) q.croc.tenu = false;
       const ev = avancerGlissade(q, dt) ? [] : M.etape(q, monde, b.slowmo > 0 ? dt / 2 : dt, b.appui);
+      traiterVerte(q, ev, false);
       if (ev.includes("boite") && !b.sac) { b.sac = tirerObjet(q.x, bots.filter((x) => x.etat !== "arrive").map((x) => x.j.x).concat(etat === "jeu" ? [j.x] : [])); b.tObjet = 0.6 + Math.random() * 2; if (b.sac === "slowmo") diffuser({ course: course.id, de: b.id, type: "slowmoPris" }); }
       if (b.sac && (b.tObjet -= dt) <= 0) { utiliserObjetBot(b, b.sac); b.sac = null; }
       if (b.laser && (b.laser.t += dt) >= LASER_CHARGE) { // tir du bot après la charge
@@ -426,6 +445,7 @@
 
   function mettreAJour(dt) {
     M.etendre(monde, j.x + 2 * W);
+    for (const k in vertesAttente) { appliquerVertesAttente(); break; }
     if (mode === "solo" && Math.random() < 0.01) M.nettoyer(monde, j.x - 2000);
     if (slowmoCompte > 0) { // compte à rebours avant le SLOW-MO
       const avant = Math.ceil(slowmoCompte); slowmoCompte -= dt;
@@ -445,6 +465,7 @@
     }
     const glisse = avancerGlissade(j, dt);
     const ev = glisse ? [] : M.etape(j, monde, slowmo > 0 ? dt / 2 : dt, appui || demande); demande = false;
+    traiterVerte(j, ev, true);
     if (glisse && j.anim && j.anim.t > j.anim.attente && Math.random() < 0.8) // traînée de la fronde / étincelles du tiré
       particules.push({ x: X_CUBE + (j.anim.type === "fronde" ? 0 : U), y: j.y + Math.random() * U, vx: j.anim.type === "fronde" ? -260 : 200, vy: (Math.random() - 0.5) * 120, t: 0.35, c: "#ffe14d" });
     if (ev.includes("boite")) { donnerObjet(); eclat(X_CUBE + U / 2, j.y, "#ffe14d", 10); }
@@ -543,7 +564,7 @@
     if (jeuType !== "bots") { bots = []; arreterOuvrier(); }
     monde = nouveauMonde(c.graine, tours, true);
     j = M.nouveauJoueur(); initTours();
-    sac = []; particules = []; slowmo = 0; slowmoCompte = 0; slowmoPris = 0; charges = []; monLaser = null; rayons = []; liens = []; chaines = []; autres = {}; temps = 0;
+    sac = []; particules = []; slowmo = 0; slowmoCompte = 0; slowmoPris = 0; vertesAttente = {}; charges = []; monLaser = null; rayons = []; liens = []; chaines = []; autres = {}; temps = 0;
     majBoutonObjet();
     if (jeuType === "bots") creerBots();
     etat = "compte"; compte = 3;
@@ -586,6 +607,7 @@
     if (e.de === MOI()) return;
     if (e.type === "ralentir") { if (j.bouclier) j.bouclier = false; else j.lent = 3; eclat(X_CUBE + U / 2, j.y, "#b388ff", 12); }
     if (e.type === "slowmoPris") slowmoPris++;
+    if (e.type === "porteVerte") etatVerte(e.id, e.e);
     if (e.type === "laser") charges.push({ de: e.de, y: e.y, t: 0 }); // tout le monde voit le laser se charger
     if (e.type === "laserTir") {
       rayons.push({ x1: e.x1, x2: e.x2, y: e.y, t: 0.3 });
@@ -1074,6 +1096,23 @@
       ctx.strokeStyle = "#8a7aa8"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.moveTo(X, o.py); ctx.lineTo(BX, b.y); ctx.stroke(); ctx.setLineDash([]);
       dessinerScie(BX, b.y, o.r, tj * 3);
+    });
+    monde.vertes.forEach((o) => { // porte verte : fente au plafond, tombe quand le premier passe, remonte quand on l'a forcée
+      if (!visible(o)) return;
+      const X = versEcran(o.x), maint = performance.now();
+      let k = !o.fermee ? 0 : Math.min(1, (maint - (o.tF || 0)) / 200);
+      if (o.detruit) k = Math.max(0, 1 - (maint - (o.tO || 0)) / 250);
+      ctx.fillStyle = "#3dff7a"; ctx.shadowColor = "#3dff7a"; ctx.shadowBlur = 10;
+      ctx.fillRect(X - 2, o.y - 3, o.w + 4, 3);
+      if (k > 0) {
+        const bas = o.y + o.h * k;
+        ctx.fillStyle = "rgba(61,255,122,0.25)"; ctx.fillRect(X, o.y, o.w, bas - o.y);
+        ctx.fillStyle = "#3dff7a"; ctx.fillRect(X, o.y, 2, bas - o.y); ctx.fillRect(X + o.w - 2, o.y, 2, bas - o.y); ctx.fillRect(X, bas - 3, o.w, 3);
+        for (let y = o.y + 12; y < bas - 4; y += 12) ctx.fillRect(X, y, o.w, 2);
+      }
+      ctx.shadowBlur = 0;
+      const att = o.fermee && !o.detruit ? (j.attente[o.id] || 0) : 0;
+      if (att > 0) { ctx.fillStyle = "#3dff7a"; ctx.fillRect(X - 7, o.y + o.h - att * o.h, 3, att * o.h); } // jauge d'attente (1 s)
     });
     monde.portes.forEach((o) => {
       if (o.detruit || !visible(o)) return;

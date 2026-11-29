@@ -42,7 +42,7 @@
     options = options || {};
     const m = {
       rects: [], piques: [], tremplins: [], anneaux: [], boites: [], flaques: [], reperes: [],
-      tombants: [], mobiles: [], fragiles: [], portails: [], tapis: [], lasers: [], pendules: [], portes: [], boutons: [], bulles: [], sombres: [], scies: [], courants: [], anneauxV: [], lasersH: [],
+      tombants: [], mobiles: [], fragiles: [], portails: [], tapis: [], lasers: [], pendules: [], portes: [], vertes: [], boutons: [], bulles: [], sombres: [], scies: [], courants: [], anneauxV: [], lasersH: [],
       fin: options.longueur ? options.longueur * U : Infinity, circuit: !!options.circuit,
       alea: mulberry32(graine >>> 0), xGen: 0, g: 0, id: 0, course: !!options.course,
     };
@@ -617,6 +617,8 @@
       penduleSync: (x, gPivot, L, amp, P, ph, dist) => m.pendules.push({ id: id(), x: X(x), py: Y(gPivot), L: L * U, amp, P, ph: ph || 0, r: 13, sync: true, dist: (dist || 8) * U * k }),
       tapis: (x1, x2, g, dir) => m.tapis.push({ id: id(), x: X(x1), w: W(x2 - x1), y: Y(g), dir }),
       tremplin: (x, g) => m.tremplins.push({ id: id(), x: X(x), y: Y(g) }),
+      // porte verte : tombe du plafond (niveau gHaut) jusqu'au sol derrière le premier qui passe ; les suivants attendent 1 s contre elle
+      porteVerte: (x, gHaut) => m.vertes.push({ id: id(), x: X(x), y: Y(gHaut), w: 0.6 * U, h: Y(0) - Y(gHaut), fermee: false }),
       // motif « à choix » : on ne place que les emplacements tirés (v = liste d'indices)
       place: (x, v, slots) => (v || []).forEach((i) => { const [c, g] = slots[i]; h.objet(x + c * U, g + 0.5); }),
     };
@@ -728,6 +730,7 @@
         h.pilier(x + 2 * U, 0, 2, 2);
         h.bulle(x + 7 * U, 3.4);
         [6, 7, 8, 9, 10].forEach((c) => h.pique(x + c * U, 0));
+        h.objet(x + 9 * U, 7); // un peu plus haut : seulement en sautant de la bulle
         return { l: 17, g: 0 };
       } },
       { nom: "Pyramide", f(h, x) {
@@ -760,6 +763,7 @@
         h.sol(x, x + 23 * U, 0);
         h.pilierHaut(x + 2 * U, 3.4, 19);
         [5, 11, 17].forEach((c) => h.pilier(x + c * U, 0, 1));
+        h.porteVerte(x + 20.4 * U, 3.4); // sortie du tunnel : tombe derrière le premier, les autres attendent 1 s
         return { l: 23, g: 0 };
       } },
       { nom: "Catapulte", f(h, x) {
@@ -1308,7 +1312,7 @@
       t.scies.forEach((o) => (haut = Math.max(haut, niv(o.yc - o.amp))));
       if (t.tremplins.length) haut = Math.max(haut, 8);
       mo.haut = haut; mo.set = s;
-      mo.enversOk = !["tapis", "scies", "pendules", "tremplins", "mobiles", "lasers"].some((k) => t[k].length) && !t.rects.some((r) => r.traverse);
+      mo.enversOk = !["tapis", "scies", "pendules", "tremplins", "mobiles", "lasers", "vertes"].some((k) => t[k].length) && !t.rects.some((r) => r.traverse);
     }));
   }
   const deuxParmi = (n, a) => { const i = (a() * n) | 0, j = (i + 1 + ((a() * (n - 1)) | 0)) % n; return [i, j]; };
@@ -1422,7 +1426,7 @@
     }
   }
 
-  const LISTES = ["rects", "piques", "tremplins", "anneaux", "boites", "flaques", "tombants", "mobiles", "fragiles", "portails", "tapis", "lasers", "pendules", "portes", "boutons", "bulles", "sombres", "scies", "courants", "anneauxV", "lasersH"];
+  const LISTES = ["rects", "piques", "tremplins", "anneaux", "boites", "flaques", "tombants", "mobiles", "fragiles", "portails", "tapis", "lasers", "pendules", "portes", "vertes", "boutons", "bulles", "sombres", "scies", "courants", "anneauxV", "lasersH"];
 
   // Oublie ce qui est loin derrière (le mode infini ne grossit pas sans fin)
   function nettoyer(m, xMin) {
@@ -1467,7 +1471,7 @@
   const vitesseJoueur = (j) => j.v;
 
   // ---------- Pièges animés (leur état dépend du temps du joueur et de ce qu'il a déclenché) ----------
-  const CHUTE_DELAI = 0.55, FRAGILE_DELAI = 0.3, PORTE_ATTENTE = 0.25;
+  const CHUTE_DELAI = 0.55, FRAGILE_DELAI = 0.3, PORTE_ATTENTE = 0.25, PORTE_VERTE = 1;
   function yTombant(o, j) { // haut du cube qui tombe
     const t0 = j.trig[o.id];
     if (t0 == null) return o.y0;
@@ -1502,6 +1506,7 @@
     m.mobiles.forEach((o) => l.push({ x: o.x, y: yMobile(o, j.t), w: o.w, h: o.h, type: "mobile", src: o }));
     m.fragiles.forEach((o) => { if (!fragileTombe(o, j)) l.push({ x: o.x, y: o.y, w: o.w, h: o.h, type: "fragile", src: o }); });
     m.portes.forEach((o) => { if (!o.detruit && !porteOuverte(o, j)) l.push({ x: o.x, y: o.y, w: o.w, h: o.h, type: "porte", src: o }); });
+    m.vertes.forEach((o) => { if (o.fermee && !o.detruit && j.x + U <= o.x + 6) l.push({ x: o.x, y: o.y, w: o.w, h: o.h, type: "porte", src: o }); });
     return l;
   }
 
@@ -1618,6 +1623,16 @@
       if (j.x + U >= o.x - 4 && j.x < o.x && j.y + U > o.y && j.y < o.y + o.h) {
         j.attente[o.id] = (j.attente[o.id] || 0) + dt;
         if (j.attente[o.id] > PORTE_ATTENTE) { j.trig[o.id] = j.t; j.v = vitesseCroisiere(j); ev.push("porte"); }
+      }
+    }
+    // portes vertes : le moteur ne les modifie pas (les simulations des bots non plus) ; il signale au jeu
+    // « porteFermee » quand on vient de la passer (le jeu la ferme derrière le premier) et « porteForcee » après 1 s collé contre elle
+    for (const o of m.vertes) {
+      if (o.detruit) continue;
+      if (!o.fermee && j.x > o.x + o.w + 2 && j.x < o.x + 8 * U && !j.attente["p" + o.id]) { j.attente["p" + o.id] = 1; j.porteV = o.id; ev.push("porteFermee"); }
+      else if (o.fermee && j.x + U >= o.x - 4 && j.x < o.x && j.y + U > o.y && j.y < o.y + o.h) {
+        j.attente[o.id] = (j.attente[o.id] || 0) + dt;
+        if (j.attente[o.id] > PORTE_VERTE) { j.porteV = o.id; ev.push("porteForcee"); }
       }
     }
     if (j.sol) { j.rebonds = 0; j.charge = false; }

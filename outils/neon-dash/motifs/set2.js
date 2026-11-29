@@ -17,6 +17,7 @@ module.exports = [
     h.pilier(x + 2 * U, 0, 2, 2);
     h.bulle(x + 7 * U, 3.4);
     [6, 7, 8, 9, 10].forEach((c) => h.pique(x + c * U, 0));
+    h.objet(x + 9 * U, 7); // un peu plus haut : seulement en sautant de la bulle
     return { l: 17, g: 0 };
   } },
   { nom: "Pyramide", f(h, x) {
@@ -49,6 +50,7 @@ module.exports = [
     h.sol(x, x + 23 * U, 0);
     h.pilierHaut(x + 2 * U, 3.4, 19);
     [5, 11, 17].forEach((c) => h.pilier(x + c * U, 0, 1));
+    h.porteVerte(x + 20.4 * U, 3.4); // sortie du tunnel : tombe derrière le premier
     return { l: 23, g: 0 };
   } },
   { nom: "Catapulte", f(h, x) {
