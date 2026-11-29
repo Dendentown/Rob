@@ -652,10 +652,10 @@
       } },
       { nom: "Ascenseur", f(h, x) {
         h.sol(x, x + 16 * U, 0);
-        h.bulle(x + 3 * U, 2.8); h.bulle(x + 6.5 * U, 4.6);
+        h.bulle(x + 3 * U, 2.8); h.bulle(x + 6 * U, 5);
         h.pilier(x + 9 * U, 0, 2.5, 1); // petite marche de secours collée au pilier (saut max depuis elle → sommet)
         h.pilier(x + 10 * U, 0, 5, 2);
-        h.objet(x + 11 * U, 6.2);
+        h.objet(x + 6.5 * U, 7.5); // en l'air : seulement en passant par les 2 bulles
         return { l: 16, g: 0 };
       } },
       { nom: "Portique", f(h, x) {
