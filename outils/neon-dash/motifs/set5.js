@@ -14,12 +14,14 @@ module.exports = [
     h.sol(x + 26 * U, x + 29 * U, 0);
     return { l: 29, g: 0 };
   } },
-  { nom: "Dalle piégée", f(h, x) {
+  { nom: "Dalle piégée", f(h, x) { // 29/11 (v2) : dalle sous un plafond, pique en bas · en haut · en bas (2 petits sauts), objet à la sortie
     h.sol(x, x + 2 * U, 0);
-    D(h, x, 4, 20, 1.5);
-    h.pique(x + 9 * U, 1.5); h.pique(x + 15 * U, 1.5);
-    h.sol(x + 22 * U, x + 25 * U, 0);
-    return { l: 25, g: 0 };
+    D(h, x, 3, 19, 1.5);
+    h.pilierHaut(x + 5 * U, 5.1, 12);
+    h.pique(x + 8 * U, 1.5); h.piqueHaut(x + 11 * U, 5.1); h.pique(x + 14 * U, 1.5);
+    h.objet(x + 20 * U, 3.8);
+    h.sol(x + 21 * U, x + 24 * U, 0);
+    return { l: 24, g: 0 };
   } },
   { nom: "Relais", f(h, x) {
     h.sol(x, x + 2 * U, 0);
