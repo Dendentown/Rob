@@ -62,7 +62,7 @@
     grappin: { nom: "GRAPPIN", c: "#ffe14d", pal: ["#6b5600", "#ffe14d", "#fff6b8"], px: [".....oo.....", "....ohho....", "....ohmo....", ".....mo.....", ".....mo.....", ".....mo.....", ".o...mo...o.", ".hm..mo..mh.", ".ohm.mo.mho.", "..ohmmmmho..", "...oohhoo...", "............"] },
     laser: { nom: "LASER", c: "#ff2bd6", pal: ["#6b0057", "#ff2bd6", "#ffb3f0"], px: ["............", "............", ".oooo.......", "ohhmmo......", "ommmmmhhhhhh", "ommmmmwwwwww", "ohmmmo......", ".oooom......", "...omo......", "...oo.......", "............", "............"] },
     ralentir: { nom: "RALENTIR", c: "#b388ff", pal: ["#3a1f73", "#b388ff", "#e6d9ff"], px: [".oooooooooo.", ".ohhhhhhhho.", "..ommmmmmo..", "...ommmmo...", "....ommo....", ".....oo.....", ".....oo.....", "....ohmo....", "...ohmmmo...", "..ohmmmmmo..", ".ohhhhhhhho.", ".oooooooooo."] },
-    flaque: { nom: "FLAQUE", c: "#4fc3ff", pal: ["#0b4a73", "#4fc3ff", "#c9efff"], px: [".....oo.....", "....ohmo....", "....ohmo....", "...ohwmmo...", "...owmmmo...", "..ohmmmmmo..", "..ommmmmmo..", "...ommmmo...", "....oooo....", "............", ".ommmmmmmmo.", "..oooooooo.."] },
+    flaque: { nom: "FLAQUE", c: "#ff7ab0", pal: ["#7a1f45", "#ff7ab0", "#ffd3e6"], px: [".....oo.....", "....ohmo....", "....ohmo....", "...ohwmmo...", "...owmmmo...", "..ohmmmmmo..", "..ommmmmmo..", "...ommmmo...", "....oooo....", "............", ".ommmmmmmmo.", "..oooooooo.."] },
     retrecir: { nom: "RÉTRÉCIR", c: "#ffffff", pal: ["#6e6e8a", "#ffffff", "#ffffff"], px: ["ooooooo.....", "ohhhhho.....", "ohmmmmo.....", "ohmmmmo.....", "ohmmmmo.....", "ohmmmmo.....", "ooooooo.....", ".......h....", "........h...", ".........ooo", ".........ohm", ".........omm"] },
     slowmo: { nom: "SLOW-MO", c: "#9dff5c", pal: ["#2f6b00", "#9dff5c", "#e4ffcc"], px: ["....oooo....", ".....oo.....", "...oommoo...", "..ohhhhmmo..", ".ohhwmmmmmo.", ".ohmmwmmmmo.", ".ommmwwwmmo.", ".ommmmmmmmo.", ".ommmmmmmmo.", "..ommmmmmo..", "...oommoo...", ".....oo....."] },
     fusee: { nom: "FUSÉE", c: "#ff3b3b", pal: ["#730b0b", "#ff3b3b", "#ffc0c0"], px: ["............", "............", "....oo......", "....ohoo....", ".ffoohhmmoo.", "ffffhwwmmmmo", "fffohwmmmmmo", ".ffoommmmoo.", "....ommo....", "....oo......", "............", "............"] },
@@ -934,7 +934,7 @@
     monde.flaques.forEach((f) => {
       if (!visible(f)) return;
       const X = versEcran(f.x);
-      ctx.fillStyle = "rgba(25, 240, 255, 0.55)"; ctx.shadowColor = "#19f0ff"; ctx.shadowBlur = 10;
+      ctx.fillStyle = "rgba(255, 122, 176, 0.6)"; ctx.shadowColor = "#ff7ab0"; ctx.shadowBlur = 10;
       ctx.beginPath(); ctx.ellipse(X + U, f.y - 2, U, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
     });
     // ---- pièges animés ----
