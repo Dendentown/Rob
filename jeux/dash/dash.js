@@ -96,7 +96,7 @@
   }
   function initTours() { tourCourant = 0; debutTour = 0; tempsTours = []; annonce = null; j.tourL = monde.tourL || 0; }
   function nouvellePartie() {
-    mode = "solo"; jeuType = "solo"; bots = [];
+    mode = "solo"; jeuType = "solo"; bots = []; arreterOuvrier();
     if (coupe && coupe.n == null) coupe = null;
     course = { id: 0, longueur: longueurTour(tours) * tours, tours };
     monde = nouveauMonde((Math.random() * 2 ** 31) | 0, tours, false);
@@ -249,37 +249,44 @@
       return { id: "bot" + (i + 1), nom: "BOT " + nom, c: libres[i * 2], j: q, appui: false, etat: "jeu", tps: null, sac: null, tObjet: 0, slowmo: 0, tCroc: 0, tour: i, tk: 0, tDeb: 0, mt: null, tick: i, horloge: i / 90 }; // décalés : ils ne réfléchissent pas sur la même image
     });
     majAutresBots();
+    demarrerOuvrier();
   }
   function majAutresBots() {
     autres = {};
     bots.forEach((b) => { autres[b.id] = { nom: b.nom, c: b.c, d: b.j.x, y: b.j.y, r: b.j.rot, e: b.etat, tps: b.tps, mt: b.mt, pe: b.j.petit > 0 ? 1 : 0, st: b.j.stun > 0 ? 1 : 0, bot: 1 }; });
   }
-  const mauvais = (e) => e.includes("choc") || e.includes("chute") || e.includes("bloque") || e.includes("recul");
-  // tombé plus bas que le sol le plus bas : la chute est inévitable (même si elle n'a pas encore eu lieu)
-  const perdu = (q) => q.mode !== "vaisseau" && !q.fusee && (q.grav > 0 ? q.y > M.SOL - U + 15 : q.y < M.MIROIR - M.SOL - 15);
-  const appuiDessous = (q) => monde.rects.some((r) => !r.detruit && r.type !== "plafond" && r.x < q.x + U && r.x + r.w > q.x && (q.grav > 0 ? r.y >= q.y + U - 2 : r.y + r.h <= q.y + 2));
-  // Recherche en profondeur d'une suite d'appuis (pas de 1/30 s) sans accident sur ~1 s, qui finit avec quelque
-  // chose sous les pieds. On essaie d'abord de suivre l'ancien plan (indice), sinon « ne pas appuyer » d'abord.
-  // Renvoie le chemin complet (ou celui qui va le plus loin si le budget est épuisé).
-  function planCube(j0, budget, horizon, indice, permissif) {
-    const memo = new Set(), pile = [[M.copier(j0), 0, null]]; let n = 0, best = null, bestX = -1;
-    const chemin = (l) => { const r = []; for (; l; l = l.p) r.unshift(l.a); return r; };
-    while (pile.length && n++ < budget) {
-      if ((n & 31) === 0 && performance.now() > finCalcul) break; // plus de temps de calcul sur cette image
-      const [q, t, l] = pile.pop();
-      if (t >= horizon) { if ((q.sol || q.mode === "vaisseau" || q.fusee || appuiDessous(q)) && q.x - j0.x > 3 * U) return { p: chemin(l), ok: true }; continue; } // il faut finir avec un appui… et avoir avancé
-      if (l && q.x > bestX) { bestX = q.x; best = l; }
-      const k = Math.round(q.x / 3) + "," + Math.round(q.y / 3) + "," + Math.round(q.vy / 60) + q.sol + !!q.tenu + !!q.charge + !!q.prec + q.grav + q.mode;
-      if (memo.has(k)) continue; memo.add(k);
-      const pref = indice && t < indice.length ? indice[t] : false;
-      for (const a of [!pref, pref]) { // la préférence est empilée en dernier = explorée en premier
-        const c = M.copier(q), e = M.etape(c, monde, 1 / 30, a);
-        // 1re recherche : on évite aussi de buter contre un mur ; 2e (si rien trouvé) : on l'accepte (mur à rebond…)
-        if ((t === 0 || permissif ? mauvais(e.filter((x) => x !== "bloque")) : mauvais(e)) || perdu(c)) continue;
-        pile.push([c, t + 1, { a, p: l }]);
-      }
-    }
-    return best ? { p: chemin(best), ok: false } : null;
+  // Le « cerveau » des bots (cerveau.js) tourne dans un Web Worker (bots-worker.js) : un fil de calcul à part,
+  // pour que leurs réflexions ne bloquent jamais le jeu ni l'affichage. En secours (pas de worker) : ici même,
+  // avec au plus 2 ms de calcul par image.
+  const cerveauLocal = window.DashCerveau ? window.DashCerveau(M, () => monde) : null;
+  const VERSION = (document.querySelector('script[src*="dash.js"]') || {}).src?.split("?")[1] || "";
+  let ouvrier = null, detruitsEnvoyes = 0, tSync = 0;
+  function demarrerOuvrier() {
+    arreterOuvrier();
+    try {
+      ouvrier = new Worker("bots-worker.js?" + VERSION);
+      ouvrier.onmessage = (e) => {
+        const d = e.data, b = bots[d.i];
+        if (d.type !== "plan" || !b) return;
+        b.attente = false;
+        if (!d.p || !d.p.length) return;
+        // le plan part du pas d.tick (l'état « prévu » envoyé) ; le prochain pas joué sera b.tick + 1
+        const avant = d.tick - (b.tick + 1);
+        if (avant >= 0) b.plan = (b.plan || []).slice(0, avant).concat(d.p);
+        else { const reste = d.p.slice(-avant); if (reste.length) b.plan = reste; } // réponse en retard : on saute les pas déjà joués
+      };
+      ouvrier.onerror = () => { arreterOuvrier(); bots.forEach((b) => (b.attente = false)); }; // secours : calcul local
+      ouvrier.postMessage({ type: "init", graine: course.graine, longueur: longueurTour(tours), tours });
+      detruitsEnvoyes = 0;
+    } catch (e) { ouvrier = null; }
+  }
+  function arreterOuvrier() { if (ouvrier) { ouvrier.terminate(); ouvrier = null; } }
+  // le worker doit savoir ce qui a été détruit (turbo, laser…) dans le vrai parcours
+  function synchroniserOuvrier() {
+    if (!ouvrier) return;
+    const ids = [];
+    for (const k of M.LISTES) for (const o of monde[k]) if (o.detruit && o.id != null) ids.push(o.id);
+    if (ids.length !== detruitsEnvoyes) { detruitsEnvoyes = ids.length; ouvrier.postMessage({ type: "detruits", ids }); }
   }
   // appelé toutes les 1/30 s : suit son plan, et le refait toutes les 0,1 s (en partant de l'ancien plan)
   function piloterBot(b) {
@@ -287,12 +294,22 @@
     if (q.fusee) return q.y > 180;                      // fusée : rester vers le milieu
     if (q.croc) return true;
     b.tick = (b.tick || 0) + 1;
-    if ((!b.plan || b.plan.length < 18 || b.tick % 6 === 0) && performance.now() < finCalcul) { // toutes les 0,2 s, si le temps de l'image le permet // les bots sont décalés : ils ne refont pas leur plan sur la même image
-      let r = planCube(q, b.plan ? nv.budget : nv.budget * 3, 30, b.plan);
-      if (!r || !r.ok) r = planCube(q, nv.budget, 30, b.plan, true) || r;
-      const p = r && r.p;
-      if (p && p.length) b.plan = p; else if (!b.plan || !b.plan.length) b.plan = [false];
+    const besoin = !b.plan || b.plan.length < 18 || b.tick % 6 === 0; // nouveau plan toutes les 0,2 s (ou s'il devient court)
+    if (!b.plan || !b.plan.length) b.plan = [false];
+    if (besoin && ouvrier) {
+      if (!b.attente) {
+        // on envoie l'état PRÉVU dans 3 pas (0,1 s), en suivant le plan actuel : la réponse arrive à temps pour s'y raccorder
+        const f = M.copier(q), pl = (b.plan || []).slice();
+        for (let k = 0; k < 3; k++) M.etape(f, monde, 1 / 30, pl.length ? pl.shift() : false);
+        b.attente = true;
+        ouvrier.postMessage({ type: "plan", i: bots.indexOf(b), tick: b.tick + 3, j: f, budget: nv.budget, indice: pl });
+      }
+    } else if (besoin && cerveauLocal && performance.now() < finCalcul) {
+      cerveauLocal.limite(finCalcul);
+      const p = cerveauLocal.planifier(q, nv.budget, b.plan);
+      if (p && p.length) b.plan = p;
     }
+    if (!b.plan || !b.plan.length) b.plan = [false];
     let a = b.plan.shift();
     if (Math.random() < nv.err) a = !a;                // erreur de jugement
     return a;
@@ -303,6 +320,7 @@
   function majBots(dt, rang) {
     if (!bots.length) return;
     finCalcul = performance.now() + BUDGET_BOTS_MS;
+    if ((tSync -= dt) <= 0) { tSync = 0.25; synchroniserOuvrier(); }
     const maintenant = (performance.now() - depart) / 1000;
     bots.forEach((b, i) => {
       const q = b.j;
@@ -453,7 +471,7 @@
 
   function commencerCourse(c) {
     course = c; mode = "course"; coupe = c.coupe || null; tours = c.tours || 1;
-    if (jeuType !== "bots") bots = [];
+    if (jeuType !== "bots") { bots = []; arreterOuvrier(); }
     monde = nouveauMonde(c.graine, tours, true);
     j = M.nouveauJoueur(); initTours();
     sac = []; particules = []; slowmo = 0; rayons = []; liens = []; autres = {}; temps = 0;
@@ -492,6 +510,7 @@
       if (y != null) monde.flaques.push({ id, x: e.d, y });
       // le poseur ne glisse jamais sur sa propre flaque
       if (e.de === MOI()) j.flaques.push(id);
+      if (ouvrier && y != null) ouvrier.postMessage({ type: "flaque", f: { id, x: e.d, y } });
       bots.forEach((b) => { if (b.id === e.de) b.j.flaques.push(id); });
       return;
     }
@@ -623,7 +642,7 @@
     $("#overlay").hidden = false;
   }
   function accueil() {
-    etat = "menu"; ecranMenu = "accueil"; bots = [];
+    etat = "menu"; ecranMenu = "accueil"; bots = []; arreterOuvrier();
     const hote = Coop.role === "hote" && base, n = presents.length;
     const boutons = [["SOLO", () => choixFormat("solo")]];
     if (hote) boutons.push(["MULTI · " + n, () => choixFormat("multi"), n < 2]);
@@ -1124,7 +1143,7 @@
   window.__dash = {
     get etat() { return etat; }, get mode() { return mode; }, get distance() { return j ? j.x : 0; }, get joueur() { return j; }, get monde() { return monde; },
     get objet() { return sac[0] || null; }, set objet(o) { sac = o ? [o] : []; majBoutonObjet(); }, set objet2(o) { sac[1] = o || null; majBoutonObjet(); }, get sac() { return sac; }, get autres() { return autres; }, get temps() { return temps; },
-    set appui(v) { appui = v; }, nouvellePartie, utiliserObjet, lancerCourse, classement, demarrer, accueil, suiteCoupe, get bots() { return bots; }, set niveau(n) { niveau = n; }, get coupe() { return coupe; }, get jeuType() { return jeuType; },
+    set appui(v) { appui = v; }, nouvellePartie, utiliserObjet, lancerCourse, classement, demarrer, accueil, suiteCoupe, get bots() { return bots; }, set niveau(n) { niveau = n; }, get coupe() { return coupe; }, get jeuType() { return jeuType; }, get ouvrier() { return !!ouvrier; },
     allerA(x) { M.etendre(monde, x + 2 * W); j.x = x; M.reprise(j, monde); },
   };
 
