@@ -452,6 +452,10 @@
       m.sombres.push({ id: m.id++, x: x + 2 * U, w: 18 * U });
       pique(m, x + 5 * U, yDe(g)); pique(m, x + 9 * U, yDe(g)); pique(m, x + 10 * U, yDe(g));
       bloc(m, x + 13 * U, g + 1); pique(m, x + 17 * U, yDe(g));
+      // 30/11 : depuis le cube, une bulle mène à une plateforme haute avec un objet
+      m.bulles.push({ id: m.id++, x: x + 15.2 * U, y: yDe(g + 2.8) });
+      m.rects.push({ id: m.id++, x: x + 16.5 * U, y: yDe(g + 4.2), w: 4 * U, h: 0.5 * U, type: "bloc", fixe: true });
+      boite(m, x + 18.5 * U, g + 5);
       return { l, g };
     } },
     { nom: "sombre-couloir", min: 200, poids: 0.7, f(m, x, g, a) {
