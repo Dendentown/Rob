@@ -212,3 +212,17 @@
     montrer("ecran-menu");
   }
 })();
+
+// Bouton plein écran du menu (Android, ordinateur, iPad ; l'iPhone ne le permet pas pour une page web)
+(function () {
+  const b = document.getElementById("btn-plein-ecran"), doc = document.documentElement;
+  if (!b || !(doc.requestFullscreen || doc.webkitRequestFullscreen)) return;
+  const en = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const maj = () => { b.textContent = en() ? "⛶ Quitter plein écran" : "⛶ Plein écran"; };
+  b.hidden = false; maj();
+  b.addEventListener("click", () => {
+    if (en()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { const r = (doc.requestFullscreen || doc.webkitRequestFullscreen).call(doc); if (r && r.catch) r.catch(() => {}); }
+  });
+  ["fullscreenchange", "webkitfullscreenchange"].forEach((e) => document.addEventListener(e, maj));
+})();
