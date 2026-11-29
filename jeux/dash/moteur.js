@@ -1346,9 +1346,12 @@
       const envers = m.envers > 0;
       let choix = null, motif = null;
       // partie spéciale ? (pas trop près de l'arrivée ; jamais la même que la précédente)
-      if (!envers && m.speciales && d >= m.prochaineSpeciale && m.fin / U - d > (m.circuit ? 250 : 90)) {
+      // circuit : exactement UNE zone spéciale par tour ; sur un tour court (3 tours de 333 blocs) elle est plus courte (60 à 90 blocs)
+      const court = m.circuit && m.fin / U <= 400;
+      if (!envers && m.speciales && d >= m.prochaineSpeciale && m.fin / U - d > (court ? 130 : m.circuit ? 250 : 90) && !(m.circuit && m.nbSpeciales >= 1)) { // circuit (2 ou 3 tours) : une seule zone spéciale par tour
         const nom = m.derniereSpeciale === "vaisseau" ? "envers" : m.derniereSpeciale === "envers" ? "vaisseau" : m.alea() < 0.5 ? "envers" : "vaisseau";
-        const long = 60 + m.alea() * 90;                 // spéciale : 60 à 150 blocs (≈ 105 en moyenne)
+        const long = court ? 60 + m.alea() * 30 : 60 + m.alea() * 90; // spéciale : 60 à 150 blocs (≈ 105 en moyenne)
+        m.nbSpeciales = (m.nbSpeciales || 0) + 1;
         m.derniereSpeciale = nom;
         choix = MORCEAUX.find((c) => c.nom === nom);
         if (nom === "vaisseau") m.longVaisseau = Math.round(long); else m.longEnvers = Math.round(long);

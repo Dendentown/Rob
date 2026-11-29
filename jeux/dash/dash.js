@@ -261,23 +261,24 @@
   // Recherche en profondeur d'une suite d'appuis (pas de 1/30 s) sans accident sur ~1 s, qui finit avec quelque
   // chose sous les pieds. On essaie d'abord de suivre l'ancien plan (indice), sinon « ne pas appuyer » d'abord.
   // Renvoie le chemin complet (ou celui qui va le plus loin si le budget est épuisé).
-  function planCube(j0, budget, horizon, indice) {
+  function planCube(j0, budget, horizon, indice, permissif) {
     const memo = new Set(), pile = [[M.copier(j0), 0, null]]; let n = 0, best = null, bestX = -1;
     const chemin = (l) => { const r = []; for (; l; l = l.p) r.unshift(l.a); return r; };
     while (pile.length && n++ < budget) {
       const [q, t, l] = pile.pop();
-      if (t >= horizon) { if (q.sol || q.mode === "vaisseau" || q.fusee || appuiDessous(q)) return chemin(l); continue; } // il faut finir avec un appui
+      if (t >= horizon) { if ((q.sol || q.mode === "vaisseau" || q.fusee || appuiDessous(q)) && q.x - j0.x > 3 * U) return { p: chemin(l), ok: true }; continue; } // il faut finir avec un appui… et avoir avancé
       if (l && q.x > bestX) { bestX = q.x; best = l; }
       const k = Math.round(q.x / 3) + "," + Math.round(q.y / 3) + "," + Math.round(q.vy / 60) + q.sol + !!q.tenu + !!q.charge + !!q.prec + q.grav + q.mode;
       if (memo.has(k)) continue; memo.add(k);
       const pref = indice && t < indice.length ? indice[t] : false;
       for (const a of [!pref, pref]) { // la préférence est empilée en dernier = explorée en premier
         const c = M.copier(q), e = M.etape(c, monde, 1 / 30, a);
-        if ((t === 0 ? mauvais(e.filter((x) => x !== "bloque")) : mauvais(e)) || perdu(c)) continue; // déjà contre un mur : on peut repartir
+        // 1re recherche : on évite aussi de buter contre un mur ; 2e (si rien trouvé) : on l'accepte (mur à rebond…)
+        if ((t === 0 || permissif ? mauvais(e.filter((x) => x !== "bloque")) : mauvais(e)) || perdu(c)) continue;
         pile.push([c, t + 1, { a, p: l }]);
       }
     }
-    return best ? chemin(best) : null;
+    return best ? { p: chemin(best), ok: false } : null;
   }
   // appelé toutes les 1/30 s : suit son plan, et le refait toutes les 0,1 s (en partant de l'ancien plan)
   function piloterBot(b) {
@@ -285,7 +286,9 @@
     if (q.fusee) return q.y > 180;                      // fusée : rester vers le milieu
     if (q.croc) return true;
     if (!b.plan || b.plan.length < 20 || (b.tick = (b.tick || 0) + 1) % 3 === 0) {
-      const p = planCube(q, b.plan ? nv.budget : nv.budget * 3, 30, b.plan);
+      let r = planCube(q, b.plan ? nv.budget : nv.budget * 3, 30, b.plan);
+      if (!r || !r.ok) r = planCube(q, nv.budget, 30, b.plan, true) || r;
+      const p = r && r.p;
       if (p && p.length) b.plan = p; else if (!b.plan || !b.plan.length) b.plan = [false];
     }
     let a = b.plan.shift();
