@@ -1522,21 +1522,10 @@
       j.y += j.vy * dt;
       if (j.y < 10) { j.y = 10; j.vy = 0; } if (j.y > H - U - 10) { j.y = H - U - 10; j.vy = 0; }
       j.x += j.v * dt; j.rot = j.vy / 1200; j.sol = false;
-      if (j.fusee <= 0) { // fin : on redevient normal sur place et on retombe… seulement s'il y a un sol en dessous
+      if (j.fusee <= 0) { // fin : on redevient cube (ou vaisseau dans une zone vaisseau) sur place et on tombe, où que ce soit
         const z = m.reperes.filter((p) => p.x <= j.x).pop() || { mode: "cube" };
-        const vais = z.mode === "vaisseau", env = !!z.inv;
-        // sol (ou bloc) sous le cube : le dessus libre le plus proche de la hauteur du vaisseau
-        let sol = null;
-        if (!env) for (const r of m.rects) {
-          if (r.detruit || r.type === "plafond" || r.haut || r.traverse || r.x > j.x + 2 || r.x + r.w < j.x + U - 2 || r.y < 40) continue;
-          if (m.rects.some((q) => q !== r && !q.detruit && q.x < j.x + U && q.x + q.w > j.x && q.y < r.y && q.y + q.h > r.y - U)) continue;
-          if (sol == null || Math.abs(r.y - (j.y + U)) < Math.abs(sol - (j.y + U))) sol = r.y;
-        }
-        if (vais || sol != null || j.fusee < -2) { // (au pire 2 s de plus : point de reprise devant)
-          if (vais || sol != null) { j.mode = vais ? "vaisseau" : "cube"; j.grav = 1; j.vy = 0; if (!vais && j.y + U > sol) j.y = sol - U; }
-          else { const v = j.v, r = m.reperes.find((p) => p.x >= j.x) || m.reperes[m.reperes.length - 1]; if (r) placer(j, r); j.v = v; }
-          j.fusee = 0; j.inv = 1; ev.push("atterrit");
-        } else j.fusee = Math.min(j.fusee, -1e-6); // on continue de voler jusqu'à trouver du sol
+        j.mode = z.mode === "vaisseau" ? "vaisseau" : "cube"; j.grav = z.inv ? -1 : 1; j.vy = 0;
+        j.fusee = 0; j.inv = 1; ev.push("atterrit");
       }
       if (j.x >= m.fin) ev.push("fini");
       return ev;
