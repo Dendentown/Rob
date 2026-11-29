@@ -30,8 +30,7 @@
      G grappin : on s'accroche au joueur devant le plus proche, sans limite
        de distance ; il recule de n = 5·ln(1 + écart/5) blocs (puis ralenti),
        on avance d'autant (puis petit boost) ; si on est premier : comme en solo
-     P rétrécir (automatique pour le dernier à plus de 200 blocs de l'avant-dernier,
-       sinon 5 % ; jamais le premier) :
+     P rétrécir (jamais le premier ; 10 % au milieu, 5 % pour le dernier) :
        les autres sont plus petits et plus lents (×0,7) pendant 3 s
      V fusée (seulement le dernier : automatique à plus de 100 blocs de l'avant-dernier,
        sinon 5 %) : 5 s en vaisseau orange ×1,5 qui traverse tout, puis on
@@ -159,9 +158,12 @@
       const n = pos.length, dernier = n >= 2 && x === pos[n - 1], premier = n < 2 || x === pos[0];
       if (!premier) { // le premier n'a jamais ces objets
         if (dernier && pos[n - 2] - x > 100 * U) o = "fusee";                              // dernier, à plus de 100 blocs de l'avant-dernier : FUSÉE automatique
-        else if (dernier && pos[n - 2] - x > 200 * U) o = "retrecir";                     // dernier, loin de l'avant-dernier : RÉTRÉCIR automatique
         else if (monde.fin - pos[0] < 300 * U && Math.random() < 0.25) o = "slowmo";        // le premier est à moins de 300 blocs de l'arrivée : 1 chance sur 4
-        else { const r = Math.random(); if (dernier && r < 0.05) o = "fusee"; else if (r > 0.95) o = "retrecir"; } // sinon : petite chance (5 %)
+        else { // sinon : petite chance — dernier : fusée 5 % et rétrécir 5 % ; milieu : rétrécir 10 %
+          const r = Math.random();
+          if (dernier) { if (r < 0.05) o = "fusee"; else if (r > 0.95) o = "retrecir"; }
+          else if (r > 0.9) o = "retrecir";
+        }
       }
     }
     return o;
