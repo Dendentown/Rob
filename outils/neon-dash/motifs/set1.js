@@ -20,11 +20,18 @@ module.exports = [
     h.sol(x + 12 * U, x + 15 * U, 0);
     return { l: 15, g: 0 };
   } },
-  { nom: "Peigne", f(h, x) {
-    h.sol(x, x + 19 * U, 0);
-    [3, 7, 11, 15].forEach((c) => h.pilier(x + c * U, 0, 2, 2));
-    [5, 6, 9, 10, 13, 14].forEach((c) => h.pique(x + c * U, 0));
-    return { l: 19, g: 0 };
+  { nom: "Pas japonais", f(h, x) { // remplace le Peigne (29/11) : écarts court · long · court · long · court, bulle au-dessus des grands écarts
+    const ps = [3]; [3, 6, 3, 6, 3].forEach((g) => ps.push(ps[ps.length - 1] + 2 + g)); // piliers de 2, larges de 2
+    h.sol(x, x + 41 * U, 0);
+    ps.forEach((p) => h.pilier(x + p * U, 0, 2, 2));
+    for (let i = 0; i + 1 < ps.length; i++) {
+      const a = ps[i] + 2, b = ps[i + 1];
+      for (let c = a; c < b; c++) h.pique(x + c * U, 0);
+      if (b - a > 3) h.bulle(x + ((a + b) / 2) * U, 3.8);
+    }
+    for (let c = 36; c < 38; c++) h.pique(x + c * U, 0);
+    h.objet(x + 26 * U, 4.6); // au-dessus de la 2e bulle
+    return { l: 41, g: 0 };
   } },
   { nom: "Ascenseur", f(h, x) {
     h.sol(x, x + 16 * U, 0);
@@ -66,5 +73,15 @@ module.exports = [
     h.objet(x + 10.5 * U, 5);
     h.sol(x + 18 * U, x + 22 * U, 0);
     return { l: 22, g: 0 };
+  } },
+  { nom: "Toits", f(h, x) { // 29/11 : 3 toits de 12 à hauteur 2, un pique au milieu de chaque toit, écarts de 2 avec piques au sol
+    h.sol(x, x + 47 * U, 0);
+    for (let k = 0; k < 3; k++) {
+      const c = 3 + k * 14;
+      h.pilier(x + c * U, 0, 2, 12); h.pique(x + (c + 6) * U, 2);
+      if (k < 2) { h.pique(x + (c + 12) * U, 0); h.pique(x + (c + 13) * U, 0); }
+    }
+    h.objet(x + 16 * U, 4); // au-dessus du 1er écart
+    return { l: 47, g: 0 };
   } },
 ];
