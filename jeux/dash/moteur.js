@@ -1730,9 +1730,19 @@
   // Laser : détruit les obstacles (pas le sol) devant le joueur
   // Laser : rayon en LIGNE DROITE devant le cube, jusqu'au bord de l'écran (portee en px).
   // Il ne détruit que ce qui est rose (piques, scies) et croise la bande à hauteur du cube.
-  function laser(j, m, portee) {
-    const x1 = j.x + U, x2 = j.x + (portee || 620);
-    const y1 = j.y - 1.5 * U, y2 = j.y + 2.5 * U;
+  // fin du rayon : premier mur ou bloc rencontré sur une bande d'un bloc de haut centrée en yc
+  function finRayon(m, x1, yc, portee) {
+    let x2 = x1 + portee;
+    const y1 = yc - U / 2, y2 = yc + U / 2;
+    for (const r of m.rects) if (!r.detruit && !r.traverse && r.x + r.w > x1 && r.x < x2 && r.y < y2 && r.y + r.h > y1) x2 = Math.max(x1, r.x);
+    return x2;
+  }
+  // LASER : rayon horizontal d'un bloc d'épaisseur à la hauteur yc (centre), arrêté par le premier mur ;
+  // il ne détruit que ce qu'il traverse vraiment
+  function laser(j, m, portee, yc) {
+    if (yc == null) yc = j.y + U / 2;
+    const x1 = j.x + U, x2 = finRayon(m, x1, yc, (portee || 620) - U);
+    const y1 = yc - U / 2, y2 = yc + U / 2;
     const dansX = (x, w) => x < x2 && x + (w || U) > x1;
     const dansY = (a, b) => a < y2 && b > y1;
     let n = 0;
@@ -1741,7 +1751,7 @@
     m.piques.forEach((p) => { if (!p.detruit && dansX(p.x) && (p.bas ? dansY(p.y, p.y + U) : dansY(p.y - U, p.y))) casser(p); });
     m.pendules.forEach((o) => { const b = posPendule(o, tPiege(o, j)); if (!o.detruit && dansX(b.x - o.r, 2 * o.r) && dansY(b.y - o.r, b.y + o.r)) casser(o); });
     m.scies.forEach((o) => { const y = yScie(o, tPiege(o, j)); if (!o.detruit && dansX(o.x - o.r, 2 * o.r) && dansY(y - o.r, y + o.r)) casser(o); });
-    return { x1, x2, y: j.y + U / 2, n };
+    return { x1, x2, y: yc, n };
   }
 
   // Grappin : un vrai BALANCIER. Le câble s'accroche au plafond devant et au-dessus du cube ;
@@ -1833,7 +1843,7 @@
     return r ? r.y : null;
   }
 
-  const API = { U, SOL, H, X_CUBE, G, SAUT, SAUT_V, SAUT_TREMPLIN, SAUT_COUPE, vitesseBase, creerCircuit, vitesseJoueur, vitesseCroisiere, yDe, mulberry32, creerMonde, etendre, nettoyer, nouveauJoueur, copier, reprise, placer, MIROIR, accrocher, tirer, etape, laser, solSous, MORCEAUX, LISTES, reglerDouble: (dx, h) => { DX_DOUBLE = dx; H_DOUBLE = h; },
+  const API = { U, SOL, H, X_CUBE, G, SAUT, SAUT_V, SAUT_TREMPLIN, SAUT_COUPE, vitesseBase, creerCircuit, vitesseJoueur, vitesseCroisiere, yDe, mulberry32, creerMonde, etendre, nettoyer, nouveauJoueur, copier, reprise, placer, MIROIR, accrocher, tirer, etape, laser, finRayon, solSous, MORCEAUX, LISTES, reglerDouble: (dx, h) => { DX_DOUBLE = dx; H_DOUBLE = h; },
     yTombant, yMobile, yScie, tPiege, SETS, TAMPONS, laserActif, laserHActif, etatSuiveur, posPendule, fragileTombe, porteOuverte };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else racine.DashMoteur = API;

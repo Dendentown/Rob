@@ -32,7 +32,7 @@
        on avance d'autant (puis petit boost) ; si on est premier : comme en solo
      P rétrécir (jamais le premier ; 10 % au milieu, 5 % pour le dernier) :
        les autres sont plus petits et plus lents (×0,7) pendant 3 s
-     V fusée (seulement le dernier : automatique à plus de 100 blocs de l'avant-dernier,
+     V fusée (seulement le dernier : automatique dès qu'il ne voit plus personne à l'écran,
        sinon 5 %) : 5 s en vaisseau orange ×1,5 qui traverse tout, puis on
        redevient normal et on retombe sur le sol
      S slow-mo (quand le premier est à moins de 300 blocs de l'arrivée : 1 chance
@@ -83,7 +83,7 @@
   // etat : "menu" | "compte" (3,2,1) | "jeu" | "arrive"
   let mode = "menu", etat = "menu";
   let monde = null, j = null, appui = false, demande = false, sac = [], particules = [], rayons = [], compte = 0;
-  let chaines = [], jeuType = "solo", tours = 1, tourCourant = 0, debutTour = 0, tempsTours = [], annonce = null, coupe = null, niveau = "moyen", bots = [], ramasse = null, course = null, depart = 0, temps = 0, autres = {}, maCouleur = 0, liens = [], secousse = 0, slowmo = 0, slowmoCompte = 0;
+  let charges = [], monLaser = null, chaines = [], jeuType = "solo", tours = 1, tourCourant = 0, debutTour = 0, tempsTours = [], annonce = null, coupe = null, niveau = "moyen", bots = [], ramasse = null, course = null, depart = 0, temps = 0, autres = {}, maCouleur = 0, liens = [], secousse = 0, slowmo = 0, slowmoCompte = 0;
 
   const score = () => Math.floor((j ? j.x : 0) / U);
   const COURSE_OBJETS = ["turbo", "grappin", "laser", "flaque", "grappin", "laser", "flaque", "turbo"]; // (RALENTIR retiré le 29/11)
@@ -101,7 +101,7 @@
     course = { id: 0, longueur: longueurTour(tours) * tours, tours };
     monde = nouveauMonde((Math.random() * 2 ** 31) | 0, tours, false);
     j = M.nouveauJoueur(); initTours();
-    sac = []; particules = []; slowmo = 0; slowmoCompte = 0; rayons = []; liens = []; chaines = []; autres = {}; temps = 0;
+    sac = []; particules = []; slowmo = 0; slowmoCompte = 0; charges = []; monLaser = null; rayons = []; liens = []; chaines = []; autres = {}; temps = 0;
     etat = "compte"; compte = 3;
     $("#overlay").hidden = true;
     majBoutonObjet();
@@ -157,7 +157,7 @@
       const pos = positions.slice().sort((a, b) => b - a);
       const n = pos.length, dernier = n >= 2 && x === pos[n - 1], premier = n < 2 || x === pos[0];
       if (!premier) { // le premier n'a jamais ces objets
-        if (dernier && pos[n - 2] - x > 100 * U) o = "fusee";                              // dernier, à plus de 100 blocs de l'avant-dernier : FUSÉE automatique
+        if (dernier && pos[n - 2] - x > W - X_CUBE) o = "fusee";                            // dernier qui ne voit plus personne à l'écran : FUSÉE automatique
         else if (monde.fin - pos[0] < 300 * U && Math.random() < 0.25) o = "slowmo";        // le premier est à moins de 300 blocs de l'arrivée : 1 chance sur 4
         else { // sinon : petite chance — dernier : fusée 5 % et rétrécir 5 % ; milieu : rétrécir 10 %
           const r = Math.random();
@@ -207,10 +207,11 @@
     majBoutonObjet();
     if (o === "turbo") j.boost = 1.5;
     if (o === "bouclier") j.bouclier = true;
-    if (o === "laser") {
-      const r = M.laser(j, monde, W - X_CUBE); // jusqu'au bord de l'écran
-      rayons.push({ x1: r.x1, x2: r.x2, y: r.y, t: 0.35 });
-      evenement("laser", { d: j.x });
+    if (o === "laser") { // charge visible 0,3 s (hauteur figée), puis tir 0,3 s
+      const yc = j.y + U / 2;
+      charges.push({ de: MOI(), y: yc, t: 0 });
+      monLaser = { y: yc, t: 0 };
+      evenement("laser", { d: j.x, y: yc });
     }
     if (o === "ralentir") evenement("ralentir", {});
     if (o === "flaque") evenement("flaque", { d: j.x - 3 * U }); // derrière soi
@@ -242,6 +243,8 @@
   // GRAPPIN EN COURSE : le cube glisse au lieu d'être téléporté.
   //   « fronde » (lanceur) : attend le crochet 0,2 s puis part en accélérant (0,5 s), en arc, puis boost ×1,5 · 1,2 s
   //   « tire » (cible) : attend 0,2 s puis est tiré en arrière (0,5 s), puis ralenti ×0,7 · 0,7 s
+  const LASER_CHARGE = 0.3;
+  const dansRayon = (q, e) => q.x + U > e.x1 && q.x < e.x2 && q.y < e.y + U / 2 && q.y + U > e.y - U / 2; // cube touché par le faisceau ?
   function lancerGlissade(q, dx, type) { q.anim = { type, dx, t: 0, attente: 0.2, d: 0.5, parti: false }; }
   function avancerGlissade(q, dt) { // renvoie vrai tant que la glissade est en cours (le moteur ne bouge pas le cube)
     const g = q.anim;
@@ -375,6 +378,10 @@
       const ev = avancerGlissade(q, dt) ? [] : M.etape(q, monde, b.slowmo > 0 ? dt / 2 : dt, b.appui);
       if (ev.includes("boite") && !b.sac) { b.sac = tirerObjet(q.x, bots.filter((x) => x.etat !== "arrive").map((x) => x.j.x).concat(etat === "jeu" ? [j.x] : [])); b.tObjet = 0.6 + Math.random() * 2; }
       if (b.sac && (b.tObjet -= dt) <= 0) { utiliserObjetBot(b, b.sac); b.sac = null; }
+      if (b.laser && (b.laser.t += dt) >= LASER_CHARGE) { // tir du bot après la charge
+        const r = M.laser(q, monde, W - X_CUBE, b.laser.y); b.laser = null;
+        diffuser({ course: course.id, de: b.id, type: "laserTir", x1: r.x1, x2: r.x2, y: r.y });
+      }
       if (monde.tourL) { const k = Math.min(tours, Math.floor(q.x / monde.tourL)); if (k > b.tk) { const d = maintenant - b.tDeb; b.mt = b.mt == null ? d : Math.min(b.mt, d); b.tk = k; b.tDeb = maintenant; } }
       if (ev.includes("fini")) { b.etat = "arrive"; b.tps = maintenant; }
     });
@@ -390,7 +397,7 @@
       if (devant.length) { const [id, x] = devant[0], n = 5 * Math.log(1 + (x - q.x) / U / 5); ev("grappin", { cible: id, d: q.x, n }); lancerGlissade(q, n * U, "fronde"); }
       else { M.accrocher(q, monde); b.tCroc = 0.7; }
     }
-    if (o === "laser") { M.laser(q, monde, W - X_CUBE); ev("laser", { d: q.x }); }
+    if (o === "laser") { b.laser = { y: q.y + U / 2, t: 0 }; ev("laser", { d: q.x, y: q.y + U / 2 }); }
     if (o === "ralentir") ev("ralentir", {});
     if (o === "flaque") ev("flaque", { d: q.x - 3 * U });
     if (o === "retrecir") ev("retrecir", {});
@@ -405,7 +412,7 @@
     const q = b.j;
     if (b.etat === "arrive") return;
     if (e.type === "ralentir") q.lent = 3;
-    if (e.type === "laser" && q.x > e.d && q.x < e.d + (W - X_CUBE)) { q.stun = 1.2; q.v = 0; }
+    if (e.type === "laserTir" && dansRayon(q, e)) { q.stun = 1.2; q.v = 0; }
     if (e.type === "grappin" && e.cible === b.id) lancerGlissade(q, -(e.n || 0) * U, "tire");
     if (e.type === "retrecir") q.petit = 3;
     if (e.type === "slowmo" && e.cible === b.id && b.slowmo <= 0 && !(b.smCompte > 0)) b.smCompte = 3;
@@ -429,6 +436,12 @@
       }
     }
     if (slowmo > 0) slowmo -= dt; // SLOW-MO : tout mon jeu tourne à vitesse ×0,5
+    if (monLaser && (monLaser.t += dt) >= LASER_CHARGE) { // fin de la charge : le rayon part de là où je suis
+      const r = M.laser(j, monde, W - X_CUBE, monLaser.y);
+      rayons.push({ x1: r.x1, x2: r.x2, y: r.y, t: 0.3 });
+      evenement("laserTir", { x1: r.x1, x2: r.x2, y: r.y });
+      monLaser = null;
+    }
     const glisse = avancerGlissade(j, dt);
     const ev = glisse ? [] : M.etape(j, monde, slowmo > 0 ? dt / 2 : dt, appui || demande); demande = false;
     if (glisse && j.anim && j.anim.t > j.anim.attente && Math.random() < 0.8) // traînée de la fronde / étincelles du tiré
@@ -529,7 +542,7 @@
     if (jeuType !== "bots") { bots = []; arreterOuvrier(); }
     monde = nouveauMonde(c.graine, tours, true);
     j = M.nouveauJoueur(); initTours();
-    sac = []; particules = []; slowmo = 0; slowmoCompte = 0; rayons = []; liens = []; chaines = []; autres = {}; temps = 0;
+    sac = []; particules = []; slowmo = 0; slowmoCompte = 0; charges = []; monLaser = null; rayons = []; liens = []; chaines = []; autres = {}; temps = 0;
     majBoutonObjet();
     if (jeuType === "bots") creerBots();
     etat = "compte"; compte = 3;
@@ -571,9 +584,14 @@
     }
     if (e.de === MOI()) return;
     if (e.type === "ralentir") { if (j.bouclier) j.bouclier = false; else j.lent = 3; eclat(X_CUBE + U / 2, j.y, "#b388ff", 12); }
-    if (e.type === "laser" && j.x > e.d && j.x < e.d + (W - X_CUBE)) {
-      if (j.bouclier) j.bouclier = false; else { j.stun = 1.2; j.v = 0; }
-      eclat(X_CUBE + U / 2, j.y + U / 2, "#ff2bd6", 16);
+    if (e.type === "laser") charges.push({ de: e.de, y: e.y, t: 0 }); // tout le monde voit le laser se charger
+    if (e.type === "laserTir") {
+      rayons.push({ x1: e.x1, x2: e.x2, y: e.y, t: 0.3 });
+      charges = charges.filter((c) => c.de !== e.de);
+      if (etat === "jeu" && dansRayon(j, e)) { // seulement si je suis dans le faisceau
+        if (j.bouclier) j.bouclier = false; else { j.stun = 1.2; j.v = 0; secousse = 0.2; }
+        eclat(X_CUBE + U / 2, j.y + U / 2, "#ff2bd6", 16);
+      }
     }
     if (e.type === "grappin") chaines.push({ de: e.de, cible: e.cible, t: 0, casse: e.cible === MOI() && j.bouclier }); // tout le monde voit la chaîne
     if (e.type === "grappin" && e.cible === MOI() && etat === "jeu") {
@@ -1091,11 +1109,19 @@
       const X = versEcran(monde.fin);
       if (X > -20 && X < W + 20) for (let y = 0; y < H; y += 12) { ctx.fillStyle = (y / 12) % 2 ? "#ffffff" : "#05010f"; ctx.fillRect(X, y, 6, 12); ctx.fillStyle = (y / 12) % 2 ? "#05010f" : "#ffffff"; ctx.fillRect(X + 6, y, 6, 12); }
     }
+    // laser en charge : ligne pointillée qui clignote sur le trajet + boule d'énergie devant le tireur
+    charges.forEach((c) => {
+      const pos = c.de === MOI() ? j.x : autres[c.de] ? autres[c.de].d : null;
+      if (pos == null) return;
+      const x1 = pos + U, x2 = M.finRayon(monde, x1, c.y, W - X_CUBE - U), f = Math.min(1, c.t / LASER_CHARGE);
+      if (((c.t * 20) | 0) % 2 === 0) { ctx.fillStyle = "rgba(255,43,214,0.7)"; for (let x = x1; x < x2; x += 14) ctx.fillRect(versEcran(x), c.y - 1, 8, 2); }
+      ctx.fillStyle = "#ffb3f0"; ctx.beginPath(); ctx.arc(versEcran(x1), c.y, 3 + 7 * f, 0, Math.PI * 2); ctx.fill();
+    });
     // laser
     rayons.forEach((r) => {
       ctx.globalAlpha = Math.min(1, r.t * 4);
       ctx.fillStyle = "#ff2bd6"; ctx.shadowColor = "#ff2bd6"; ctx.shadowBlur = 20;
-      ctx.fillRect(versEcran(r.x1), r.y - 3, r.x2 - r.x1, 6); ctx.fillStyle = "#fff"; ctx.fillRect(versEcran(r.x1), r.y - 1, r.x2 - r.x1, 2);
+      ctx.fillRect(versEcran(r.x1), r.y - U / 2 + 4, r.x2 - r.x1, U - 8); ctx.fillStyle = "#fff"; ctx.fillRect(versEcran(r.x1), r.y - 3, r.x2 - r.x1, 6);
       ctx.shadowBlur = 0; ctx.globalAlpha = 1;
     });
     // grappin
@@ -1225,6 +1251,7 @@
     particules.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 900 * dt; p.t -= dt; });
     particules = particules.filter((p) => p.t > 0);
     rayons.forEach((r) => (r.t -= dt)); rayons = rayons.filter((r) => r.t > 0);
+    charges.forEach((c) => (c.t += dt)); charges = charges.filter((c) => c.t < LASER_CHARGE + 0.2);
     liens.forEach((l) => (l.t -= dt)); liens = liens.filter((l) => l.t > 0);
     chaines.forEach((c) => (c.t += dt)); chaines = chaines.filter((c) => c.t < 0.9);
     if (ramasse) ramasse.t -= dt;
