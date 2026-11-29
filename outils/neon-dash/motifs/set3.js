@@ -43,7 +43,7 @@ module.exports = [
     h.dalle(x + 3.5 * U, x + 7 * U, 1);
     h.dalle(x + 9 * U, x + 14 * U, 2.2); h.pique(x + 11 * U, 2.2);
     h.bulle(x + 16 * U, 4);
-    h.dalle(x + 18 * U, x + 22 * U, 4.6); h.objet(x + 21 * U, 5.6);
+    h.dalle(x + 18 * U, x + 22 * U, 4.6); h.objet(x + 24 * U, 6.4); // dans le vide après la plateforme : il faut sauter pour l'attraper
     h.sol(x + 22 * U, x + 30 * U, 0);
     [23, 24, 25, 26].forEach((c) => h.pique(x + c * U, 0));
     return { l: 30, g: 0 };
