@@ -22,7 +22,7 @@ module.exports = [
     h.sol(x, x + 10 * U, 0);
     esc(h, x, 1, [1, 2, 3]);
     h.bulle(x + 12 * U, 4.2);
-    h.scie(x + 15.5 * U, 6.6, 0.3, 1.6);
+    h.pilierHaut(x + 15 * U, 6.2, 3); // 29/11 : plafond un peu bas à la place de la scie (trop difficile)
     h.dalle(x + 16 * U, x + 21 * U, 4);
     h.sol(x + 21 * U, x + 26 * U, 0);
     return { l: 26, g: 0 };
