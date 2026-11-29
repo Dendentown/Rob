@@ -42,7 +42,7 @@ module.exports = [
     h.sol(x, x + 2 * U, 0);
     h.dalle(x + 3.5 * U, x + 7 * U, 1);
     h.dalle(x + 9 * U, x + 14 * U, 2.2); h.pique(x + 11 * U, 2.2);
-    h.bulle(x + 16 * U, 4);
+    h.bulle(x + 15.5 * U, 3.8);
     h.dalle(x + 18 * U, x + 22 * U, 4.6); h.objet(x + 24 * U, 6.4); // dans le vide après la plateforme : il faut sauter pour l'attraper
     h.sol(x + 22 * U, x + 30 * U, 0);
     [23, 24, 25, 26].forEach((c) => h.pique(x + c * U, 0));
@@ -59,7 +59,7 @@ module.exports = [
   { nom: "Deux étages", f(h, x) {
     h.sol(x, x + 26 * U, 0);
     h.pilier(x + 2 * U, 0, 1, 2);
-    h.dalle(x + 5 * U, x + 15 * U, 3);
+    h.dalle(x + 5 * U, x + 10 * U, 3); h.dalle(x + 12.5 * U, x + 16 * U, 2); // 29/11 : plateforme haute, espace, plateforme basse
     h.bulle(x + 17 * U, 4.2); h.bulle(x + 20 * U, 4.8);
     h.objet(x + 22.5 * U, 5.4);
     // voie basse : piques en rythme court · court · long
