@@ -30,7 +30,7 @@ module.exports = [
   { nom: "Ascension", f(h, x) {
     h.sol(x, x + 2 * U, 0);
     [[3, 1.5], [9, 3], [15, 4.5]].forEach(([c, g]) => h.dalle(x + c * U, x + (c + 3) * U, g));
-    h.scie(x + 7.5 * U, 2.4, 0, 2.2); h.scie(x + 13.5 * U, 6.4, 0, 2.2); // 29/11 : sur le chemin (1re : sauter assez haut ; 2e : pas trop haut)
+    h.scie(x + 7.5 * U, 2, 0.5, 2.2); h.scie(x + 13.5 * U, 3.5, 0.5, 2.2, 1.6); // scies qui bougent (remises le 29/11)
     h.objet(x + 19.5 * U, 6.2); // 29/11 : dans le vide à la fin, il faut sauter de la dernière plateforme
     h.sol(x + 21 * U, x + 25 * U, 0);
     return { l: 25, g: 0 };
