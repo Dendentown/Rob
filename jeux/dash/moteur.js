@@ -1048,8 +1048,8 @@
         h.tremplin(x + 3 * U, 0);
         h.pilier(x + 8 * U, 0, 4.4, 4);
         for (let i = 1; i <= 6; i++) { const g = 4.4 - i * 0.6; h.pilier(x + (10 + i * 2) * U, 0, g, 2); h.pilierHaut(x + (10 + i * 2) * U, g + 2.4, 2); }
-        h.objet(x + 25 * U, 0.8); // 29/11 : à la sortie, en bas dans le trou
-        h.bulle(x + 25.8 * U, 0); h.bulle(x + 28.8 * U, 1.8); // bulle sous l'objet pour se rattraper, puis l'autre bulle
+        h.objet(x + 25.4 * U, -0.8); // 29/11 : à la sortie, tout en bas dans le trou (sous le niveau du sol)
+        h.bulle(x + 26.2 * U, -1.6); h.bulle(x + 29.2 * U, 1.2); // bulle sous l'objet pour se rattraper, puis l'autre bulle
         return { l: 35, g: 0 };
       } },
     ];
