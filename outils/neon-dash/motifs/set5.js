@@ -61,10 +61,10 @@ module.exports = [
     h.sol(x, x + 8 * U, 0);
     h.tremplin(x + 4 * U, 0);
     D(h, x, 9, 19, 4);
-    h.pique(x + 14 * U, 4);
-    h.objet(x + 17 * U, 5);
+    h.tapis(x + 9 * U, x + 19 * U, 4, 1); // 29/11 : en haut, tapis rapide (plus de pique)
+    h.objet(x + 13 * U, 0.8); // 29/11 : objet en bas, entre les 2 piques (voie basse : sauter le tremplin)
     h.sol(x + 8 * U, x + 24 * U, 0);
-    [9, 11, 13, 15, 17].forEach((c) => h.pique(x + c * U, 0));
+    [10, 16].forEach((c) => h.pique(x + c * U, 0)); // 29/11 : 2 piques au lieu de 5
     return { l: 24, g: 0 };
   } },
   { nom: "Pont suspendu", f(h, x) {
