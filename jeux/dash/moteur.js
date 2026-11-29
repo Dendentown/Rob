@@ -932,13 +932,13 @@
         h.sol(x + 19 * U, x + 22 * U, 0);
         return { l: 22, g: 0 };
       } },
-      { nom: "Couloir de scies", f(h, x) {
-        h.sol(x, x + 26 * U, 0);
-        esc(h, x, 1, [1, 2]);
-        h.dalle(x + 7 * U, x + 21 * U, 2);
-        h.scieSync(x + 11 * U, 3.2, 1.1, 1.6, 3.6, 8); h.scieSync(x + 16 * U, 3.2, 1.1, 1.6, 3.6 + 3.14, 8);
-        [9, 12, 15, 18].forEach((c) => h.pique(x + c * U, 0));
-        return { l: 26, g: 0 };
+      { nom: "Couloir de scies", f(h, x) { // 29/11 (v2) : couloir au sol sous un plafond bas, 2 scies au ras du sol, bulle au-dessus d'un trou entre les deux
+        h.sol(x, x + 14 * U, 0); h.sol(x + 20 * U, x + 32 * U, 0);
+        h.pilierHaut(x + 4 * U, 4.8, 22);
+        h.scieSync(x + 8 * U, 1.2, 0.7, 1.6, 0, 8);
+        h.bulle(x + 17 * U, 2.2);
+        h.scieSync(x + 23 * U, 1.2, 0.7, 1.6, 3.14, 8);
+        return { l: 32, g: 0 };
       } },
       { nom: "La cage", f(h, x) {
         h.sol(x, x + 26 * U, 0);
