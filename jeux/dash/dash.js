@@ -144,7 +144,8 @@
   function donnerObjet() {
     if (sac[0] && sac[1]) return;
     // positions des coureurs encore en course, moi compris
-    const o = tirerObjet(j.x, Object.values(autres).filter((d) => d.e !== "arrive").map((d) => d.d).concat([j.x]));
+    let o = tirerObjet(j.x, Object.values(autres).filter((d) => d.e !== "arrive").map((d) => d.d).concat([j.x]));
+    if (o === "fusee" && sac.includes("fusee")) o = COURSE_OBJETS[(Math.random() * COURSE_OBJETS.length) | 0]; // jamais 2 fusées dans le sac
     sac[sac[0] ? 1 : 0] = o; // dans la première case vide
     if (o === "slowmo") { slowmoPris++; evenement("slowmoPris", {}); } // compte pour la limite de 2
     ramasse = { o, t: 1 };
