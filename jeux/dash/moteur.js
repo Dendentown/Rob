@@ -619,6 +619,8 @@
       bulle: (x, g) => m.bulles.push({ id: id(), x: X(x), y: Y(g) }),
       objet: (x, g) => m.boites.push({ id: id(), x: X(x), y: Y(g) }),
       scie: (x, g, amp, P, ph) => m.scies.push({ id: id(), x: X(x), yc: Y(g), amp: (amp || 0) * U, P: P || 2, ph: ph || 0, r: 14 }),
+      // scie qui va et vient horizontalement (amplitude ax blocs), synchronisée : démarre quand on arrive à dist blocs
+      scieH: (x, g, ax, P, ph, dist) => m.scies.push({ id: id(), x: X(x), yc: Y(g), amp: 0, ax: ax * U * k, P: P || 2, ph: ph || 0, r: 14, sync: true, dist: (dist || 8) * U * k }),
       scieSync: (x, g, amp, P, ph, dist) => m.scies.push({ id: id(), x: X(x), yc: Y(g), amp: (amp || 0) * U, P: P || 2, ph: ph || 0, r: 14, sync: true, dist: (dist || 8) * U * k }),
       pendule: (x, gPivot, L, amp, P, ph) => m.pendules.push({ id: id(), x: X(x), py: Y(gPivot), L: L * U, amp, P, ph: ph || 0, r: 13 }),
       penduleSync: (x, gPivot, L, amp, P, ph, dist) => m.pendules.push({ id: id(), x: X(x), py: Y(gPivot), L: L * U, amp, P, ph: ph || 0, r: 13, sync: true, dist: (dist || 8) * U * k }),
@@ -935,9 +937,9 @@
       { nom: "Couloir de scies", f(h, x) { // 29/11 (v2) : couloir au sol sous un plafond bas, 2 scies au ras du sol, bulle au-dessus d'un trou entre les deux
         h.sol(x, x + 14 * U, 0); h.sol(x + 20 * U, x + 32 * U, 0);
         h.pilierHaut(x + 4 * U, 4.8, 22);
-        h.scieSync(x + 8 * U, 1.2, 0.7, 1.6, 0, 8);
+        h.scieH(x + 8 * U, 0.5, 2, 1.6, 0, 8); // scie horizontale : un saut bien placé la passe
         h.bulle(x + 17 * U, 2.2);
-        h.scieSync(x + 23 * U, 1.2, 0.7, 1.6, 0, 8);
+        h.scieH(x + 24 * U, 0.5, 2, 1.6, 3.14, 8);
         return { l: 32, g: 0 };
       } },
       { nom: "La cage", f(h, x) {
@@ -1486,6 +1488,7 @@
   }
   const yMobile = (o, t) => o.yc + o.amp * Math.sin((2 * Math.PI * t) / o.P + o.ph);
   const yScie = (o, t) => o.yc + o.amp * Math.sin((2 * Math.PI * t) / o.P + o.ph);
+  const xScie = (o, t) => (o.ax ? o.x + o.ax * Math.sin((2 * Math.PI * t) / o.P + o.ph) : o.x); // scie horizontale (ax ≠ 0)
   const laserHActif = (o, t) => o.toujours || Math.sin((2 * Math.PI * t) / o.P + o.ph) > -0.2;
   // laser qui suit (vaisseau) : charge 1,2 s (suit la hauteur du joueur) · bloqué 0,35 s · tir 0,6 s · pause 0,05 s
   const SUIT = { charge: 1.0, verrou: 1.35, feu: 1.95, P: 2.0 };
@@ -1705,10 +1708,10 @@
       if (j.y + 4 < o.y + 3 && j.y + U - 4 > o.y - 3) aie(o, false);
     }
     for (const o of m.scies) {
-      if (o.detruit || Math.abs(o.x - j.x) > 3 * U) continue;
-      const y = yScie(o, tPiege(o, j));
-      const cx = Math.max(j.x + 3, Math.min(o.x, j.x + U - 3)), cy = Math.max(j.y + 3, Math.min(y, j.y + U - 3));
-      if ((cx - o.x) ** 2 + (cy - y) ** 2 < (o.r - 3) ** 2) {
+      if (o.detruit || Math.abs(o.x - j.x) > 3 * U + (o.ax || 0)) continue;
+      const y = yScie(o, tPiege(o, j)), sx = xScie(o, tPiege(o, j));
+      const cx = Math.max(j.x + 3, Math.min(sx, j.x + U - 3)), cy = Math.max(j.y + 3, Math.min(y, j.y + U - 3));
+      if ((cx - sx) ** 2 + (cy - y) ** 2 < (o.r - 3) ** 2) {
         if (j.boost > 0) { o.detruit = true; ev.push("casse"); }
         else if (j.recul <= 0) { j.recul = 0.3; j.v = 0; j.inv = 0.7; j.vy = y < j.y + U / 2 ? 200 : -200; ev.push("choc", "recul"); }
       }
@@ -1779,7 +1782,7 @@
     // le laser ne détruit que ce qui est ROSE : piques, scies (pendules et scies volantes)
     m.piques.forEach((p) => { if (!p.detruit && !p.cache && dansX(p.x) && (p.bas ? dansY(p.y, p.y + U) : dansY(p.y - U, p.y))) casser(p); });
     m.pendules.forEach((o) => { const b = posPendule(o, tPiege(o, j)); if (!o.detruit && dansX(b.x - o.r, 2 * o.r) && dansY(b.y - o.r, b.y + o.r)) casser(o); });
-    m.scies.forEach((o) => { const y = yScie(o, tPiege(o, j)); if (!o.detruit && dansX(o.x - o.r, 2 * o.r) && dansY(y - o.r, y + o.r)) casser(o); });
+    m.scies.forEach((o) => { const y = yScie(o, tPiege(o, j)); if (!o.detruit && dansX(xScie(o, tPiege(o, j)) - o.r, 2 * o.r) && dansY(y - o.r, y + o.r)) casser(o); });
     return { x1, x2, y: yc, n };
   }
 
@@ -1874,7 +1877,7 @@
   }
 
   const API = { U, SOL, H, X_CUBE, G, SAUT, SAUT_V, SAUT_TREMPLIN, SAUT_COUPE, vitesseBase, creerCircuit, vitesseJoueur, vitesseCroisiere, yDe, mulberry32, creerMonde, etendre, nettoyer, nouveauJoueur, copier, reprise, placer, MIROIR, accrocher, tirer, etape, laser, finRayon, solSous, MORCEAUX, LISTES, reglerDouble: (dx, h) => { DX_DOUBLE = dx; H_DOUBLE = h; },
-    yTombant, yMobile, yScie, tPiege, SETS, TAMPONS, laserActif, laserHActif, etatSuiveur, posPendule, fragileTombe, porteOuverte };
+    yTombant, yMobile, yScie, xScie, tPiege, SETS, TAMPONS, laserActif, laserHActif, etatSuiveur, posPendule, fragileTombe, porteOuverte };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else racine.DashMoteur = API;
 })(typeof window !== "undefined" ? window : globalThis);

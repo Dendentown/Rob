@@ -23,6 +23,7 @@ function aides(m) {
     objet: (x, g) => { const o = { id: id(), x, y: yDe(g) }; m.boites.push(o); return o; },
     scie: (x, g, amp, P, ph) => m.scies.push({ id: id(), x, yc: yDe(g), amp: (amp || 0) * U, P: P || 2, ph: ph || 0, r: 14 }),
     // scie synchronisée : démarre quand le joueur est à « dist » blocs
+    scieH: (x, g, ax, P, ph, dist) => m.scies.push({ id: id(), x, yc: yDe(g), amp: 0, ax: ax * U, P: P || 2, ph: ph || 0, r: 14, sync: true, dist: (dist || 8) * U }),
     scieSync: (x, g, amp, P, ph, dist) => m.scies.push({ id: id(), x, yc: yDe(g), amp: (amp || 0) * U, P: P || 2, ph: ph || 0, r: 14, sync: true, dist: (dist || 8) * U }),
     pendule: (x, gPivot, L, amp, P, ph) => m.pendules.push({ id: id(), x, py: yDe(gPivot), L: L * U, amp, P, ph: ph || 0, r: 13 }),
     penduleSync: (x, gPivot, L, amp, P, ph, dist) => m.pendules.push({ id: id(), x, py: yDe(gPivot), L: L * U, amp, P, ph: ph || 0, r: 13, sync: true, dist: (dist || 8) * U }),

@@ -1099,9 +1099,11 @@
     });
     monde.scies.forEach((o) => {
       if (o.detruit || !visible(o)) return;
-      const X = versEcran(o.x), y = M.yScie(o, M.tPiege(o, j));
+      const X = versEcran(M.xScie(o, M.tPiege(o, j))), y = M.yScie(o, M.tPiege(o, j)), X0 = versEcran(o.x);
       ctx.strokeStyle = "rgba(255,43,214,0.2)"; ctx.setLineDash([3, 6]); ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(X, o.yc - o.amp); ctx.lineTo(X, o.yc + o.amp); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath();
+      if (o.ax) { ctx.moveTo(X0 - o.ax, o.yc); ctx.lineTo(X0 + o.ax, o.yc); } else { ctx.moveTo(X0, o.yc - o.amp); ctx.lineTo(X0, o.yc + o.amp); }
+      ctx.stroke(); ctx.setLineDash([]);
       dessinerScie(X, y, o.r, tj * 6);
     });
     monde.pendules.forEach((o) => {
