@@ -1,0 +1,69 @@
+// Set 2 — positions en blocs depuis le début du motif (x), sol au niveau 0
+const U = 30;
+module.exports = [
+  { nom: "Marelle", f(h, x) {
+    h.sol(x, x + 2 * U, 0);
+    [4, 10, 16].forEach((c) => h.pilier(x + c * U, 0, 1, 3));
+    h.sol(x + 22 * U, x + 25 * U, 0);
+    return { l: 25, g: 0 };
+  } },
+  { nom: "Rideau", f(h, x) {
+    h.sol(x, x + 19 * U, 0);
+    [4, 9, 14].forEach((c) => { h.pilierHaut(x + c * U, 3.4, 2); h.pique(x + (c + 0.5) * U, 0); });
+    return { l: 19, g: 0 };
+  } },
+  { nom: "Envol", f(h, x) {
+    h.sol(x, x + 17 * U, 0);
+    h.pilier(x + 2 * U, 0, 2, 2);
+    h.bulle(x + 7 * U, 3.4);
+    [6, 7, 8, 9, 10].forEach((c) => h.pique(x + c * U, 0));
+    return { l: 17, g: 0 };
+  } },
+  { nom: "Pyramide", f(h, x) {
+    h.sol(x, x + 23 * U, 0);
+    [[2, 1], [5, 2], [8, 3], [11, 2], [14, 1]].forEach(([c, n]) => h.pilier(x + c * U, 0, n, 2));
+    [4, 7, 10, 13, 16].forEach((c) => h.pique(x + c * U, 0));
+    return { l: 20, g: 0 };
+  } },
+  { nom: "Passerelles", f(h, x) {
+    h.sol(x, x + 2 * U, 0);
+    [[3, 2], [10, 3], [17, 2]].forEach(([c, g]) => { h.dalle(x + c * U, x + (c + 5) * U, g); h.pique(x + (c + 2.5) * U, g); });
+    h.sol(x + 24 * U, x + 27 * U, 0);
+    return { l: 27, g: 0 };
+  } },
+  { nom: "Triple bulle", f(h, x) {
+    h.sol(x, x + 2 * U, 0);
+    [[6, 2.8], [11, 3], [16, 2.8]].forEach(([c, g]) => h.bulle(x + c * U, g));
+    h.sol(x + 21 * U, x + 24 * U, 0);
+    return { l: 24, g: 0 };
+  } },
+  { nom: "Descente", f(h, x) {
+    h.sol(x, x + 7 * U, 0);
+    h.pilier(x + 1 * U, 0, 2, 4); h.pilier(x + 5 * U, 0, 4, 2);
+    h.bulle(x + 10 * U, 3.6); h.bulle(x + 15 * U, 2.4);
+    h.objet(x + 13 * U, 3.6);
+    h.sol(x + 18 * U, x + 22 * U, 0);
+    return { l: 22, g: 0 };
+  } },
+  { nom: "Tunnel", f(h, x) {
+    h.sol(x, x + 23 * U, 0);
+    h.pilierHaut(x + 2 * U, 3.4, 19);
+    [5, 11, 17].forEach((c) => h.pilier(x + c * U, 0, 1));
+    return { l: 23, g: 0 };
+  } },
+  { nom: "Catapulte", f(h, x) {
+    h.sol(x, x + 16 * U, 0);
+    h.tremplin(x + 3 * U, 0);
+    h.pilier(x + 6 * U, 0, 2, 3);   // marche collée à la tour
+    h.pilier(x + 9 * U, 0, 4, 3);
+    h.objet(x + 11.2 * U, 4.6);
+    return { l: 16, g: 0 };
+  } },
+  { nom: "Métronome", f(h, x) {
+    h.sol(x, x + 26 * U, 0);
+    [3, 12, 21].forEach((c) => h.pilier(x + c * U, 0, 2, 2));
+    [[5, 11], [14, 20]].forEach(([a, b]) => { for (let c = a; c <= b; c++) h.pique(x + c * U, 0); });
+    h.bulle(x + 8 * U, 3.6); h.bulle(x + 17 * U, 3.6);
+    return { l: 26, g: 0 };
+  } },
+];

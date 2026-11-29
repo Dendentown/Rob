@@ -1,0 +1,86 @@
+// Set 5 — plateformes sans escalier (blocs depuis le début du motif, sol au niveau 0)
+const U = 30;
+const D = (h, x, a, b, g) => h.dalle(x + a * U, x + b * U, g);
+module.exports = [
+  { nom: "Archipel", f(h, x) {
+    h.sol(x, x + 2 * U, 0);
+    [5, 11, 17].forEach((c) => D(h, x, c, c + 3, 1));
+    h.sol(x + 23 * U, x + 26 * U, 0);
+    return { l: 26, g: 0 };
+  } },
+  { nom: "Vague", f(h, x) {
+    h.sol(x, x + 2 * U, 0);
+    [[4, 1], [9.5, 2.6], [15, 1], [20.5, 2.6]].forEach(([c, g]) => D(h, x, c, c + 3, g));
+    h.sol(x + 26 * U, x + 29 * U, 0);
+    return { l: 29, g: 0 };
+  } },
+  { nom: "Dalle piégée", f(h, x) {
+    h.sol(x, x + 2 * U, 0);
+    D(h, x, 4, 20, 1.5);
+    h.pique(x + 9 * U, 1.5); h.pique(x + 15 * U, 1.5);
+    h.sol(x + 22 * U, x + 25 * U, 0);
+    return { l: 25, g: 0 };
+  } },
+  { nom: "Relais", f(h, x) {
+    h.sol(x, x + 2 * U, 0);
+    D(h, x, 4, 8, 1.5);
+    h.bulle(x + 11 * U, 3.4);
+    D(h, x, 14, 18, 2);
+    h.bulle(x + 21 * U, 3.8);
+    h.objet(x + 24 * U, 4.6);
+    h.sol(x + 27 * U, x + 30 * U, 0);
+    return { l: 30, g: 0 };
+  } },
+  { nom: "Yo-yo", f(h, x) {
+    h.sol(x, x + 2 * U, 0);
+    D(h, x, 3, 7, 2);
+    h.bulle(x + 10 * U, 1.6);          // basse : on s'y laisse tomber, puis on rappuie
+    h.bulle(x + 13.5 * U, 4);          // plus haute, au-dessus du niveau de la plateforme
+    h.objet(x + 16.5 * U, 4.8);
+    D(h, x, 19, 23, 1);                // atterrissage un peu plus bas que la première bulle
+    h.sol(x + 25 * U, x + 28 * U, 0);
+    return { l: 28, g: 0 };
+  } },
+  { nom: "Saut de puce", f(h, x) {
+    h.sol(x, x + 2 * U, 0);
+    [4.5, 8, 11.5, 15].forEach((c) => D(h, x, c, c + 1.5, 1));
+    h.sol(x + 18.5 * U, x + 22 * U, 0);
+    return { l: 22, g: 0 };
+  } },
+  { nom: "Navette", f(h, x) {
+    h.sol(x, x + 2 * U, 0);
+    D(h, x, 3, 27, 1);
+    D(h, x, 10, 16, 3.6); D(h, x, 19, 26, 3.6);
+    [12, 13, 14, 15, 16].forEach((c) => h.pique(x + c * U, 1));   // en bas : il faut monter
+    h.pique(x + 22 * U, 3.6);                                    // en haut ensuite : il faut redescendre
+    h.objet(x + 17.5 * U, 4.4);
+    h.sol(x + 29 * U, x + 32 * U, 0);
+    return { l: 32, g: 0 };
+  } },
+  { nom: "Rebond", f(h, x) {
+    h.sol(x, x + 8 * U, 0);
+    h.tremplin(x + 4 * U, 0);
+    D(h, x, 9, 19, 4);
+    h.pique(x + 14 * U, 4);
+    h.objet(x + 17 * U, 5);
+    h.sol(x + 8 * U, x + 24 * U, 0);
+    [9, 11, 13, 15, 17].forEach((c) => h.pique(x + c * U, 0));
+    return { l: 24, g: 0 };
+  } },
+  { nom: "Pont suspendu", f(h, x) {
+    h.sol(x, x + 2 * U, 0);
+    D(h, x, 4, 9, 1.5); D(h, x, 13, 18, 1.5);
+    h.penduleSync(x + 11 * U, 6.5, 3, 0.6, 2.2, 0.8, 8);
+    h.sol(x + 20 * U, x + 23 * U, 0);
+    return { l: 23, g: 0 };
+  } },
+  { nom: "Plongeon", f(h, x) {
+    h.sol(x, x + 2 * U, 0);
+    h.bulle(x + 4 * U, 2.6);
+    D(h, x, 6, 10, 3.6);
+    D(h, x, 13, 16, 2.3); D(h, x, 19, 22, 1);
+    h.objet(x + 11.5 * U, 4);
+    h.sol(x + 24 * U, x + 27 * U, 0);
+    return { l: 27, g: 0 };
+  } },
+];
