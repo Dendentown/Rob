@@ -622,22 +622,8 @@
     const boutons = [["SOLO", () => choixFormat("solo")]];
     if (hote) boutons.push(["MULTI · " + n, () => choixFormat("multi"), n < 2]);
     boutons.push(["BOTS", choixNiveau]);
-    if (pleinEcranPossible()) boutons.push([enPleinEcran() ? "QUITTER PLEIN ÉCRAN" : "PLEIN ÉCRAN", basculerPleinEcran]);
     menu("NÉON DASH", base && !hote ? "Multi : l'hôte lance la partie" : "", boutons);
   }
-  // plein écran (Android, ordinateur, iPad ; l'iPhone ne le permet pas pour une page web)
-  const doc = document.documentElement;
-  const pleinEcranPossible = () => !!(doc.requestFullscreen || doc.webkitRequestFullscreen);
-  const enPleinEcran = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-  function basculerPleinEcran() {
-    if (enPleinEcran()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-    else {
-      const r = (doc.requestFullscreen || doc.webkitRequestFullscreen).call(doc);
-      // sur téléphone, on bloque en paysage si le navigateur le permet
-      if (r && r.then) r.then(() => { try { screen.orientation.lock("landscape").catch(() => {}); } catch (e) { /* pas possible */ } }).catch(() => {});
-    }
-  }
-  ["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, () => { if (etat === "menu" && ecranMenu === "accueil") accueil(); }));
   function choixNiveau() {
     ecranMenu = "niveau";
     menu("NIVEAU DES BOTS", "", [["FACILE", () => { niveau = "facile"; choixFormat("bots"); }], ["MOYEN", () => { niveau = "moyen"; choixFormat("bots"); }],
@@ -645,12 +631,12 @@
   }
   function choixFormat(t) {
     ecranMenu = "format";
-    menu(t === "solo" ? "SOLO" : t === "multi" ? "MULTI" : "BOTS · " + niveau.toUpperCase(), "COUPE = 3 courses + podium",
+    menu(t === "solo" ? "SOLO" : t === "multi" ? "MULTI" : "BOTS · " + niveau.toUpperCase(), "",
       [["COURSE", () => choixTours(t, false)], ["COUPE", () => choixTours(t, true)], ["RETOUR", accueil]]);
   }
   function choixTours(t, estCoupe) {
     ecranMenu = "tours";
-    menu(estCoupe ? "COUPE" : "COURSE", "1 tour : 1000 blocs · 2 tours de 500 · 3 tours de 333\n(le même circuit à chaque tour)",
+    menu(estCoupe ? "COUPE" : "COURSE", "",
       [["1 TOUR", () => demarrer(t, estCoupe, 1)], ["2 TOURS", () => demarrer(t, estCoupe, 2)], ["3 TOURS", () => demarrer(t, estCoupe, 3)], ["RETOUR", () => choixFormat(t)]]);
   }
   function demarrer(t, estCoupe, n) {
