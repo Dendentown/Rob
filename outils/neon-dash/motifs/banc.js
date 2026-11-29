@@ -150,7 +150,7 @@ function analyser(motif, opts) {
   const cibleX = x1 + 2 * U;
   let appuis = chercher(m, j0, cibleX, besoin);
   if (!appuis) return { ok: false };
-  const MAX = 24; // 0,2 s de chaque côté au plus
+  const MAX = +(process.env.MAXF || 24); // 0,2 s de chaque côté au plus (MAXF=48 pour mesurer jusqu'à 0,4 s)
   // fenêtre de chaque saut (les sauts suivants peuvent s'adapter) : fluide si elle fait au moins 0,1 s
   const res = [];
   segments(appuis).forEach(([s, e], k) => {

@@ -807,13 +807,17 @@
         [9, 10, 11].forEach((c) => h.pique(x + c * U, 0));
         return { l: 20, g: 0 };
       } },
-      { nom: "Mezzanine", f(h, x) {
-        h.sol(x, x + 24 * U, 0);
-        esc(h, x, 2, [1, 2]);
-        h.dalle(x + 7 * U, x + 19 * U, 3);
-        h.pique(x + 12.5 * U, 3);
-        [8, 10, 12, 14, 16].forEach((c) => h.pique(x + c * U, 0));
-        return { l: 24, g: 0 };
+      { nom: "Belvédère", f(h, x) { // 29/11 : remplace la Mezzanine. Escalier 1·2·3 (marches de 4), plateforme à 3 sous un plafond,
+        // stalactite au-dessus de la plateforme (tombe derrière le premier en course), objet puis bulle au-dessus des piques
+        h.sol(x, x + 35.5 * U, 0);
+        [1, 2, 3].forEach((n, i) => h.pilier(x + (2 + 4 * i) * U, 0, n, 4));
+        h.dalle(x + 16 * U, x + 24 * U, 3);
+        for (let c = 14; c < 31.5; c++) h.pique(x + c * U, 0);
+        h.pilierHaut(x + 14 * U, 6.2, 11);
+        h.stalactite(x + 19.5 * U, 6.2, 3);
+        h.objet(x + 25.8 * U, 4);
+        h.bulle(x + 27.5 * U, 1.8);
+        return { l: 35.5, g: 0 };
       } },
       { nom: "Zigzag", f(h, x) {
         h.sol(x, x + 2 * U, 0);
