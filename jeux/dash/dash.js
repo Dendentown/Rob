@@ -86,7 +86,7 @@
   let slowmoPris = 0, charges = [], monLaser = null, chaines = [], jeuType = "solo", tours = 1, tourCourant = 0, debutTour = 0, tempsTours = [], annonce = null, coupe = null, niveau = "moyen", bots = [], ramasse = null, course = null, depart = 0, temps = 0, autres = {}, maCouleur = 0, liens = [], secousse = 0, slowmo = 0, slowmoCompte = 0;
 
   const score = () => Math.floor((j ? j.x : 0) / U);
-  const COURSE_OBJETS = [].concat(Array(5).fill("turbo"), Array(7).fill("grappin"), Array(5).fill("laser"), Array(3).fill("flaque")); // 29/11 : turbo 25 %, grappin 35 %, laser 25 %, flaque 15 % (RALENTIR retiré)
+  const COURSE_OBJETS = [].concat(Array(5).fill("turbo"), Array(6).fill("grappin"), Array(5).fill("laser"), Array(4).fill("flaque")); // 29/11 : turbo 25 %, grappin 30 %, laser 25 %, flaque 20 % (RALENTIR retiré)
 
   // ---------- Solo ----------
   // monde d'une course : 1, 2 ou 3 tours d'un même circuit (≈ 1000 blocs en tout)
