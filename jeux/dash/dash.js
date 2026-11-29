@@ -862,7 +862,8 @@
         ctx.shadowBlur = 0;
       } else if (r.type === "plafond") {
         ctx.fillStyle = "#0c0424"; ctx.fillRect(X, 0, r.w, r.y + r.h);
-        ctx.fillStyle = "#ff2bd6"; ctx.shadowColor = "#ff2bd6"; ctx.shadowBlur = 10; ctx.fillRect(X, r.y + r.h - 3, r.w, 3); ctx.shadowBlur = 0;
+        const cs = r.suspendu ? "#19f0ff" : "#ff2bd6"; // piliers suspendus des sets : bleu
+        ctx.fillStyle = cs; ctx.shadowColor = cs; ctx.shadowBlur = 10; ctx.fillRect(X, r.y + r.h - 3, r.w, 3); ctx.shadowBlur = 0;
       } else if (r.type === "rebond") {
         ctx.fillStyle = "#0c0424"; ctx.fillRect(X, r.y, r.w, r.h);
         ctx.strokeStyle = "#3dff7a"; ctx.lineWidth = 2; ctx.shadowColor = "#3dff7a"; ctx.shadowBlur = 10;

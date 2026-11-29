@@ -604,7 +604,7 @@
       m,
       sol: (x1, x2, g) => m.rects.push({ id: id(), x: X(x1), y: Y(g), w: W(x2 - x1), h: H + 300 - Y(g), type: "sol" }),
       pilier: (x, gb, n, w) => m.rects.push({ id: id(), x: X(x), y: Y(gb + n), w: W((w || 1) * U), h: n * U, type: "bloc" }),
-      pilierHaut: (x, gBas, w) => m.rects.push({ id: id(), x: X(x), y: -400, w: W((w || 1) * U), h: Y(gBas) + 400, type: "plafond" }),
+      pilierHaut: (x, gBas, w) => m.rects.push({ id: id(), x: X(x), y: -400, w: W((w || 1) * U), h: Y(gBas) + 400, type: "plafond", suspendu: true }),
       dalle: (x1, x2, g) => m.rects.push({ id: id(), x: X(x1), y: Y(g), w: W(x2 - x1), h: 0.5 * U, type: "bloc", fixe: true }),
       traverse: (x1, x2, g) => m.rects.push({ id: id(), x: X(x1), y: Y(g), w: W(x2 - x1), h: 0.5 * U, type: "bloc", fixe: true, traverse: true }),
       pique: (x, g) => m.piques.push({ id: id(), x: X(x), y: Y(g), bas: false }),
