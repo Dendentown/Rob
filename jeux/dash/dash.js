@@ -1021,14 +1021,11 @@
       ctx.strokeStyle = "#ffe14d"; ctx.lineWidth = 3; ctx.shadowColor = "#ffe14d"; ctx.shadowBlur = 12; ctx.globalAlpha = Math.min(1, l.t * 4);
       ctx.beginPath(); ctx.moveTo(l.de, l.dy); ctx.lineTo(x2, l.vy); ctx.stroke(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
     });
-    // les autres coureurs : de simples carrés de couleur (pas de halo, pas de nom, pas d'animation) pour ne pas ralentir
+    // les autres coureurs : leur cube qui tourne, comme avant (dessin précalculé, donc léger) ; sans nom ni particules
     Object.values(autres).forEach((o) => {
       const X = versEcran(o.d);
       if (X < -U || X > W + U) return;
-      const t = o.pe ? 18 : U - 6, dx = (U - t) / 2;
-      ctx.globalAlpha = o.st ? 0.3 : o.bot ? 0.75 : 0.55;
-      ctx.fillStyle = COULEURS[o.c % COULEURS.length]; ctx.fillRect(X + dx, o.y + (U - t) - (o.pe ? 0 : 3), t, t);
-      ctx.globalAlpha = 1;
+      dessinerCube(X, o.y, o.r || 0, COULEURS[o.c % COULEURS.length], o.st ? 0.25 : o.bot ? 0.7 : 0.45, o.pe ? 0.6 : 0);
     });
     // particules
     particules.forEach((p) => { ctx.globalAlpha = Math.max(0, p.t * 2); ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 4, 4); });
