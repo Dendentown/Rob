@@ -434,13 +434,13 @@
       return { l: 24, g };
     } },
     { nom: "deux-voies", min: 200, poids: 2, possible: (g) => g <= 2, f(m, x, g, a) {
-      // en haut : rapide avec quelques piques espacés ; en bas : sûr mais sur un tapis qui freine
+      // en haut (plateforme abaissée le 30/11) : piques espacés et objet ; en bas : tapis qui accélère
       const l = 20;
       sol(m, x, x + l * U, g);
-      m.rects.push({ id: m.id++, x: x + 3 * U, y: yDe(g + 3.5), w: 14 * U, h: 0.5 * U, type: "bloc" });
-      [7, 13].forEach((i) => pique(m, x + i * U, yDe(g + 3.5)));
-      m.tapis.push({ id: m.id++, x: x + 3 * U, w: 14 * U, y: yDe(g), dir: -1 });
-      if (a() < 0.6) boite(m, x + 12.5 * U, g + 5.5);
+      m.rects.push({ id: m.id++, x: x + 3 * U, y: yDe(g + 2.8), w: 14 * U, h: 0.5 * U, type: "bloc" });
+      [7, 13].forEach((i) => pique(m, x + i * U, yDe(g + 2.8)));
+      m.tapis.push({ id: m.id++, x: x + 3 * U, w: 14 * U, y: yDe(g), dir: 1 });
+      if (a() < 0.6) boite(m, x + 12.5 * U, g + 4.8);
       return { l, g };
     } },
     { nom: "sombre", min: 200, poids: 2, f(m, x, g, a) {
