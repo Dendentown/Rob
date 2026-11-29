@@ -1440,7 +1440,7 @@
       charge: false, rebonds: 0, tapis: 0, trig: {}, attente: {}, bulles: [], vites: [], lazY: {} });
   }
 
-  const vitesseCroisiere = (j) => vitesseBase(j.x) * (j.boost > 0 ? 1.5 : j.mini > 0 ? 1.3 : 1) * (j.lent > 0 ? 0.6 : 1) * (j.petit > 0 ? 0.7 : 1) * (j.tapis > 0 ? 1.6 : j.tapis < 0 ? 0.5 : 1);
+  const vitesseCroisiere = (j) => vitesseBase(j.x) * (j.boost > 0 ? 1.5 : j.mini > 0 ? 1.3 : 1) * (j.lent > 0 ? 0.6 : 1) * (j.petit > 0 ? 0.7 : 1) * (j.handi || 1) * (j.tapis > 0 ? 1.6 : j.tapis < 0 ? 0.5 : 1);
   const vitesseJoueur = (j) => j.v;
 
   // ---------- Pièges animés (leur état dépend du temps du joueur et de ce qu'il a déclenché) ----------

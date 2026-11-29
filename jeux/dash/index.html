@@ -8,6 +8,13 @@
   <link rel="stylesheet" href="../../style.css" />
   <style>
     #ov-texte { white-space: pre-line; text-align: left; }
+    .podium { display: flex; align-items: flex-end; justify-content: center; gap: 10px; }
+    .podium .marche { width: clamp(70px, 14vw, 120px); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .podium .nom { font: clamp(0.5rem, 1.6vh, 0.75rem) var(--pixel); color: #fff; }
+    .podium .cube { width: 28px; height: 28px; background: var(--c); box-shadow: 0 0 14px var(--c); outline: 4px solid #05010f; outline-offset: -9px; }
+    .podium .bloc { width: 100%; border: 3px solid var(--jaune, #ffe14d); background: rgba(255, 225, 77, 0.12); color: #ffe14d;
+      font: clamp(1rem, 4vh, 1.8rem) var(--pixel); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+    .podium .pts { font-size: 0.4em; opacity: 0.85; }
     .barre-objet { flex: none; display: flex; justify-content: center; padding: 0 var(--marge) var(--marge); }
     .barre-objet { gap: var(--marge); }
     .btn-objet {
@@ -87,7 +94,7 @@
   <script src="../../commun/salle.js"></script>
   <script src="../../commun/coop.js"></script>
   <script src="../../commun/page.js"></script>
-  <script src="moteur.js?v=20261129q"></script>
+  <script src="moteur.js?v=20261129r"></script>
   <script>
     // téléphone (écran tactile) → affichage paysage compact ; tenu en hauteur → tout pivote
     (function () {
@@ -106,6 +113,6 @@
       orienter();
     })();
   </script>
-  <script src="dash.js?v=20261129q"></script>
+  <script src="dash.js?v=20261129r"></script>
 </body>
 </html>

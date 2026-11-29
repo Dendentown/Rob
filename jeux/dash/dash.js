@@ -40,6 +40,9 @@
        sur 4 pour les autres) : le premier joue au ralenti (×0,5) pendant 5 s
      et le laser immobilise aussi les joueurs devant dans l'écran (1,2 s).
 
+   MENU : SOLO · MULTI (hôte du lobby) · BOTS (3 bots, niveau facile / moyen /
+   difficile), puis COURSE ou COUPE (3 courses, points 10-8-6-5-4-3-2-1, podium ;
+   en solo : temps total des 3 courses).
    SOLO : contre-la-montre sur 1000 blocs. Score = 166 667 / temps (s)
    (même barème qu'avant à 600 blocs : 100 000 / temps).
    COURSE (lobby) : l'hôte lance, même parcours pour tous (même graine),
@@ -80,14 +83,15 @@
   // etat : "menu" | "compte" (3,2,1) | "jeu" | "arrive"
   let mode = "menu", etat = "menu";
   let monde = null, j = null, appui = false, demande = false, sac = [], particules = [], rayons = [], compte = 0;
-  let ramasse = null, course = null, depart = 0, temps = 0, autres = {}, maCouleur = 0, liens = [], secousse = 0, slowmo = 0;
+  let jeuType = "solo", coupe = null, niveau = "moyen", bots = [], ramasse = null, course = null, depart = 0, temps = 0, autres = {}, maCouleur = 0, liens = [], secousse = 0, slowmo = 0;
 
   const score = () => Math.floor((j ? j.x : 0) / U);
   const COURSE_OBJETS = ["turbo", "grappin", "laser", "ralentir", "flaque", "grappin", "laser", "ralentir", "flaque", "turbo"];
 
   // ---------- Solo ----------
   function nouvellePartie() {
-    mode = "solo";
+    mode = "solo"; jeuType = "solo"; bots = [];
+    if (coupe && coupe.n == null) coupe = null;
     course = { id: 0, longueur: LONGUEUR_COURSE };
     monde = M.creerMonde((Math.random() * 2 ** 31) | 0, { longueur: LONGUEUR_COURSE });
     j = M.nouveauJoueur();
@@ -108,7 +112,7 @@
     if (e.repeat) return;
     if (k === " " || k === "arrowup" || k === "z" || k === "w") {
       e.preventDefault();
-      if ((etat === "menu" || (etat === "arrive" && mode === "solo")) && Coop.role !== "hote") nouvellePartie(); else presser();
+      if (etat === "menu" || (etat === "arrive" && !$("#overlay").hidden)) { const b = $("#ov-boutons button:not(:disabled)"); if (b) b.click(); } else presser();
     }
   });
   addEventListener("keyup", (e) => {
@@ -133,22 +137,27 @@
   const SAC_MAX = 2;
   function donnerObjet() {
     if (sac[0] && sac[1]) return;
+    // positions des coureurs encore en course, moi compris
+    const o = tirerObjet(j.x, Object.values(autres).filter((d) => d.e !== "arrive").map((d) => d.d).concat([j.x]));
+    sac[sac[0] ? 1 : 0] = o; // dans la première case vide
+    ramasse = { o, t: 1 };
+    majBoutonObjet();
+  }
+  // objet tiré pour un coureur en x (positions = tous les coureurs encore en course, lui compris)
+  function tirerObjet(x, positions) {
     const liste = mode === "course" ? COURSE_OBJETS : ["turbo", "grappin", "laser"];
     let o = liste[(Math.random() * liste.length) | 0];
     if (mode === "course") {
-      // positions des coureurs encore en course (moi compris), du premier au dernier
-      const pos = Object.values(autres).filter((d) => d.e !== "arrive").map((d) => d.d).concat([j.x]).sort((a, b) => b - a);
-      const n = pos.length, dernier = n >= 2 && j.x === pos[n - 1], premier = n < 2 || j.x === pos[0];
+      const pos = positions.slice().sort((a, b) => b - a);
+      const n = pos.length, dernier = n >= 2 && x === pos[n - 1], premier = n < 2 || x === pos[0];
       if (!premier) { // le premier n'a jamais ces objets
-        if (dernier && j.x < pos[0] - 300 * U) o = "fusee";                                  // dernier, à plus de 300 blocs du premier : FUSÉE automatique
-        else if (dernier && pos[n - 2] - j.x > 200 * U) o = "retrecir";                     // dernier, loin de l'avant-dernier : RÉTRÉCIR automatique
+        if (dernier && x < pos[0] - 300 * U) o = "fusee";                                  // dernier, à plus de 300 blocs du premier : FUSÉE automatique
+        else if (dernier && pos[n - 2] - x > 200 * U) o = "retrecir";                     // dernier, loin de l'avant-dernier : RÉTRÉCIR automatique
         else if (monde.fin - pos[0] < 300 * U && Math.random() < 0.25) o = "slowmo";        // le premier est à moins de 300 blocs de l'arrivée : 1 chance sur 4
         else { const r = Math.random(); if (dernier && r < 0.05) o = "fusee"; else if (r > 0.95) o = "retrecir"; } // sinon : petite chance (5 %)
       }
     }
-    sac[sac[0] ? 1 : 0] = o; // dans la première case vide
-    ramasse = { o, t: 1 };
-    majBoutonObjet();
+    return o;
   }
   // deux boutons : case 1 et case 2, chacun avec l'icône de son objet (sans texte)
   function majBoutonObjet() {
@@ -210,15 +219,119 @@
     }
     return best;
   }
-  function deplacer(dx) {
-    M.etendre(monde, j.x + dx + 2 * W);
-    if (j.mode === "vaisseau") { j.x = Math.max(0, j.x + dx); return; }
+  function deplacer(dx, q) {
+    q = q || j;
+    M.etendre(monde, q.x + dx + 2 * W);
+    if (q.mode === "vaisseau") { q.x = Math.max(0, q.x + dx); return; }
     const sens = dx >= 0 ? 1 : -1;
-    if (j.grav > 0) for (let k = 0; k <= 20; k++) {
-      const x = Math.max(0, j.x + dx + sens * k * U / 2), y = appui_sous(x);
-      if (y != null) { Object.assign(j, { x, y: y - U, vy: 0, sol: true, croc: null, tirage: null }); return; }
+    if (q.grav > 0) for (let k = 0; k <= 20; k++) {
+      const x = Math.max(0, q.x + dx + sens * k * U / 2), y = appui_sous(x);
+      if (y != null) { Object.assign(q, { x, y: y - U, vy: 0, sol: true, croc: null, tirage: null }); return; }
     }
-    M.reprise(j, monde, j.x + dx);
+    M.reprise(q, monde, q.x + dx);
+  }
+
+  // ---------- BOTS : 3 cubes qui jouent le parcours ----------
+  // Ils anticipent avec le moteur (« si je ne saute pas, est-ce que je survis ? »), font quelques erreurs
+  // selon le niveau, ramassent et utilisent des objets comme les joueurs.
+  const NIVEAUX = { facile: { vit: 0.86, err: 0.03, budget: 1500 }, moyen: { vit: 0.94, err: 0.012, budget: 1500 }, difficile: { vit: 1, err: 0.003, budget: 1500 } };
+  const NOMS_BOTS = ["VOLT", "PIXEL", "NOVA"];
+  function creerBots() {
+    const libres = [0, 1, 2, 3, 4, 5, 6, 7].filter((c) => c !== maCouleur);
+    bots = NOMS_BOTS.map((nom, i) => {
+      const q = M.nouveauJoueur(); q.handi = NIVEAUX[niveau].vit * (0.97 + 0.06 * Math.random());
+      return { id: "bot" + (i + 1), nom: "BOT " + nom, c: libres[i * 2], j: q, appui: false, etat: "jeu", tps: null, sac: null, tObjet: 0, slowmo: 0, tCroc: 0, tour: i };
+    });
+    majAutresBots();
+  }
+  function majAutresBots() {
+    autres = {};
+    bots.forEach((b) => { autres[b.id] = { nom: b.nom, c: b.c, d: b.j.x, y: b.j.y, r: b.j.rot, e: b.etat, tps: b.tps, pe: b.j.petit > 0 ? 1 : 0, st: b.j.stun > 0 ? 1 : 0, bot: 1 }; });
+  }
+  const mauvais = (e) => e.includes("choc") || e.includes("chute") || e.includes("bloque") || e.includes("recul");
+  // tombé plus bas que le sol le plus bas : la chute est inévitable (même si elle n'a pas encore eu lieu)
+  const perdu = (q) => q.mode !== "vaisseau" && !q.fusee && (q.grav > 0 ? q.y > M.SOL - U + 15 : q.y < M.MIROIR - M.SOL - 15);
+  const appuiDessous = (q) => monde.rects.some((r) => !r.detruit && r.type !== "plafond" && r.x < q.x + U && r.x + r.w > q.x && (q.grav > 0 ? r.y >= q.y + U - 2 : r.y + r.h <= q.y + 2));
+  // Recherche en profondeur d'une suite d'appuis (pas de 1/30 s) sans accident sur ~1 s, qui finit avec quelque
+  // chose sous les pieds. On essaie d'abord de suivre l'ancien plan (indice), sinon « ne pas appuyer » d'abord.
+  // Renvoie le chemin complet (ou celui qui va le plus loin si le budget est épuisé).
+  function planCube(j0, budget, horizon, indice) {
+    const memo = new Set(), pile = [[M.copier(j0), 0, null]]; let n = 0, best = null, bestX = -1;
+    const chemin = (l) => { const r = []; for (; l; l = l.p) r.unshift(l.a); return r; };
+    while (pile.length && n++ < budget) {
+      const [q, t, l] = pile.pop();
+      if (t >= horizon) { if (q.sol || q.mode === "vaisseau" || q.fusee || appuiDessous(q)) return chemin(l); continue; } // il faut finir avec un appui
+      if (l && q.x > bestX) { bestX = q.x; best = l; }
+      const k = Math.round(q.x / 3) + "," + Math.round(q.y / 3) + "," + Math.round(q.vy / 60) + q.sol + !!q.tenu + !!q.charge + !!q.prec + q.grav + q.mode;
+      if (memo.has(k)) continue; memo.add(k);
+      const pref = indice && t < indice.length ? indice[t] : false;
+      for (const a of [!pref, pref]) { // la préférence est empilée en dernier = explorée en premier
+        const c = M.copier(q), e = M.etape(c, monde, 1 / 30, a);
+        if ((t === 0 ? mauvais(e.filter((x) => x !== "bloque")) : mauvais(e)) || perdu(c)) continue; // déjà contre un mur : on peut repartir
+        pile.push([c, t + 1, { a, p: l }]);
+      }
+    }
+    return best ? chemin(best) : null;
+  }
+  // appelé toutes les 1/30 s : suit son plan, et le refait toutes les 0,1 s (en partant de l'ancien plan)
+  function piloterBot(b) {
+    const q = b.j, nv = NIVEAUX[niveau];
+    if (q.fusee) return q.y > 180;                      // fusée : rester vers le milieu
+    if (q.croc) return true;
+    if (!b.plan || b.plan.length < 20 || (b.tick = (b.tick || 0) + 1) % 3 === 0) {
+      const p = planCube(q, b.plan ? nv.budget : nv.budget * 3, 30, b.plan);
+      if (p && p.length) b.plan = p; else if (!b.plan || !b.plan.length) b.plan = [false];
+    }
+    let a = b.plan.shift();
+    if (Math.random() < nv.err) a = !a;                // erreur de jugement
+    return a;
+  }
+  function majBots(dt, rang) {
+    if (!bots.length) return;
+    const maintenant = (performance.now() - depart) / 1000;
+    bots.forEach((b, i) => {
+      const q = b.j;
+      M.etendre(monde, q.x + 2 * W);
+      if (b.etat === "arrive") { M.etape(q, monde, dt, false); return; }
+      if ((b.horloge = (b.horloge || 0) + dt) >= 1 / 30) { b.horloge -= 1 / 30; b.appui = piloterBot(b); } // une commande toutes les 1/30 s
+      if (b.slowmo > 0) b.slowmo -= dt;
+      if (q.croc && (b.tCroc -= dt) <= 0) q.croc.tenu = false;
+      const ev = M.etape(q, monde, b.slowmo > 0 ? dt / 2 : dt, b.appui);
+      if (ev.includes("boite") && !b.sac) { b.sac = tirerObjet(q.x, bots.filter((x) => x.etat !== "arrive").map((x) => x.j.x).concat(etat === "jeu" ? [j.x] : [])); b.tObjet = 0.6 + Math.random() * 2; }
+      if (b.sac && (b.tObjet -= dt) <= 0) { utiliserObjetBot(b, b.sac); b.sac = null; }
+      if (ev.includes("fini")) { b.etat = "arrive"; b.tps = maintenant; }
+    });
+    majAutresBots();
+  }
+  function utiliserObjetBot(b, o) {
+    const q = b.j, devant = [...bots.filter((x) => x !== b && x.etat !== "arrive").map((x) => [x.id, x.j.x]), ...(etat === "jeu" ? [[MOI(), j.x]] : [])]
+      .filter(([, x]) => x > q.x).sort((a, c) => a[1] - c[1]);
+    const ev = (type, d) => diffuser(Object.assign({ course: course.id, de: b.id, type }, d));
+    if (o === "turbo") q.boost = 1.5;
+    if (o === "fusee") { q.fusee = 5; q.croc = null; q.vy = 0; }
+    if (o === "grappin") {
+      if (devant.length) { const [id, x] = devant[0], n = 5 * Math.log(1 + (x - q.x) / U / 5); ev("grappin", { cible: id, d: q.x, n }); deplacer(n * U, q); q.mini = 1; }
+      else { M.accrocher(q, monde); b.tCroc = 0.7; }
+    }
+    if (o === "laser") { M.laser(q, monde, W - X_CUBE); ev("laser", { d: q.x }); }
+    if (o === "ralentir") ev("ralentir", {});
+    if (o === "flaque") ev("flaque", { d: q.x - U });
+    if (o === "retrecir") ev("retrecir", {});
+    if (o === "slowmo") { const prem = [...bots.filter((x) => x.etat !== "arrive").map((x) => [x.id, x.j.x]), ...(etat === "jeu" ? [[MOI(), j.x]] : [])].sort((a, c) => c[1] - a[1])[0]; if (prem && prem[0] !== b.id) ev("slowmo", { cible: prem[0] }); }
+  }
+  // contre les bots, les événements restent sur cet appareil : on les applique au joueur et à chaque bot
+  function diffuser(e) {
+    recevoirEvenement(e);
+    bots.forEach((b) => { if (b.id !== e.de) recevoirBot(b, e); });
+  }
+  function recevoirBot(b, e) {
+    const q = b.j;
+    if (b.etat === "arrive") return;
+    if (e.type === "ralentir") q.lent = 3;
+    if (e.type === "laser" && q.x > e.d && q.x < e.d + (W - X_CUBE)) { q.stun = 1.2; q.v = 0; }
+    if (e.type === "grappin" && e.cible === b.id) { deplacer(-(e.n || 0) * U, q); q.v = 0; q.lent = 1.5; }
+    if (e.type === "retrecir") q.petit = 3;
+    if (e.type === "slowmo" && e.cible === b.id) b.slowmo = 5;
   }
 
   // ---------- Boucle de jeu ----------
@@ -262,14 +375,23 @@
 
   function finSolo() {
     etat = "arrive";
+    if (coupe) { // COUPE en solo : 3 contre-la-montre, on additionne les temps
+      coupe.temps = (coupe.temps || 0) + temps;
+      if (coupe.n < 3) menu("COURSE " + coupe.n + " / 3", temps.toFixed(1) + " s\nTotal : " + coupe.temps.toFixed(1) + " s",
+        [["COURSE SUIVANTE", () => { coupe.n++; nouvellePartie(); }], ["MENU", accueil]]);
+      else menu("COUPE TERMINÉE", "Temps total : " + coupe.temps.toFixed(1) + " s",
+        [["REJOUER LA COUPE", () => demarrer("solo", true)], ["MENU", accueil]]);
+      return;
+    }
     const pts = pointsSolo(temps);
     Salle.publier(pts, "fini");
     Scores.enregistrer(JEU, pts, Salle.pseudo()).catch(() => {});
-    menu("ARRIVÉE", temps.toFixed(1) + " s · " + pts);
+    menu("ARRIVÉE", temps.toFixed(1) + " s · " + pts, [["REJOUER", () => demarrer("solo", false)], ["MENU", accueil]]);
   }
 
   // ---------- Course (réseau) ----------
   const session = Reseau.session.lire();
+  const MOI = () => (session ? session.id : "moi"); // mon identifiant (aussi hors lobby, contre les bots)
   let base = null, presents = [], courseVue = 0, premiereLecture = true, dernierePos = 0;
 
   function demarrerReseau() {
@@ -280,14 +402,15 @@
     base.child("ici").on("value", (s) => {
       presents = Object.entries(s.val() || {}).map(([id, v]) => ({ id, nom: v.nom })).sort((a, b) => (a.id < b.id ? -1 : 1));
       maCouleur = Math.max(0, presents.findIndex((p) => p.id === session.id)) % COULEURS.length;
-      if (etat === "menu" || (etat === "arrive" && mode === "solo")) menu($("#ov-titre").textContent, $("#ov-texte").textContent);
+      if (etat === "menu" && ecranMenu === "accueil") accueil();
     });
     base.child("course").on("value", (s) => {
       const c = Reseau.dec(s.val());
       if (premiereLecture) { premiereLecture = false; courseVue = c ? c.id : 0; return; } // on ne rejoint pas une course déjà finie
-      if (c && c.id !== courseVue) { courseVue = c.id; commencerCourse(c); }
+      if (c && c.id !== courseVue) { courseVue = c.id; jeuType = "multi"; if (c.podium) afficherPodium(c.coupe.total); else commencerCourse(c); }
     });
     base.child("joueurs").on("value", (s) => {
+      if (jeuType === "bots") return; // contre les bots : les « autres » sont les bots
       autres = {};
       Object.entries(s.val() || {}).forEach(([id, v]) => { const d = Reseau.dec(v); if (d && course && d.course === course.id && id !== session.id) autres[id] = d; });
       if (etat === "arrive") afficherResultats();
@@ -295,26 +418,28 @@
     base.child("evts").on("child_added", (s) => { const e = Reseau.dec(s.val()); if (e) recevoirEvenement(e); });
   }
 
-  function lancerCourse() {
+  function lancerCourse(cp) {
     if (!base) return;
-    const c = { id: Date.now(), graine: (Math.random() * 2 ** 31) | 0, longueur: LONGUEUR_COURSE };
+    const c = { id: Date.now(), graine: (Math.random() * 2 ** 31) | 0, longueur: LONGUEUR_COURSE, coupe: cp || null };
     base.child("joueurs").remove().catch(() => {});
     base.child("evts").remove().catch(() => {});
     base.child("course").set(Reseau.enc(c)).catch(() => {});
   }
 
   function commencerCourse(c) {
-    course = c; mode = "course";
+    course = c; mode = "course"; coupe = c.coupe || null;
+    if (jeuType !== "bots") bots = [];
     monde = M.creerMonde(c.graine, { longueur: c.longueur, course: true });
     j = M.nouveauJoueur();
     sac = []; particules = []; slowmo = 0; rayons = []; liens = []; autres = {}; temps = 0;
     majBoutonObjet();
+    if (jeuType === "bots") creerBots();
     etat = "compte"; compte = 3;
     $("#overlay").hidden = true;
   }
 
   function publierPosition(force) {
-    if (!base || !course) return;
+    if (!base || !course || jeuType !== "multi") return;
     const t = performance.now();
     if (!force && t - dernierePos < 100) return;
     dernierePos = t;
@@ -326,6 +451,7 @@
   }
 
   function evenement(type, donnees) {
+    if (mode === "course" && jeuType === "bots") { diffuser(Object.assign({ course: course.id, de: MOI(), type }, donnees)); return; }
     if (mode !== "course" || !base) {
       // en solo, seul le laser sert (il a déjà détruit les obstacles)
       return;
@@ -340,13 +466,13 @@
       if (y != null) monde.flaques.push({ id: "f" + e.d + e.de, x: e.d, y });
       return;
     }
-    if (e.de === session.id) return;
+    if (e.de === MOI()) return;
     if (e.type === "ralentir") { if (j.bouclier) j.bouclier = false; else j.lent = 3; eclat(X_CUBE + U / 2, j.y, "#b388ff", 12); }
     if (e.type === "laser" && j.x > e.d && j.x < e.d + (W - X_CUBE)) {
       if (j.bouclier) j.bouclier = false; else { j.stun = 1.2; j.v = 0; }
       eclat(X_CUBE + U / 2, j.y + U / 2, "#ff2bd6", 16);
     }
-    if (e.type === "grappin" && e.cible === session.id && etat === "jeu") {
+    if (e.type === "grappin" && e.cible === MOI() && etat === "jeu") {
       const lanceur = autres[e.de];
       liens.push({ de: X_CUBE + U / 2, dy: j.y + U / 2, vers: e.d, vy: lanceur ? lanceur.y + U / 2 : j.y, t: 0.4, inverse: true });
       if (j.bouclier) { j.bouclier = false; eclat(X_CUBE + U / 2, j.y + U / 2, "#3dff7a", 16); return; }
@@ -358,7 +484,7 @@
       if (j.bouclier) { j.bouclier = false; eclat(X_CUBE + U / 2, j.y + U / 2, "#3dff7a", 16); }
       else { j.petit = 3; eclat(X_CUBE + U / 2, j.y + U / 2, "#7dfcff", 16); }
     }
-    if (e.type === "slowmo" && e.cible === session.id && etat === "jeu") {
+    if (e.type === "slowmo" && e.cible === MOI() && etat === "jeu") {
       if (j.bouclier) { j.bouclier = false; eclat(X_CUBE + U / 2, j.y + U / 2, "#3dff7a", 16); }
       else { slowmo = 5; eclat(X_CUBE + U / 2, j.y + U / 2, "#9dff5c", 20); }
     }
@@ -371,36 +497,126 @@
   }
 
   function classement() {
-    const tous = Object.entries(autres).map(([id, d]) => ({ id, nom: d.nom, d: d.d, tps: d.tps }));
-    if (j && course) tous.push({ id: session.id, nom: Salle.pseudo(), d: j.x, tps: etat === "arrive" ? temps : null });
+    const tous = Object.entries(autres).map(([id, d]) => ({ id, nom: d.nom, c: d.c, d: d.d, tps: d.tps }));
+    if (j && course) tous.push({ id: MOI(), nom: Salle.pseudo(), c: maCouleur, d: j.x, tps: etat === "arrive" ? temps : null });
     return tous.sort((a, b) => (a.tps != null && b.tps != null ? a.tps - b.tps : a.tps != null ? -1 : b.tps != null ? 1 : b.d - a.d));
   }
 
+  const BAREME = [10, 8, 6, 5, 4, 3, 2, 1];
+  // ajoute au total de la coupe les points de la course qui vient de se jouer
+  function cumuler(total, cl) {
+    const t = JSON.parse(JSON.stringify(total || {}));
+    const tpsMax = Math.max(0, ...cl.filter((p) => p.tps != null).map((p) => p.tps));
+    cl.forEach((p, i) => {
+      const e = t[p.id] || (t[p.id] = { nom: p.nom, c: p.c, pts: 0, tps: 0 });
+      e.pts += BAREME[i] || 0; e.nom = p.nom; e.c = p.c;
+      e.tps += p.tps != null ? p.tps : tpsMax + 30; // pas arrivé : pénalité
+    });
+    return t;
+  }
+  const rangCoupe = (t) => Object.entries(t).map(([id, e]) => Object.assign({ id }, e)).sort((a, b) => b.pts - a.pts || a.tps - b.tps);
+
   function afficherResultats() {
-    const lignes = classement().map((p, i) => `${i + 1}. ${p.nom}  ${p.tps != null ? p.tps.toFixed(1) + " s" : Math.floor((p.d / (LONGUEUR_COURSE * U)) * 100) + " %"}`);
-    const premier = classement()[0];
-    menu(premier && premier.id === session.id ? "VICTOIRE !" : "ARRIVÉE", lignes.join("\n"));
+    const cl = classement();
+    const lignes = cl.map((p, i) => `${i + 1}. ${p.nom}  ${p.tps != null ? p.tps.toFixed(1) + " s" : Math.floor((p.d / (LONGUEUR_COURSE * U)) * 100) + " %"}` + (coupe ? `  +${BAREME[i] || 0}` : ""));
+    const premier = cl[0];
+    const chef = jeuType === "bots" || (Coop.role === "hote" && base); // qui décide de la suite
+    let titre = premier && premier.id === MOI() ? "VICTOIRE !" : "ARRIVÉE", boutons;
+    if (coupe) {
+      titre = "COURSE " + coupe.n + " / 3 · " + titre;
+      const tot = rangCoupe(cumuler(coupe.total, cl));
+      lignes.push("", "COUPE :", ...tot.map((e, i) => `${i + 1}. ${e.nom}  ${e.pts} pts`));
+      boutons = chef ? [[coupe.n < 3 ? "COURSE SUIVANTE" : "PODIUM", suiteCoupe], ["MENU", accueil]] : [["MENU", accueil]];
+      if (!chef) lignes.push("", "En attente de l'hôte…");
+    } else boutons = chef ? [["REJOUER", () => demarrer(jeuType, false)], ["MENU", accueil]] : [["MENU", accueil]];
+    menu(titre, lignes.join("\n"), boutons);
+  }
+
+  // course suivante de la coupe, ou podium après la 3e
+  function suiteCoupe() {
+    const total = cumuler(coupe.total, classement());
+    const fin = coupe.n >= 3;
+    if (jeuType === "bots") {
+      if (fin) afficherPodium(total);
+      else commencerCourse({ id: Date.now(), graine: (Math.random() * 2 ** 31) | 0, longueur: LONGUEUR_COURSE, coupe: { n: coupe.n + 1, total } });
+    } else if (base) {
+      if (fin) base.child("course").set(Reseau.enc({ id: Date.now(), podium: true, coupe: { total } })).catch(() => {});
+      else lancerCourse({ n: coupe.n + 1, total });
+    }
+  }
+
+  // podium de fin de coupe : marches 2 · 1 · 3, puis le reste du classement
+  function afficherPodium(total) {
+    etat = "menu"; bots = []; autres = {};
+    const r = rangCoupe(total);
+    const pod = document.createElement("div"); pod.className = "podium";
+    [[1, 70], [0, 100], [2, 45]].forEach(([i, h]) => {
+      const e = r[i], col = document.createElement("div"); col.className = "marche";
+      if (e) {
+        const cube = document.createElement("div"); cube.className = "cube"; cube.style.setProperty("--c", COULEURS[(e.c || 0) % COULEURS.length]);
+        const nom = document.createElement("div"); nom.className = "nom"; nom.textContent = e.nom;
+        const pts = document.createElement("div"); pts.className = "pts"; pts.textContent = e.pts + " pts";
+        col.append(nom, cube);
+        const bloc = document.createElement("div"); bloc.className = "bloc"; bloc.style.height = h + "px"; bloc.textContent = i + 1; bloc.append(pts);
+        col.append(bloc);
+      }
+      pod.append(col);
+    });
+    const reste = r.slice(3).map((e, i) => `${i + 4}. ${e.nom}  ${e.pts} pts`).join("\n");
+    const chef = jeuType === "bots" || (Coop.role === "hote" && base);
+    const moi = r.findIndex((e) => e.id === MOI());
+    menu(moi === 0 ? "TU GAGNES LA COUPE !" : "PODIUM", reste,
+      chef ? [["REJOUER LA COUPE", () => demarrer(jeuType, true)], ["MENU", accueil]] : [["MENU", accueil]], pod);
   }
 
   // ---------- Menus ----------
-  let menuCle = "";
-  function menu(titre, texte) {
-    const hote = Coop.role === "hote" && base;
-    const n = presents.length;
-    const cle = titre + texte + hote + n;
+  // accueil : SOLO · MULTI · BOTS ; puis (bots) le niveau ; puis COURSE ou COUPE
+  let menuCle = "", boutonsCle = "", ecranMenu = "accueil";
+  function menu(titre, texte, boutons, noeud) {
+    const cle = titre + texte + JSON.stringify((boutons || []).map((b) => [b[0], !!b[2]])) + !!noeud;
     if (cle === menuCle && !$("#overlay").hidden) return;
     menuCle = cle;
     $("#ov-titre").textContent = titre;
     $("#ov-texte").textContent = texte || "";
-    const boutons = [["Solo", nouvellePartie]];
-    if (hote) boutons.push(["Course · " + n, lancerCourse, n < 2]);
-    $("#ov-boutons").replaceChildren(...boutons.map(([l, f, off]) => {
-      const b = document.createElement("button");
-      b.className = "bouton"; b.textContent = l; b.disabled = !!off;
-      b.addEventListener("click", f);
-      return b;
-    }));
+    const anc = $("#ov-podium"); if (anc) anc.remove();
+    if (noeud) { noeud.id = "ov-podium"; $("#ov-texte").before(noeud); }
+    // les boutons ne sont recréés que s'ils changent (sinon un clic pendant la mise à jour des résultats serait perdu)
+    const cleB = titre + JSON.stringify((boutons || []).map((b) => [b[0], !!b[2]]));
+    if (cleB !== boutonsCle) {
+      boutonsCle = cleB;
+      $("#ov-boutons").replaceChildren(...(boutons || []).map(([l, f, off]) => {
+        const b = document.createElement("button");
+        b.className = "bouton"; b.textContent = l; b.disabled = !!off;
+        b.addEventListener("click", f);
+        return b;
+      }));
+    }
     $("#overlay").hidden = false;
+  }
+  function accueil() {
+    etat = "menu"; ecranMenu = "accueil"; bots = [];
+    const hote = Coop.role === "hote" && base, n = presents.length;
+    const boutons = [["SOLO", () => choixFormat("solo")]];
+    if (hote) boutons.push(["MULTI · " + n, () => choixFormat("multi"), n < 2]);
+    boutons.push(["BOTS", choixNiveau]);
+    menu("NÉON DASH", base && !hote ? "Multi : l'hôte lance la partie" : "", boutons);
+  }
+  function choixNiveau() {
+    ecranMenu = "niveau";
+    menu("NIVEAU DES BOTS", "", [["FACILE", () => { niveau = "facile"; choixFormat("bots"); }], ["MOYEN", () => { niveau = "moyen"; choixFormat("bots"); }],
+      ["DIFFICILE", () => { niveau = "difficile"; choixFormat("bots"); }], ["RETOUR", accueil]]);
+  }
+  function choixFormat(t) {
+    ecranMenu = "format";
+    menu(t === "solo" ? "SOLO" : t === "multi" ? "MULTI" : "BOTS · " + niveau.toUpperCase(), "COUPE = 3 courses + podium",
+      [["COURSE", () => demarrer(t, false)], ["COUPE", () => demarrer(t, true)], ["RETOUR", accueil]]);
+  }
+  function demarrer(t, estCoupe) {
+    jeuType = t; ecranMenu = "";
+    if (t === "solo") { coupe = estCoupe ? { n: 1, temps: 0 } : null; nouvellePartie(); return; }
+    const cp = estCoupe ? { n: 1, total: {} } : null;
+    if (t === "multi") { lancerCourse(cp); return; }
+    commencerCourse({ id: Date.now(), graine: (Math.random() * 2 ** 31) | 0, longueur: LONGUEUR_COURSE, coupe: cp });
   }
 
   // ---------- Dessin ----------
@@ -722,7 +938,7 @@
     Object.values(autres).forEach((o) => {
       const X = versEcran(o.d);
       if (X < -U || X > W + U) return;
-      dessinerCube(X, o.y, o.r || 0, COULEURS[o.c % COULEURS.length], o.st ? 0.25 : 0.45, o.pe ? 0.6 : 0);
+      dessinerCube(X, o.y, o.r || 0, COULEURS[o.c % COULEURS.length], o.st ? 0.25 : o.bot ? 0.7 : 0.45, o.pe ? 0.6 : 0);
       texte(o.nom, X + U / 2, o.y - 12, 7, COULEURS[o.c % COULEURS.length]);
     });
     // particules
@@ -783,6 +999,7 @@
 
   // ---------- Boucle ----------
   let avant = performance.now();
+  let rangImage = 0, rafraich = 0;
   function boucle(t) {
     const dt = Math.min(0.025, (t - avant) / 1000); avant = t;
     if (etat === "compte") {
@@ -793,6 +1010,10 @@
       // on continue à rouler doucement après la ligne
       M.etendre(monde, j.x + 2 * W);
       M.etape(j, monde, dt, false);
+    }
+    if (mode === "course" && jeuType === "bots" && (etat === "jeu" || etat === "arrive")) {
+      majBots(dt, (rangImage = (rangImage + 1) % 2));
+      if (etat === "arrive" && (rafraich -= dt) <= 0) { rafraich = 0.5; afficherResultats(); }
     }
     particules.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 900 * dt; p.t -= dt; });
     particules = particules.filter((p) => p.t > 0);
@@ -807,14 +1028,14 @@
   window.__dash = {
     get etat() { return etat; }, get mode() { return mode; }, get distance() { return j ? j.x : 0; }, get joueur() { return j; }, get monde() { return monde; },
     get objet() { return sac[0] || null; }, set objet(o) { sac = o ? [o] : []; majBoutonObjet(); }, set objet2(o) { sac[1] = o || null; majBoutonObjet(); }, get sac() { return sac; }, get autres() { return autres; }, get temps() { return temps; },
-    set appui(v) { appui = v; }, nouvellePartie, utiliserObjet, lancerCourse, classement,
+    set appui(v) { appui = v; }, nouvellePartie, utiliserObjet, lancerCourse, classement, demarrer, accueil, suiteCoupe, get bots() { return bots; }, set niveau(n) { niveau = n; }, get coupe() { return coupe; }, get jeuType() { return jeuType; },
     allerA(x) { M.etendre(monde, x + 2 * W); j.x = x; M.reprise(j, monde); },
   };
 
   Scores.ecouter((data) => Scores.tableau($("#classement"), data, JEU, Scores.cle(Salle.pseudo())));
-  Coop.demarrer(JEU, { surRoles: () => { if (etat === "menu" || (etat === "arrive" && mode === "solo")) menu($("#ov-titre").textContent || "NÉON DASH", $("#ov-texte").textContent); } })
+  Coop.demarrer(JEU, { surRoles: () => { if (etat === "menu" && ecranMenu === "accueil") accueil(); } })
     .then(demarrerReseau).catch(() => {});
   majBoutonObjet();
-  menu("NÉON DASH", "");
+  accueil();
   requestAnimationFrame(boucle);
 })();
