@@ -1044,12 +1044,13 @@
         return { l: 23, g: 0 };
       } },
       { nom: "Plongeon", f(h, x) { // 29/11 (v2) : tremplin vers une plateforme haute, puis plein de petites marches qui descendent sous des plafonds bas (on se laisse glisser)
-        h.sol(x, x + 30 * U, 0);
+        h.sol(x, x + 24 * U, 0); h.sol(x + 31 * U, x + 35 * U, 0); // trou de 7 à la fin
         h.tremplin(x + 3 * U, 0);
         h.pilier(x + 8 * U, 0, 4.4, 4);
         for (let i = 1; i <= 6; i++) { const g = 4.4 - i * 0.6; h.pilier(x + (10 + i * 2) * U, 0, g, 2); h.pilierHaut(x + (10 + i * 2) * U, g + 2.4, 2); }
         h.objet(x + 19 * U, 2.6); // sous un plafond, sur le chemin
-        return { l: 30, g: 0 };
+        h.bulle(x + 27.5 * U, 1.8); // bulle au-dessus du trou final
+        return { l: 35, g: 0 };
       } },
     ];
   })());
