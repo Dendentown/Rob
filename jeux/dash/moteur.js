@@ -445,7 +445,7 @@
       if (a() < 0.6) boite(m, x + 12.5 * U, g + 4.8);
       return { l, g };
     } },
-    { nom: "sombre", min: 200, poids: 1, f(m, x, g, a) { // (poids partagé avec sombre-couloir depuis le 30/11)
+    { nom: "sombre", min: 200, poids: 0.7, f(m, x, g, a) { // (poids partagé avec sombre-couloir et sombre-secret depuis le 30/11)
       // zone sombre : seul un halo autour du cube éclaire
       const l = 21;
       sol(m, x, x + l * U, g);
@@ -454,7 +454,7 @@
       bloc(m, x + 13 * U, g + 1); pique(m, x + 17 * U, yDe(g));
       return { l, g };
     } },
-    { nom: "sombre-couloir", min: 200, poids: 1, f(m, x, g, a) {
+    { nom: "sombre-couloir", min: 200, poids: 0.7, f(m, x, g, a) {
       // 30/11 : couloir sombre sous un plafond : pique en bas, pique pendu au plafond, pique en bas ; à la sortie une bulle vers l'objet
       const l = 22;
       sol(m, x, x + l * U, g);
@@ -463,6 +463,21 @@
       pique(m, x + 7 * U, yDe(g)); pique(m, x + 11 * U, yDe(g + 3.4), true); pique(m, x + 14 * U, yDe(g));
       m.bulles.push({ id: m.id++, x: x + 18.5 * U, y: yDe(g + 1.8) });
       boite(m, x + 18.5 * U, g + 3.2);
+      return { l, g };
+    } },
+    { nom: "sombre-secret", min: 200, poids: 0.7, possible: (g) => g >= 3, f(m, x, g, a) {
+      // 30/11 : zone sombre, cubes et piques en haut ; un trou mène à un petit souterrain secret (objet dessous) qui remonte plus loin
+      const l = 26, fond = g - 2.4;
+      m.sombres.push({ id: m.id++, x: x + 1 * U, w: 24 * U });
+      sol(m, x, x + 9 * U, g);
+      bloc(m, x + 4 * U, g + 1); pique(m, x + 7 * U, yDe(g));
+      sol(m, x + 9 * U, x + 20 * U, fond);                    // sol du souterrain (entrée par le trou de 9 à 14)
+      bloc(m, x + 14 * U, g, 5 * U, 1);                        // dalle au-dessus du souterrain
+      bloc(m, x + 16 * U, g + 1);
+      boite(m, x + 17 * U, fond + 0.8);                        // objet dans le souterrain
+      sol(m, x + 20 * U, x + 22 * U, g - 1.2);                 // marche pour remonter
+      sol(m, x + 22 * U, x + l * U, g);
+      pique(m, x + 23.5 * U, yDe(g));
       return { l, g };
     } },
     { nom: "vaisseau", min: 350, poids: 4, f(m, x, g, a) {
@@ -1323,7 +1338,7 @@
   })());
   // zones tampon (passages simples qui temporisent entre les motifs) et situations spéciales gardées
   const TAMPONS = ["montee", "descente", "multi-trous", "slalom"];
-  const SITUATIONS = ["souterrain", "eboulement", "ascenseurs", "effondrement", "mur-rebond", "lasers", "pendules", "porte", "deux-voies", "sombre", "sombre-couloir", "tremplin", "anneau"];
+  const SITUATIONS = ["souterrain", "eboulement", "ascenseurs", "effondrement", "mur-rebond", "lasers", "pendules", "porte", "deux-voies", "sombre", "sombre-couloir", "sombre-secret", "tremplin", "anneau"];
   let infosFaites = false;
   function infosMotifs() { // hauteur de chaque motif, et s'il peut servir dans une partie à l'envers
     if (infosFaites) return; infosFaites = true;
