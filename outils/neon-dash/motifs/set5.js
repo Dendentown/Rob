@@ -49,10 +49,10 @@ module.exports = [
   } },
   { nom: "Navette", f(h, x) {
     h.sol(x, x + 2 * U, 0);
-    D(h, x, 3, 27, 1);
-    D(h, x, 10, 16, 3.6); D(h, x, 19, 26, 3.6);
+    D(h, x, 3, 28, 1);
+    D(h, x, 10, 16, 3.6); h.pilierHaut(x + 19 * U, 4.6, 9); // 29/11 : plafond à la place de la 2e plateforme haute
     [12, 13, 14, 15, 16].forEach((c) => h.pique(x + c * U, 1));   // en bas : il faut monter
-    h.pique(x + 22 * U, 3.6);                                    // en haut ensuite : il faut redescendre
+    h.pique(x + 20 * U, 1); h.piqueHaut(x + 23 * U, 4.6); h.pique(x + 26 * U, 1); // sous le plafond : pique en bas, en haut, en bas → 2 petits sauts
     h.objet(x + 17.5 * U, 4.4);
     h.sol(x + 29 * U, x + 32 * U, 0);
     return { l: 32, g: 0 };
