@@ -25,7 +25,7 @@
      L laser (rayon en ligne droite jusqu'au bord de l'écran : détruit
        ce qui est rose — piques, scies — à hauteur du cube)
    En COURSE, des objets contre les autres :
-     R ralentir (tous les autres pendant 3 s)
+     (RALENTIR retiré le 29/11 : plus dans les boîtes)
      F flaque d'eau (qui passe dessus glisse : immobilisé 0,6 s)
      G grappin : on s'accroche au joueur devant le plus proche, sans limite
        de distance ; il recule de n = 5·ln(1 + écart/5) blocs (puis ralenti),
@@ -87,7 +87,7 @@
   let chaines = [], jeuType = "solo", tours = 1, tourCourant = 0, debutTour = 0, tempsTours = [], annonce = null, coupe = null, niveau = "moyen", bots = [], ramasse = null, course = null, depart = 0, temps = 0, autres = {}, maCouleur = 0, liens = [], secousse = 0, slowmo = 0, slowmoCompte = 0;
 
   const score = () => Math.floor((j ? j.x : 0) / U);
-  const COURSE_OBJETS = ["turbo", "grappin", "laser", "ralentir", "flaque", "grappin", "laser", "ralentir", "flaque", "turbo"];
+  const COURSE_OBJETS = ["turbo", "grappin", "laser", "flaque", "grappin", "laser", "flaque", "turbo"]; // (RALENTIR retiré le 29/11)
 
   // ---------- Solo ----------
   // monde d'une course : 1, 2 ou 3 tours d'un même circuit (≈ 1000 blocs en tout)
