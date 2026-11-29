@@ -26,7 +26,7 @@
        ce qui est rose — piques, scies — à hauteur du cube)
    En COURSE, des objets contre les autres :
      R ralentir (tous les autres pendant 3 s)
-     F flaque d'eau (qui passe dessus glisse : immobilisé 1 s)
+     F flaque d'eau (qui passe dessus glisse : immobilisé 0,6 s)
      G grappin : on s'accroche au joueur devant le plus proche, sans limite
        de distance ; il recule de n = 5·ln(1 + écart/5) blocs (puis ralenti),
        on avance d'autant (puis petit boost) ; si on est premier : comme en solo
@@ -204,7 +204,7 @@
       evenement("laser", { d: j.x });
     }
     if (o === "ralentir") evenement("ralentir", {});
-    if (o === "flaque") evenement("flaque", { d: j.x - U });
+    if (o === "flaque") evenement("flaque", { d: j.x - 3 * U }); // derrière soi
     eclat(X_CUBE + U / 2, j.y, OBJETS[o].c, 14);
   }
 
@@ -315,7 +315,7 @@
     }
     if (o === "laser") { M.laser(q, monde, W - X_CUBE); ev("laser", { d: q.x }); }
     if (o === "ralentir") ev("ralentir", {});
-    if (o === "flaque") ev("flaque", { d: q.x - U });
+    if (o === "flaque") ev("flaque", { d: q.x - 3 * U });
     if (o === "retrecir") ev("retrecir", {});
     if (o === "slowmo") { const prem = [...bots.filter((x) => x.etat !== "arrive").map((x) => [x.id, x.j.x]), ...(etat === "jeu" ? [[MOI(), j.x]] : [])].sort((a, c) => c[1] - a[1])[0]; if (prem && prem[0] !== b.id) ev("slowmo", { cible: prem[0] }); }
   }
@@ -463,7 +463,11 @@
     if (!course || e.course !== course.id || !j) return;
     if (e.type === "flaque") {
       const y = M.solSous(monde, e.d + U);
-      if (y != null) monde.flaques.push({ id: "f" + e.d + e.de, x: e.d, y });
+      const id = "f" + e.d + e.de;
+      if (y != null) monde.flaques.push({ id, x: e.d, y });
+      // le poseur ne glisse jamais sur sa propre flaque
+      if (e.de === MOI()) j.flaques.push(id);
+      bots.forEach((b) => { if (b.id === e.de) b.j.flaques.push(id); });
       return;
     }
     if (e.de === MOI()) return;

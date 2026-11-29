@@ -1692,7 +1692,7 @@
       if (j.flaques.includes(f.id) || !j.sol) continue;
       if (j.x + U > f.x && j.x < f.x + 2 * U && Math.abs(j.y + U - f.y) < 4) {
         j.flaques.push(f.id);
-        if (j.bouclier) { j.bouclier = false; ev.push("bouclier"); } else { j.stun = 1.1; j.v = 0; ev.push("glisse"); }
+        if (j.bouclier) { j.bouclier = false; ev.push("bouclier"); } else { j.stun = 0.6; j.v = 0; ev.push("glisse"); }
       }
     }
     if (j.mode === "vaisseau") j.rot = Math.atan2(j.vy, Math.max(j.v, 80)) * 0.8;
