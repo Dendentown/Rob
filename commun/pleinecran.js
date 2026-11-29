@@ -42,7 +42,9 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", placer); else placer();
 
   // retour automatique en plein écran au premier geste, si le joueur l'a choisi
-  const geste = () => { if (voulu() && !en()) entrer(); };
+  // (sauf si on appuie sur le bouton lui-même : sinon le plein écran revenait au moment où on le décochait)
+  const geste = (e) => { if (e.target && e.target.closest && e.target.closest(".btn-plein-ecran")) return; if (voulu() && !en()) entrer(); };
   ["pointerdown", "keydown", "touchend"].forEach((ev) => addEventListener(ev, geste, true));
-  ["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, maj));
+  // si le plein écran arrive alors qu'on vient de le décocher, on en ressort
+  ["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, () => { if (!voulu() && en()) sortir(); maj(); }));
 })();
