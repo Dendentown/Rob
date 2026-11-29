@@ -9,7 +9,7 @@ module.exports = [
   } },
   { nom: "Rideau", f(h, x) {
     h.sol(x, x + 19 * U, 0);
-    [4, 9, 14].forEach((c) => { h.pilierHaut(x + c * U, 3.4, 2); h.pique(x + (c + 0.5) * U, 0); });
+    [4, 9, 14].forEach((c) => { h.pilierHaut(x + c * U, 3.4, 2); h.stalactite(x + (c + 0.5) * U, 3.4, 0); }); // tombent derrière le premier
     return { l: 19, g: 0 };
   } },
   { nom: "Envol", f(h, x) {
@@ -35,6 +35,7 @@ module.exports = [
   { nom: "Triple bulle", f(h, x) {
     h.sol(x, x + 2 * U, 0);
     [[6, 2.8], [11, 3], [16, 2.8]].forEach(([c, g]) => h.bulle(x + c * U, g));
+    h.pilierHaut(x + 3 * U, 4.6, 16); // toit juste au-dessus des bulles : on enchaîne des sauts bas, sous le toit
     h.sol(x + 21 * U, x + 24 * U, 0);
     return { l: 24, g: 0 };
   } },

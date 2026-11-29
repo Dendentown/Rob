@@ -609,6 +609,13 @@
       traverse: (x1, x2, g) => m.rects.push({ id: id(), x: X(x1), y: Y(g), w: W(x2 - x1), h: 0.5 * U, type: "bloc", fixe: true, traverse: true }),
       pique: (x, g) => m.piques.push({ id: id(), x: X(x), y: Y(g), bas: false }),
       piqueHaut: (x, gBas) => m.piques.push({ id: id(), x: X(x), y: Y(gBas), bas: true }),
+      // stalactite (course) : pend sous le plafond (gHaut) ; le jeu la fait tomber quand le premier est passé, elle devient
+      // alors le pique au sol (caché jusque-là). En solo : simple pique au sol.
+      stalactite: (x, gHaut, g) => {
+        if (!m.course) return m.piques.push({ id: id(), x: X(x), y: Y(g), bas: false });
+        const sol = { id: id(), x: X(x), y: Y(g), bas: false, cache: true };
+        m.piques.push(sol, { id: id(), x: X(x), y: Y(gHaut), bas: true, stal: sol.id });
+      },
       bulle: (x, g) => m.bulles.push({ id: id(), x: X(x), y: Y(g) }),
       objet: (x, g) => m.boites.push({ id: id(), x: X(x), y: Y(g) }),
       scie: (x, g, amp, P, ph) => m.scies.push({ id: id(), x: X(x), yc: Y(g), amp: (amp || 0) * U, P: P || 2, ph: ph || 0, r: 14 }),
@@ -722,7 +729,7 @@
       } },
       { nom: "Rideau", f(h, x) {
         h.sol(x, x + 19 * U, 0);
-        [4, 9, 14].forEach((c) => { h.pilierHaut(x + c * U, 3.4, 2); h.pique(x + (c + 0.5) * U, 0); });
+        [4, 9, 14].forEach((c) => { h.pilierHaut(x + c * U, 3.4, 2); h.stalactite(x + (c + 0.5) * U, 3.4, 0); }); // tombent derrière le premier
         return { l: 19, g: 0 };
       } },
       { nom: "Envol", f(h, x) {
@@ -748,6 +755,7 @@
       { nom: "Triple bulle", f(h, x) {
         h.sol(x, x + 2 * U, 0);
         [[6, 2.8], [11, 3], [16, 2.8]].forEach(([c, g]) => h.bulle(x + c * U, g));
+        h.pilierHaut(x + 3 * U, 4.6, 16); // toit juste au-dessus des bulles : on enchaîne des sauts bas, sous le toit
         h.sol(x + 21 * U, x + 24 * U, 0);
         return { l: 24, g: 0 };
       } },
@@ -1304,7 +1312,7 @@
   function infosMotifs() { // hauteur de chaque motif, et s'il peut servir dans une partie à l'envers
     if (infosFaites) return; infosFaites = true;
     SETS.forEach((set, s) => set.forEach((mo) => {
-      const t = mondeTemp({ id: 0 });
+      const t = mondeTemp({ id: 0 }); t.course = true; // (stalactites comprises)
       mo.f(aides(t, 0, 0, 1), 0, 0, mo.emplacements ? [...Array(mo.emplacements).keys()] : []);
       let haut = 0; const niv = (y) => (SOL - y) / U;
       t.rects.forEach((r) => { if (r.type !== "sol" && r.type !== "plafond") haut = Math.max(haut, niv(r.y)); });
@@ -1312,7 +1320,7 @@
       t.scies.forEach((o) => (haut = Math.max(haut, niv(o.yc - o.amp))));
       if (t.tremplins.length) haut = Math.max(haut, 8);
       mo.haut = haut; mo.set = s;
-      mo.enversOk = !["tapis", "scies", "pendules", "tremplins", "mobiles", "lasers", "vertes"].some((k) => t[k].length) && !t.rects.some((r) => r.traverse);
+      mo.enversOk = !["tapis", "scies", "pendules", "tremplins", "mobiles", "lasers", "vertes"].some((k) => t[k].length) && !t.rects.some((r) => r.traverse) && !t.piques.some((p) => p.cache);
     }));
   }
   const deuxParmi = (n, a) => { const i = (a() * n) | 0, j = (i + 1 + ((a() * (n - 1)) | 0)) % n; return [i, j]; };
@@ -1655,7 +1663,8 @@
       if (src && src.repousse && j.recul <= 0) { j.recul = 0.35; j.v = 0; ev.push("recul"); } // gardien : repousse en arrière
     }
     for (const p of m.piques) {
-      if (p.detruit || p.x > j.x + U || p.x + U < j.x) continue;
+      if (p.stal != null && !p.detruit && j.x > p.x + U && j.x < p.x + 8 * U && !j.attente["s" + p.id]) { j.attente["s" + p.id] = 1; j.stalV = p.id; ev.push("stalactite"); }
+      if (p.detruit || p.cache || p.x > j.x + U || p.x + U < j.x) continue;
       // zone dangereuse plus petite que le dessin
       const hx1 = p.x + 9, hx2 = p.x + U - 9;
       const hy1 = p.bas ? p.y : p.y - U + 12, hy2 = p.bas ? p.y + U - 12 : p.y;
@@ -1770,7 +1779,7 @@
     let n = 0;
     const casser = (o) => { o.detruit = true; n++; };
     // le laser ne détruit que ce qui est ROSE : piques, scies (pendules et scies volantes)
-    m.piques.forEach((p) => { if (!p.detruit && dansX(p.x) && (p.bas ? dansY(p.y, p.y + U) : dansY(p.y - U, p.y))) casser(p); });
+    m.piques.forEach((p) => { if (!p.detruit && !p.cache && dansX(p.x) && (p.bas ? dansY(p.y, p.y + U) : dansY(p.y - U, p.y))) casser(p); });
     m.pendules.forEach((o) => { const b = posPendule(o, tPiege(o, j)); if (!o.detruit && dansX(b.x - o.r, 2 * o.r) && dansY(b.y - o.r, b.y + o.r)) casser(o); });
     m.scies.forEach((o) => { const y = yScie(o, tPiege(o, j)); if (!o.detruit && dansX(o.x - o.r, 2 * o.r) && dansY(y - o.r, y + o.r)) casser(o); });
     return { x1, x2, y: yc, n };
@@ -1850,6 +1859,7 @@
         const c = JSON.parse(JSON.stringify(o)); c.x += dx;
         if (c.id != null) { ids[o.id] = id; c.id = id++; }
         if (nom === "boutons" && o.porte != null) c.porte = ids[o.porte]; // les portes sont recopiées avant les boutons
+        if (nom === "piques" && o.stal != null) c.stal = ids[o.stal]; // stalactite → son pique au sol (recopié juste avant)
         if (!dernier && nom === "rects" && o.x + o.w > L) c.w = L - o.x; // on coupe ce qui déborde sur le tour suivant
         m[nom].push(c);
       }));

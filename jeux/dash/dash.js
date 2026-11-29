@@ -306,7 +306,7 @@
   // avec au plus 2 ms de calcul par image.
   const cerveauLocal = window.DashCerveau ? window.DashCerveau(M, () => monde) : null;
   const VERSION = (document.querySelector('script[src*="dash.js"]') || {}).src?.split("?")[1] || "";
-  let ouvrier = null, detruitsEnvoyes = 0, fermeesEnvoyees = 0, tSync = 0, vertesAttente = {};
+  let ouvrier = null, detruitsEnvoyes = 0, fermeesEnvoyees = 0, stalEnvoyees = 0, tSync = 0, vertesAttente = {};
   function demarrerOuvrier() {
     arreterOuvrier();
     try {
@@ -323,7 +323,7 @@
       };
       ouvrier.onerror = () => { arreterOuvrier(); bots.forEach((b) => (b.attente = false)); }; // secours : calcul local
       ouvrier.postMessage({ type: "init", graine: course.graine, longueur: longueurTour(tours), tours });
-      detruitsEnvoyes = 0; fermeesEnvoyees = 0;
+      detruitsEnvoyes = 0; fermeesEnvoyees = 0; stalEnvoyees = 0;
     } catch (e) { ouvrier = null; }
   }
   function arreterOuvrier() { if (ouvrier) { ouvrier.terminate(); ouvrier = null; } }
@@ -335,9 +335,20 @@
     if (ids.length !== detruitsEnvoyes) { detruitsEnvoyes = ids.length; ouvrier.postMessage({ type: "detruits", ids }); }
     const f = monde.vertes.filter((o) => o.fermee).map((o) => o.id);
     if (f.length !== fermeesEnvoyees) { fermeesEnvoyees = f.length; ouvrier.postMessage({ type: "vertes", ids: f }); }
+    const st = monde.piques.filter((p) => p.plante).map((p) => p.id);
+    if (st.length !== stalEnvoyees) { stalEnvoyees = st.length; ouvrier.postMessage({ type: "stal", ids: st }); }
   }
   // PORTES VERTES (Tunnel) : le premier qui passe la referme derrière lui ; contre elle, on attend 1 s et elle s'ouvre pour tous
   function etatVerte(id, e) {
+    if (e === "stal") { // stalactite du Rideau : elle tombe et se plante (devient le pique au sol)
+      const p = monde.piques.find((q) => q.id === id);
+      if (!p) { vertesAttente[id] = e; return false; }
+      if (p.detruit) return false;
+      p.detruit = true; p.tT = performance.now();
+      const sol = monde.piques.find((q) => q.id === p.stal);
+      if (sol) { sol.cache = false; sol.plante = true; sol.tT = p.tT; sol.yH = p.y; }
+      return true;
+    }
     const o = monde.vertes.find((v) => v.id === id);
     if (!o) { vertesAttente[id] = e; return false; } // pas encore générée chez moi : on l'appliquera plus tard
     if (e === "fermee" && !o.fermee) { o.fermee = true; o.tF = performance.now(); return true; }
@@ -345,9 +356,10 @@
     return false;
   }
   function appliquerVertesAttente() {
-    for (const id in vertesAttente) if (monde.vertes.some((v) => v.id === +id)) { const e = vertesAttente[id]; delete vertesAttente[id]; etatVerte(+id, e); }
+    for (const id in vertesAttente) if (monde.vertes.some((v) => v.id === +id) || monde.piques.some((p) => p.id === +id)) { const e = vertesAttente[id]; delete vertesAttente[id]; etatVerte(+id, e); }
   }
   function traiterVerte(q, ev, moi) {
+    if (ev.includes("stalactite") && mode === "course" && etatVerte(q.stalV, "stal") && moi) evenement("porteVerte", { id: q.stalV, e: "stal" });
     if (q.porteV == null) return;
     if (ev.includes("porteFermee") && mode === "course" && etatVerte(q.porteV, "fermee") && moi) evenement("porteVerte", { id: q.porteV, e: "fermee" });
     if (ev.includes("porteForcee") && etatVerte(q.porteV, "forcee") && moi) evenement("porteVerte", { id: q.porteV, e: "forcee" });
@@ -925,7 +937,9 @@
     });
     // piques
     monde.piques.forEach((p) => {
-      if (p.detruit || !visible(p)) return;
+      if (p.detruit || p.cache || !visible(p)) return;
+      let dy = 0; // stalactite qui vient de tomber : elle descend du plafond en 0,3 s puis reste plantée
+      if (p.plante) { const k = Math.min(1, (performance.now() - p.tT) / 300); if (k < 1) dy = (1 - k) * (p.y - p.yH - U); }
       const X = versEcran(p.x), s = p.bas ? 1 : -1, b = p.bas ? 0 : U; // b : hauteur de la base dans la petite image
       const sp = sprite("pique" + s, U, U, 10, (c) => {
         c.fillStyle = "#ff2bd6"; c.shadowColor = "#ff2bd6"; c.shadowBlur = 10;
@@ -933,7 +947,7 @@
         c.shadowBlur = 0; c.fillStyle = "#05010f";
         c.beginPath(); c.moveTo(8, b); c.lineTo(U / 2, b + s * (U - 14)); c.lineTo(U - 8, b); c.closePath(); c.fill();
       });
-      ctx.drawImage(sp, X - sp.p, p.y - b - sp.p);
+      ctx.drawImage(sp, X - sp.p, p.y - dy - b - sp.p);
     });
     monde.tremplins.forEach((tr) => {
       if (!visible(tr)) return;

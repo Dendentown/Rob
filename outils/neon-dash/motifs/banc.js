@@ -28,6 +28,7 @@ function aides(m) {
     penduleSync: (x, gPivot, L, amp, P, ph, dist) => m.pendules.push({ id: id(), x, py: yDe(gPivot), L: L * U, amp, P, ph: ph || 0, r: 13, sync: true, dist: (dist || 8) * U }),
     tapis: (x1, x2, g, dir) => m.tapis.push({ id: id(), x: x1, w: x2 - x1, y: yDe(g), dir }),
     tremplin: (x, g) => m.tremplins.push({ id: id(), x, y: yDe(g) }),
+    stalactite: (x, gHaut, g) => m.piques.push({ id: id(), x, y: yDe(g), bas: false }), // (banc : vue des suivants, pique planté)
     porteVerte: (x, gHaut) => m.vertes.push({ id: id(), x, y: yDe(gHaut), w: 0.6 * U, h: yDe(0) - yDe(gHaut), fermee: false }),
   };
 }
