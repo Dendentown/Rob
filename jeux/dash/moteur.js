@@ -937,7 +937,7 @@
         h.pilierHaut(x + 4 * U, 4.8, 22);
         h.scieSync(x + 8 * U, 1.2, 0.7, 1.6, 0, 8);
         h.bulle(x + 17 * U, 2.2);
-        h.scieSync(x + 23 * U, 1.2, 0.7, 1.6, 3.14, 8);
+        h.scieSync(x + 23 * U, 1.2, 0.7, 1.6, 0, 8);
         return { l: 32, g: 0 };
       } },
       { nom: "La cage", f(h, x) {
