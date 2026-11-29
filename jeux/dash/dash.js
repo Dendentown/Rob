@@ -83,18 +83,24 @@
   // etat : "menu" | "compte" (3,2,1) | "jeu" | "arrive"
   let mode = "menu", etat = "menu";
   let monde = null, j = null, appui = false, demande = false, sac = [], particules = [], rayons = [], compte = 0;
-  let jeuType = "solo", coupe = null, niveau = "moyen", bots = [], ramasse = null, course = null, depart = 0, temps = 0, autres = {}, maCouleur = 0, liens = [], secousse = 0, slowmo = 0;
+  let jeuType = "solo", tours = 1, tourCourant = 0, debutTour = 0, tempsTours = [], annonce = null, coupe = null, niveau = "moyen", bots = [], ramasse = null, course = null, depart = 0, temps = 0, autres = {}, maCouleur = 0, liens = [], secousse = 0, slowmo = 0;
 
   const score = () => Math.floor((j ? j.x : 0) / U);
   const COURSE_OBJETS = ["turbo", "grappin", "laser", "ralentir", "flaque", "grappin", "laser", "ralentir", "flaque", "turbo"];
 
   // ---------- Solo ----------
+  // monde d'une course : 1, 2 ou 3 tours d'un même circuit (≈ 1000 blocs en tout)
+  const longueurTour = (n) => Math.round(LONGUEUR_COURSE / n);
+  function nouveauMonde(graine, n, enCourse) {
+    return M.creerCircuit(graine, { longueur: longueurTour(n), tours: n, course: enCourse });
+  }
+  function initTours() { tourCourant = 0; debutTour = 0; tempsTours = []; annonce = null; j.tourL = monde.tourL || 0; }
   function nouvellePartie() {
     mode = "solo"; jeuType = "solo"; bots = [];
     if (coupe && coupe.n == null) coupe = null;
-    course = { id: 0, longueur: LONGUEUR_COURSE };
-    monde = M.creerMonde((Math.random() * 2 ** 31) | 0, { longueur: LONGUEUR_COURSE });
-    j = M.nouveauJoueur();
+    course = { id: 0, longueur: longueurTour(tours) * tours, tours };
+    monde = nouveauMonde((Math.random() * 2 ** 31) | 0, tours, false);
+    j = M.nouveauJoueur(); initTours();
     sac = []; particules = []; slowmo = 0; rayons = []; liens = []; autres = {}; temps = 0;
     etat = "compte"; compte = 3;
     $("#overlay").hidden = true;
@@ -239,14 +245,14 @@
   function creerBots() {
     const libres = [0, 1, 2, 3, 4, 5, 6, 7].filter((c) => c !== maCouleur);
     bots = NOMS_BOTS.map((nom, i) => {
-      const q = M.nouveauJoueur(); q.handi = NIVEAUX[niveau].vit * (0.97 + 0.06 * Math.random());
-      return { id: "bot" + (i + 1), nom: "BOT " + nom, c: libres[i * 2], j: q, appui: false, etat: "jeu", tps: null, sac: null, tObjet: 0, slowmo: 0, tCroc: 0, tour: i };
+      const q = M.nouveauJoueur(); q.handi = NIVEAUX[niveau].vit * (0.97 + 0.06 * Math.random()); q.tourL = monde.tourL || 0;
+      return { id: "bot" + (i + 1), nom: "BOT " + nom, c: libres[i * 2], j: q, appui: false, etat: "jeu", tps: null, sac: null, tObjet: 0, slowmo: 0, tCroc: 0, tour: i, tk: 0, tDeb: 0, mt: null };
     });
     majAutresBots();
   }
   function majAutresBots() {
     autres = {};
-    bots.forEach((b) => { autres[b.id] = { nom: b.nom, c: b.c, d: b.j.x, y: b.j.y, r: b.j.rot, e: b.etat, tps: b.tps, pe: b.j.petit > 0 ? 1 : 0, st: b.j.stun > 0 ? 1 : 0, bot: 1 }; });
+    bots.forEach((b) => { autres[b.id] = { nom: b.nom, c: b.c, d: b.j.x, y: b.j.y, r: b.j.rot, e: b.etat, tps: b.tps, mt: b.mt, pe: b.j.petit > 0 ? 1 : 0, st: b.j.stun > 0 ? 1 : 0, bot: 1 }; });
   }
   const mauvais = (e) => e.includes("choc") || e.includes("chute") || e.includes("bloque") || e.includes("recul");
   // tombé plus bas que le sol le plus bas : la chute est inévitable (même si elle n'a pas encore eu lieu)
@@ -299,6 +305,7 @@
       const ev = M.etape(q, monde, b.slowmo > 0 ? dt / 2 : dt, b.appui);
       if (ev.includes("boite") && !b.sac) { b.sac = tirerObjet(q.x, bots.filter((x) => x.etat !== "arrive").map((x) => x.j.x).concat(etat === "jeu" ? [j.x] : [])); b.tObjet = 0.6 + Math.random() * 2; }
       if (b.sac && (b.tObjet -= dt) <= 0) { utiliserObjetBot(b, b.sac); b.sac = null; }
+      if (monde.tourL) { const k = Math.min(tours, Math.floor(q.x / monde.tourL)); if (k > b.tk) { const d = maintenant - b.tDeb; b.mt = b.mt == null ? d : Math.min(b.mt, d); b.tk = k; b.tDeb = maintenant; } }
       if (ev.includes("fini")) { b.etat = "arrive"; b.tps = maintenant; }
     });
     majAutresBots();
@@ -364,6 +371,15 @@
     if ((j.mode === "vaisseau" || j.fusee !== 0) && Math.random() < (j.fusee !== 0 ? 1 : appui ? 0.9 : 0.35)) particules.push({ x: X_CUBE - 2, y: j.y + U / 2 - 2 + (Math.random() - 0.5) * 8, vx: -170 - Math.random() * 60, vy: (Math.random() - 0.5) * 50 + (appui ? 40 : -20) * j.grav, t: 0.3, c: j.boost > 0 || j.fusee !== 0 ? "#ff8a1f" : j.mini > 0 ? "#ffe14d" : COULEURS[maCouleur] });
     if (j.sol && Math.random() < 0.6) particules.push({ x: X_CUBE, y: j.grav < 0 ? j.y : j.y + U - 2, vx: -150, vy: -Math.random() * 60, t: 0.3, c: j.boost > 0 ? "#ff8a1f" : j.mini > 0 ? "#ffe14d" : COULEURS[maCouleur] });
     temps = (performance.now() - depart) / 1000;
+    if (monde.tourL) { // passage de la ligne d'un tour
+      const k = Math.min(tours, Math.floor(j.x / monde.tourL));
+      if (k > tourCourant) {
+        tempsTours.push(temps - debutTour); debutTour = temps; tourCourant = k;
+        const mt = Math.min(...tempsTours);
+        annonce = { txt: "TOUR " + k + " : " + tempsTours[k - 1].toFixed(1) + " s" + (k > 1 && tempsTours[k - 1] === mt ? " · RECORD" : ""), t: 2.2 };
+        eclat(X_CUBE + U / 2, j.y + U / 2, "#ffffff", 14);
+      }
+    }
     if (mode === "course") {
       if (ev.includes("fini")) arriver();
       publierPosition();
@@ -386,7 +402,7 @@
     const pts = pointsSolo(temps);
     Salle.publier(pts, "fini");
     Scores.enregistrer(JEU, pts, Salle.pseudo()).catch(() => {});
-    menu("ARRIVÉE", temps.toFixed(1) + " s · " + pts, [["REJOUER", () => demarrer("solo", false)], ["MENU", accueil]]);
+    menu("ARRIVÉE", temps.toFixed(1) + " s · " + pts + (tours > 1 ? "\n" + tempsTours.map((t, i) => "Tour " + (i + 1) + " : " + t.toFixed(1) + " s").join("\n") : ""), [["REJOUER", () => demarrer("solo", false)], ["MENU", accueil]]);
   }
 
   // ---------- Course (réseau) ----------
@@ -420,17 +436,17 @@
 
   function lancerCourse(cp) {
     if (!base) return;
-    const c = { id: Date.now(), graine: (Math.random() * 2 ** 31) | 0, longueur: LONGUEUR_COURSE, coupe: cp || null };
+    const c = { id: Date.now(), graine: (Math.random() * 2 ** 31) | 0, longueur: longueurTour(tours) * tours, tours, coupe: cp || null };
     base.child("joueurs").remove().catch(() => {});
     base.child("evts").remove().catch(() => {});
     base.child("course").set(Reseau.enc(c)).catch(() => {});
   }
 
   function commencerCourse(c) {
-    course = c; mode = "course"; coupe = c.coupe || null;
+    course = c; mode = "course"; coupe = c.coupe || null; tours = c.tours || 1;
     if (jeuType !== "bots") bots = [];
-    monde = M.creerMonde(c.graine, { longueur: c.longueur, course: true });
-    j = M.nouveauJoueur();
+    monde = nouveauMonde(c.graine, tours, true);
+    j = M.nouveauJoueur(); initTours();
     sac = []; particules = []; slowmo = 0; rayons = []; liens = []; autres = {}; temps = 0;
     majBoutonObjet();
     if (jeuType === "bots") creerBots();
@@ -445,7 +461,7 @@
     dernierePos = t;
     base.child("joueurs/" + session.id).set(Reseau.enc({
       course: course.id, nom: Salle.pseudo(), c: maCouleur, d: Math.round(j.x), y: Math.round(j.y), r: +j.rot.toFixed(2),
-      e: etat, tps: etat === "arrive" ? +temps.toFixed(2) : null, st: j.stun > 0 ? 1 : 0, b: j.bouclier ? 1 : 0, bo: j.boost > 0 ? 1 : 0, pe: j.petit > 0 ? 1 : 0, sm: slowmo > 0 ? 1 : 0,
+      e: etat, tps: etat === "arrive" ? +temps.toFixed(2) : null, mt: tempsTours.length ? +Math.min(...tempsTours).toFixed(2) : null, st: j.stun > 0 ? 1 : 0, b: j.bouclier ? 1 : 0, bo: j.boost > 0 ? 1 : 0, pe: j.petit > 0 ? 1 : 0, sm: slowmo > 0 ? 1 : 0,
     })).catch(() => {});
     Salle.publier(Math.floor(j.x / U), etat === "arrive" ? "fini" : "jeu");
   }
@@ -501,8 +517,8 @@
   }
 
   function classement() {
-    const tous = Object.entries(autres).map(([id, d]) => ({ id, nom: d.nom, c: d.c, d: d.d, tps: d.tps }));
-    if (j && course) tous.push({ id: MOI(), nom: Salle.pseudo(), c: maCouleur, d: j.x, tps: etat === "arrive" ? temps : null });
+    const tous = Object.entries(autres).map(([id, d]) => ({ id, nom: d.nom, c: d.c, d: d.d, tps: d.tps, mt: d.mt }));
+    if (j && course) tous.push({ id: MOI(), nom: Salle.pseudo(), c: maCouleur, d: j.x, tps: etat === "arrive" ? temps : null, mt: tempsTours.length ? Math.min(...tempsTours) : null });
     return tous.sort((a, b) => (a.tps != null && b.tps != null ? a.tps - b.tps : a.tps != null ? -1 : b.tps != null ? 1 : b.d - a.d));
   }
 
@@ -522,7 +538,7 @@
 
   function afficherResultats() {
     const cl = classement();
-    const lignes = cl.map((p, i) => `${i + 1}. ${p.nom}  ${p.tps != null ? p.tps.toFixed(1) + " s" : Math.floor((p.d / (LONGUEUR_COURSE * U)) * 100) + " %"}` + (coupe ? `  +${BAREME[i] || 0}` : ""));
+    const lignes = cl.map((p, i) => `${i + 1}. ${p.nom}  ${p.tps != null ? p.tps.toFixed(1) + " s" : Math.floor((p.d / (course.longueur * U)) * 100) + " %"}` + (tours > 1 && p.mt != null ? `  (tour ${p.mt.toFixed(1)})` : "") + (coupe ? `  +${BAREME[i] || 0}` : ""));
     const premier = cl[0];
     const chef = jeuType === "bots" || (Coop.role === "hote" && base); // qui décide de la suite
     let titre = premier && premier.id === MOI() ? "VICTOIRE !" : "ARRIVÉE", boutons;
@@ -542,7 +558,7 @@
     const fin = coupe.n >= 3;
     if (jeuType === "bots") {
       if (fin) afficherPodium(total);
-      else commencerCourse({ id: Date.now(), graine: (Math.random() * 2 ** 31) | 0, longueur: LONGUEUR_COURSE, coupe: { n: coupe.n + 1, total } });
+      else commencerCourse({ id: Date.now(), graine: (Math.random() * 2 ** 31) | 0, longueur: longueurTour(tours) * tours, tours, coupe: { n: coupe.n + 1, total } });
     } else if (base) {
       if (fin) base.child("course").set(Reseau.enc({ id: Date.now(), podium: true, coupe: { total } })).catch(() => {});
       else lancerCourse({ n: coupe.n + 1, total });
@@ -613,14 +629,19 @@
   function choixFormat(t) {
     ecranMenu = "format";
     menu(t === "solo" ? "SOLO" : t === "multi" ? "MULTI" : "BOTS · " + niveau.toUpperCase(), "COUPE = 3 courses + podium",
-      [["COURSE", () => demarrer(t, false)], ["COUPE", () => demarrer(t, true)], ["RETOUR", accueil]]);
+      [["COURSE", () => choixTours(t, false)], ["COUPE", () => choixTours(t, true)], ["RETOUR", accueil]]);
   }
-  function demarrer(t, estCoupe) {
-    jeuType = t; ecranMenu = "";
+  function choixTours(t, estCoupe) {
+    ecranMenu = "tours";
+    menu(estCoupe ? "COUPE" : "COURSE", "1 tour : 1000 blocs · 2 tours de 500 · 3 tours de 333\n(le même circuit à chaque tour)",
+      [["1 TOUR", () => demarrer(t, estCoupe, 1)], ["2 TOURS", () => demarrer(t, estCoupe, 2)], ["3 TOURS", () => demarrer(t, estCoupe, 3)], ["RETOUR", () => choixFormat(t)]]);
+  }
+  function demarrer(t, estCoupe, n) {
+    jeuType = t; ecranMenu = ""; if (n) tours = n;
     if (t === "solo") { coupe = estCoupe ? { n: 1, temps: 0 } : null; nouvellePartie(); return; }
     const cp = estCoupe ? { n: 1, total: {} } : null;
     if (t === "multi") { lancerCourse(cp); return; }
-    commencerCourse({ id: Date.now(), graine: (Math.random() * 2 ** 31) | 0, longueur: LONGUEUR_COURSE, coupe: cp });
+    commencerCourse({ id: Date.now(), graine: (Math.random() * 2 ** 31) | 0, longueur: longueurTour(tours) * tours, tours, coupe: cp });
   }
 
   // ---------- Dessin ----------
@@ -920,6 +941,11 @@
       ctx.beginPath(); ctx.arc(X, o.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
       ctx.fillStyle = "#d8f9ff"; ctx.fillRect(X - 5, o.y - 6, 3, 3);
     });
+    // lignes de passage des tours (damier plus fin)
+    if (monde.tourL) for (let k = 1; k < tours; k++) {
+      const X = versEcran(k * monde.tourL);
+      if (X > -20 && X < W + 20) for (let y = 0; y < H; y += 8) { ctx.fillStyle = (y / 8) % 2 ? "#ffe14d" : "#05010f"; ctx.fillRect(X, y, 4, 8); ctx.fillStyle = (y / 8) % 2 ? "#05010f" : "#ffe14d"; ctx.fillRect(X + 4, y, 4, 8); }
+    }
     // ligne d'arrivée
     if (isFinite(monde.fin)) {
       const X = versEcran(monde.fin);
@@ -991,13 +1017,17 @@
       const L = course.longueur * U, x1 = 60, x2 = W - 60;
       ctx.fillStyle = "rgba(216,249,255,0.3)"; ctx.fillRect(x1, 18, x2 - x1, 2);
       ctx.fillStyle = "#ffffff"; ctx.fillRect(x2, 10, 3, 18);
+      if (monde.tourL) { ctx.fillStyle = "#ffe14d"; for (let k = 1; k < tours; k++) ctx.fillRect(x1 + (x2 - x1) * (k * monde.tourL) / L - 1, 12, 2, 14); }
       Object.values(autres).forEach((o) => { ctx.fillStyle = COULEURS[o.c % COULEURS.length]; ctx.fillRect(x1 + (x2 - x1) * Math.min(1, o.d / L) - 4, 14, 8, 10); });
       ctx.fillStyle = COULEURS[maCouleur]; ctx.shadowColor = COULEURS[maCouleur]; ctx.shadowBlur = 10;
       ctx.fillRect(x1 + (x2 - x1) * Math.min(1, j.x / L) - 5, 12, 10, 14); ctx.shadowBlur = 0;
       texte(temps.toFixed(1), 16, 20, 10, "#ffffff", "left");
+      if (tours > 1) texte("TOUR " + Math.min(tours, tourCourant + 1) + "/" + tours, W - 16, 42, 10, "#ffe14d", "right");
+      if (annonce && annonce.t > 0) { ctx.globalAlpha = Math.min(1, annonce.t); texte(annonce.txt, W / 2, 84, 12, "#ffe14d"); ctx.globalAlpha = 1; }
     }
     if (etat === "compte") texte(compte > 0.5 ? String(Math.ceil(compte - 0.5)) : "GO", W / 2, H / 2 - 40, 40, "#ffe14d");
-    $("#score").textContent = Math.min(LONGUEUR_COURSE, Math.floor(j.x / U)) + " / " + LONGUEUR_COURSE;
+    const lg = course ? course.longueur : LONGUEUR_COURSE;
+    $("#score").textContent = Math.min(lg, Math.floor(j.x / U)) + " / " + lg;
     $("#vitesse").textContent = "×" + (M.vitesseJoueur(j) / 330).toFixed(2);
   }
 
@@ -1024,6 +1054,7 @@
     rayons.forEach((r) => (r.t -= dt)); rayons = rayons.filter((r) => r.t > 0);
     liens.forEach((l) => (l.t -= dt)); liens = liens.filter((l) => l.t > 0);
     if (ramasse) ramasse.t -= dt;
+    if (annonce) annonce.t -= dt;
     if (secousse > 0) secousse -= dt;
     if (monde) dessiner(t); else { ctx.fillStyle = teinte(); ctx.fillRect(0, 0, W, H); }
     requestAnimationFrame(boucle);

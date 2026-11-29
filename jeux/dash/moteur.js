@@ -43,7 +43,7 @@
     const m = {
       rects: [], piques: [], tremplins: [], anneaux: [], boites: [], flaques: [], reperes: [],
       tombants: [], mobiles: [], fragiles: [], portails: [], tapis: [], lasers: [], pendules: [], portes: [], boutons: [], bulles: [], sombres: [], scies: [], courants: [], anneauxV: [], lasersH: [],
-      fin: options.longueur ? options.longueur * U : Infinity,
+      fin: options.longueur ? options.longueur * U : Infinity, circuit: !!options.circuit,
       alea: mulberry32(graine >>> 0), xGen: 0, g: 0, id: 0, course: !!options.course,
     };
     sol(m, 0, 12 * U, 0);
@@ -1346,7 +1346,7 @@
       const envers = m.envers > 0;
       let choix = null, motif = null;
       // partie spéciale ? (pas trop près de l'arrivée ; jamais la même que la précédente)
-      if (!envers && m.speciales && d >= m.prochaineSpeciale && m.fin / U - d > 90) {
+      if (!envers && m.speciales && d >= m.prochaineSpeciale && m.fin / U - d > (m.circuit ? 250 : 90)) {
         const nom = m.derniereSpeciale === "vaisseau" ? "envers" : m.derniereSpeciale === "envers" ? "vaisseau" : m.alea() < 0.5 ? "envers" : "vaisseau";
         const long = 60 + m.alea() * 90;                 // spéciale : 60 à 150 blocs (≈ 105 en moyenne)
         m.derniereSpeciale = nom;
@@ -1440,7 +1440,9 @@
       charge: false, rebonds: 0, tapis: 0, trig: {}, attente: {}, bulles: [], vites: [], lazY: {} });
   }
 
-  const vitesseCroisiere = (j) => vitesseBase(j.x) * (j.boost > 0 ? 1.5 : j.mini > 0 ? 1.3 : 1) * (j.lent > 0 ? 0.6 : 1) * (j.petit > 0 ? 0.7 : 1) * (j.handi || 1) * (j.tapis > 0 ? 1.6 : j.tapis < 0 ? 0.5 : 1);
+  // circuit en plusieurs tours : la vitesse dépend de la position DANS le tour (chaque tour se joue pareil)
+  const vitesseLieu = (j) => vitesseBase(j.tourL ? j.x % j.tourL : j.x);
+  const vitesseCroisiere = (j) => vitesseLieu(j) * (j.boost > 0 ? 1.5 : j.mini > 0 ? 1.3 : 1) * (j.lent > 0 ? 0.6 : 1) * (j.petit > 0 ? 0.7 : 1) * (j.handi || 1) * (j.tapis > 0 ? 1.6 : j.tapis < 0 ? 0.5 : 1);
   const vitesseJoueur = (j) => j.v;
 
   // ---------- Pièges animés (leur état dépend du temps du joueur et de ce qu'il a déclenché) ----------
@@ -1492,7 +1494,7 @@
     if (j.croc) { balancer(j, m, dt, ev); if (j.croc) { if (j.x >= m.fin) ev.push("fini"); return ev; } }
     if (j.fusee > 0 || j.fusee < 0) { // FUSÉE : vaisseau orange qui fonce (×1,5) et traverse tout
       j.fusee -= dt; j.tirage = null; j.stun = 0; j.recul = 0;
-      j.v = Math.max(j.v, vitesseBase(j.x) * 1.5);
+      j.v = Math.max(j.v, vitesseLieu(j) * 1.5);
       j.vy = Math.max(-VAISSEAU_VMAX, Math.min(VAISSEAU_VMAX, j.vy + (appui ? -VAISSEAU_MONTE : VAISSEAU_DESCEND) * dt));
       j.y += j.vy * dt;
       if (j.y < 10) { j.y = 10; j.vy = 0; } if (j.y > H - U - 10) { j.y = H - U - 10; j.vy = 0; }
@@ -1776,13 +1778,39 @@
     j.tirage = { t: 0, d: duree || 0.5, v0: j.v, vmax: 1.9 * vitesseCroisiere(j) };
   }
 
+  // CIRCUIT : un tour de `longueur` blocs, recopié `tours` fois bout à bout (mêmes obstacles à chaque tour)
+  function creerCircuit(graine, options) {
+    const tours = options.tours || 1;
+    if (tours <= 1) return creerMonde(graine, options);
+    const t = creerMonde(graine, Object.assign({}, options, { circuit: true }));
+    const L = t.fin; etendre(t, t.fin + 60 * U);
+    const m = creerMonde(graine, Object.assign({}, options, { longueur: (L / U) * tours }));
+    LISTES.forEach((k) => (m[k] = [])); m.reperes = [];
+    let id = 1;
+    for (let k = 0; k < tours; k++) {
+      const dx = k * L, dernier = k === tours - 1, ids = {};
+      const garde = (o) => dernier || o.x < L;
+      LISTES.forEach((nom) => t[nom].forEach((o) => {
+        if (!garde(o)) return;
+        const c = JSON.parse(JSON.stringify(o)); c.x += dx;
+        if (c.id != null) { ids[o.id] = id; c.id = id++; }
+        if (nom === "boutons" && o.porte != null) c.porte = ids[o.porte]; // les portes sont recopiées avant les boutons
+        if (!dernier && nom === "rects" && o.x + o.w > L) c.w = L - o.x; // on coupe ce qui déborde sur le tour suivant
+        m[nom].push(c);
+      }));
+      t.reperes.forEach((r) => { if (garde(r)) m.reperes.push(Object.assign({}, r, { x: r.x + dx })); });
+    }
+    m.id = id; m.xGen = t.xGen + (tours - 1) * L; m.tourL = L; m.tours = tours;
+    return m;
+  }
+
   // sol sous une abscisse (pour poser une flaque)
   function solSous(m, x) {
     const r = m.rects.filter((r) => r.type === "sol" && !r.haut && r.x <= x && r.x + r.w >= x).sort((a, b) => a.y - b.y)[0];
     return r ? r.y : null;
   }
 
-  const API = { U, SOL, H, X_CUBE, G, SAUT, SAUT_V, SAUT_TREMPLIN, SAUT_COUPE, vitesseBase, vitesseJoueur, vitesseCroisiere, yDe, mulberry32, creerMonde, etendre, nettoyer, nouveauJoueur, copier, reprise, placer, MIROIR, accrocher, tirer, etape, laser, solSous, MORCEAUX, LISTES, reglerDouble: (dx, h) => { DX_DOUBLE = dx; H_DOUBLE = h; },
+  const API = { U, SOL, H, X_CUBE, G, SAUT, SAUT_V, SAUT_TREMPLIN, SAUT_COUPE, vitesseBase, creerCircuit, vitesseJoueur, vitesseCroisiere, yDe, mulberry32, creerMonde, etendre, nettoyer, nouveauJoueur, copier, reprise, placer, MIROIR, accrocher, tirer, etape, laser, solSous, MORCEAUX, LISTES, reglerDouble: (dx, h) => { DX_DOUBLE = dx; H_DOUBLE = h; },
     yTombant, yMobile, yScie, tPiege, SETS, TAMPONS, laserActif, laserHActif, etatSuiveur, posPendule, fragileTombe, porteOuverte };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else racine.DashMoteur = API;
