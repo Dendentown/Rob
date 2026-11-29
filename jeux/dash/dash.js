@@ -83,7 +83,7 @@
   // etat : "menu" | "compte" (3,2,1) | "jeu" | "arrive"
   let mode = "menu", etat = "menu";
   let monde = null, j = null, appui = false, demande = false, sac = [], particules = [], rayons = [], compte = 0;
-  let charges = [], monLaser = null, chaines = [], jeuType = "solo", tours = 1, tourCourant = 0, debutTour = 0, tempsTours = [], annonce = null, coupe = null, niveau = "moyen", bots = [], ramasse = null, course = null, depart = 0, temps = 0, autres = {}, maCouleur = 0, liens = [], secousse = 0, slowmo = 0, slowmoCompte = 0;
+  let slowmoPris = false, charges = [], monLaser = null, chaines = [], jeuType = "solo", tours = 1, tourCourant = 0, debutTour = 0, tempsTours = [], annonce = null, coupe = null, niveau = "moyen", bots = [], ramasse = null, course = null, depart = 0, temps = 0, autres = {}, maCouleur = 0, liens = [], secousse = 0, slowmo = 0, slowmoCompte = 0;
 
   const score = () => Math.floor((j ? j.x : 0) / U);
   const COURSE_OBJETS = ["turbo", "grappin", "laser", "flaque", "grappin", "laser", "flaque", "turbo"]; // (RALENTIR retiré le 29/11)
@@ -101,7 +101,7 @@
     course = { id: 0, longueur: longueurTour(tours) * tours, tours };
     monde = nouveauMonde((Math.random() * 2 ** 31) | 0, tours, false);
     j = M.nouveauJoueur(); initTours();
-    sac = []; particules = []; slowmo = 0; slowmoCompte = 0; charges = []; monLaser = null; rayons = []; liens = []; chaines = []; autres = {}; temps = 0;
+    sac = []; particules = []; slowmo = 0; slowmoCompte = 0; slowmoPris = false; charges = []; monLaser = null; rayons = []; liens = []; chaines = []; autres = {}; temps = 0;
     etat = "compte"; compte = 3;
     $("#overlay").hidden = true;
     majBoutonObjet();
@@ -146,6 +146,7 @@
     // positions des coureurs encore en course, moi compris
     const o = tirerObjet(j.x, Object.values(autres).filter((d) => d.e !== "arrive").map((d) => d.d).concat([j.x]));
     sac[sac[0] ? 1 : 0] = o; // dans la première case vide
+    if (o === "slowmo") { slowmoPris = true; evenement("slowmoPris", {}); } // plus personne ne pourra en avoir
     ramasse = { o, t: 1 };
     majBoutonObjet();
   }
@@ -158,7 +159,7 @@
       const n = pos.length, dernier = n >= 2 && x === pos[n - 1], premier = n < 2 || x === pos[0];
       if (!premier) { // le premier n'a jamais ces objets
         if (dernier && pos[n - 2] - x > W - X_CUBE) o = "fusee";                            // dernier qui ne voit plus personne à l'écran : FUSÉE automatique
-        else if (monde.fin - pos[0] < 300 * U && Math.random() < 0.25) o = "slowmo";        // le premier est à moins de 300 blocs de l'arrivée : 1 chance sur 4
+        else if (!slowmoPris && monde.fin - pos[0] < 300 * U && Math.random() < 0.25) o = "slowmo"; // un seul SLOW-MO par course        // le premier est à moins de 300 blocs de l'arrivée : 1 chance sur 4
         else { // sinon : petite chance — dernier : fusée 5 % et rétrécir 5 % ; milieu : rétrécir 10 %
           const r = Math.random();
           if (dernier) { if (r < 0.05) o = "fusee"; else if (r > 0.95) o = "retrecir"; }
@@ -376,7 +377,7 @@
       if (b.slowmo > 0) b.slowmo -= dt;
       if (q.croc && (b.tCroc -= dt) <= 0) q.croc.tenu = false;
       const ev = avancerGlissade(q, dt) ? [] : M.etape(q, monde, b.slowmo > 0 ? dt / 2 : dt, b.appui);
-      if (ev.includes("boite") && !b.sac) { b.sac = tirerObjet(q.x, bots.filter((x) => x.etat !== "arrive").map((x) => x.j.x).concat(etat === "jeu" ? [j.x] : [])); b.tObjet = 0.6 + Math.random() * 2; }
+      if (ev.includes("boite") && !b.sac) { b.sac = tirerObjet(q.x, bots.filter((x) => x.etat !== "arrive").map((x) => x.j.x).concat(etat === "jeu" ? [j.x] : [])); b.tObjet = 0.6 + Math.random() * 2; if (b.sac === "slowmo") diffuser({ course: course.id, de: b.id, type: "slowmoPris" }); }
       if (b.sac && (b.tObjet -= dt) <= 0) { utiliserObjetBot(b, b.sac); b.sac = null; }
       if (b.laser && (b.laser.t += dt) >= LASER_CHARGE) { // tir du bot après la charge
         const r = M.laser(q, monde, W - X_CUBE, b.laser.y); b.laser = null;
@@ -542,7 +543,7 @@
     if (jeuType !== "bots") { bots = []; arreterOuvrier(); }
     monde = nouveauMonde(c.graine, tours, true);
     j = M.nouveauJoueur(); initTours();
-    sac = []; particules = []; slowmo = 0; slowmoCompte = 0; charges = []; monLaser = null; rayons = []; liens = []; chaines = []; autres = {}; temps = 0;
+    sac = []; particules = []; slowmo = 0; slowmoCompte = 0; slowmoPris = false; charges = []; monLaser = null; rayons = []; liens = []; chaines = []; autres = {}; temps = 0;
     majBoutonObjet();
     if (jeuType === "bots") creerBots();
     etat = "compte"; compte = 3;
@@ -584,6 +585,7 @@
     }
     if (e.de === MOI()) return;
     if (e.type === "ralentir") { if (j.bouclier) j.bouclier = false; else j.lent = 3; eclat(X_CUBE + U / 2, j.y, "#b388ff", 12); }
+    if (e.type === "slowmoPris") slowmoPris = true;
     if (e.type === "laser") charges.push({ de: e.de, y: e.y, t: 0 }); // tout le monde voit le laser se charger
     if (e.type === "laserTir") {
       rayons.push({ x1: e.x1, x2: e.x2, y: e.y, t: 0.3 });
