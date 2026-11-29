@@ -13,7 +13,9 @@
   function entrer() {
     if (en()) return;
     const r = (doc.requestFullscreen || doc.webkitRequestFullscreen).call(doc);
-    if (r && r.then) r.then(() => { try { screen.orientation.lock("landscape").catch(() => {}); } catch (e) { /* pas possible */ } }).catch(() => {});
+    // orientation voulue par la page (<html data-orientation="portrait|landscape">) ; sinon libre
+    const o = doc.dataset.orientation;
+    if (r && r.then) r.then(() => { try { if (o) screen.orientation.lock(o).catch(() => {}); else screen.orientation.unlock(); } catch (e) { /* pas possible */ } }).catch(() => {});
   }
   function sortir() { if (en()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
 
