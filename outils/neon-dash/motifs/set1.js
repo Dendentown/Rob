@@ -4,7 +4,7 @@ module.exports = [
   { nom: "Tour", f(h, x) {
     h.sol(x, x + 15 * U, 0);
     h.bulle(x + 3.5 * U, 3);
-    h.pilier(x + 6 * U, 0, 2, 3);   // marche collée au pilier : on peut monter sans la bulle
+    h.pilier(x + 8 * U, 0, 1.5, 1); // petite marche de secours collée au pilier : on s'y bloque puis un saut max atteint le sommet
     h.pilier(x + 9 * U, 0, 4);
     return { l: 15, g: 0 };
   } },
@@ -29,7 +29,7 @@ module.exports = [
   { nom: "Ascenseur", f(h, x) {
     h.sol(x, x + 16 * U, 0);
     h.bulle(x + 3 * U, 2.8); h.bulle(x + 6.5 * U, 4.6);
-    h.pilier(x + 7 * U, 0, 2.5, 3);   // marche collée au pilier
+    h.pilier(x + 9 * U, 0, 2.5, 1); // petite marche de secours collée au pilier (saut max depuis elle → sommet)
     h.pilier(x + 10 * U, 0, 5, 2);
     h.objet(x + 11 * U, 6.2);
     return { l: 16, g: 0 };
