@@ -33,7 +33,7 @@
      P rétrécir (automatique pour le dernier à plus de 200 blocs de l'avant-dernier,
        sinon 5 % ; jamais le premier) :
        les autres sont plus petits et plus lents (×0,7) pendant 3 s
-     V fusée (seulement le dernier : automatique à plus de 300 blocs du premier,
+     V fusée (seulement le dernier : automatique à plus de 100 blocs de l'avant-dernier,
        sinon 5 %) : 5 s en vaisseau orange ×1,5 qui traverse tout, puis on
        redevient normal et on retombe sur le sol
      S slow-mo (quand le premier est à moins de 300 blocs de l'arrivée : 1 chance
@@ -158,7 +158,7 @@
       const pos = positions.slice().sort((a, b) => b - a);
       const n = pos.length, dernier = n >= 2 && x === pos[n - 1], premier = n < 2 || x === pos[0];
       if (!premier) { // le premier n'a jamais ces objets
-        if (dernier && x < pos[0] - 300 * U) o = "fusee";                                  // dernier, à plus de 300 blocs du premier : FUSÉE automatique
+        if (dernier && pos[n - 2] - x > 100 * U) o = "fusee";                              // dernier, à plus de 100 blocs de l'avant-dernier : FUSÉE automatique
         else if (dernier && pos[n - 2] - x > 200 * U) o = "retrecir";                     // dernier, loin de l'avant-dernier : RÉTRÉCIR automatique
         else if (monde.fin - pos[0] < 300 * U && Math.random() < 0.25) o = "slowmo";        // le premier est à moins de 300 blocs de l'arrivée : 1 chance sur 4
         else { const r = Math.random(); if (dernier && r < 0.05) o = "fusee"; else if (r > 0.95) o = "retrecir"; } // sinon : petite chance (5 %)
