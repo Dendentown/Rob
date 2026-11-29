@@ -76,13 +76,14 @@ module.exports = [
     h.sol(x + 20 * U, x + 23 * U, 0);
     return { l: 23, g: 0 };
   } },
-  { nom: "Plongeon", f(h, x) { // 29/11 (v2) : tremplin vers une plateforme haute, puis plein de petites marches qui descendent sous des plafonds bas (on se laisse glisser)
-    h.sol(x, x + 24 * U, 0); h.sol(x + 31 * U, x + 35 * U, 0); // trou de 7 à la fin
+  { nom: "Plongeon", f(h, x) { // 29/11 (v2) : tremplin, plateforme haute, 6 petites marches qui descendent sous des plafonds bas ; tout est monté de 2 pour finir haut ;
+    // à la sortie : trou, objet en bas du trou (au-dessus du sol), bulle dessous pour se rattraper, puis une 2e bulle
+    h.sol(x, x + 24 * U, 0); h.sol(x + 31 * U, x + 35 * U, 0);
     h.tremplin(x + 3 * U, 0);
-    h.pilier(x + 8 * U, 0, 4.4, 4);
-    for (let i = 1; i <= 6; i++) { const g = 4.4 - i * 0.6; h.pilier(x + (10 + i * 2) * U, 0, g, 2); h.pilierHaut(x + (10 + i * 2) * U, g + 2.4, 2); }
-    h.objet(x + 25.4 * U, -0.8); // 29/11 : à la sortie, tout en bas dans le trou (sous le niveau du sol)
-    h.bulle(x + 26.2 * U, -1.6); h.bulle(x + 29.2 * U, 1.2); // bulle sous l'objet pour se rattraper, puis l'autre bulle
+    h.pilier(x + 8 * U, 0, 6.4, 4);
+    for (let i = 1; i <= 6; i++) { const g = 6.4 - i * 0.6; h.pilier(x + (10 + i * 2) * U, 0, g, 2); h.pilierHaut(x + (10 + i * 2) * U, g + 2.4, 2); }
+    h.objet(x + 25.4 * U, 1.4);
+    h.bulle(x + 26.2 * U, 0.6); h.bulle(x + 29.2 * U, 2.4);
     return { l: 35, g: 0 };
   } },
 ];
