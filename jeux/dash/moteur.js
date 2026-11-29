@@ -317,8 +317,10 @@
       m.rects.push({ id: m.id++, x: x + 5 * U, y: yDe(bas) - (dg + 0.5) * U - U, w: 11 * U, h: U, type: "bloc" });
       const toit = bas + dg + 1.5;
       if (dg === 2) { pique(m, x + 8 * U, yDe(bas)); pique(m, x + 12 * U, yDe(bas)); }
-      pique(m, x + 10 * U, yDe(toit));
-      if (a() < 0.5) boite(m, x + 13 * U, toit + 1.5);
+      // 30/11 : en haut, une rangée de piques et un pilier sur le toit → on est obligé de passer dessous ; l'objet est dessous
+      for (let i = 6; i <= 14; i++) if (i < 10 || i > 11) pique(m, x + i * U, yDe(toit));
+      m.rects.push({ id: m.id++, x: x + 10 * U, y: yDe(toit + 2), w: 2 * U, h: 2 * U, type: "bloc" });
+      boite(m, x + 10 * U, bas + 1.2);
       let cx = x + 19 * U;
       for (let k = bas + 1; k <= g; k++) { sol(m, cx, cx + 2 * U, k); cx += 2 * U; }
       sol(m, cx, cx + U, g);
