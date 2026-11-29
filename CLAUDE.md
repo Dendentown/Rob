@@ -24,5 +24,5 @@ Réponds toujours en **français**. Guide complet : `README.md` ici, et dans le 
 |---|---|
 | `neon-dash` | Tout ce qui touche Néon Dash (`jeux/dash/`) : sets de motifs, situations, objets, zones spéciales, bots / Web Worker, fréquences, menus, coupe, tours, performances |
 
-Pour un nouveau jeu, un problème de lag, du pixel art ou des tests navigateur : suivre les mêmes règles (et les skills rob-nouveau-jeu, rob-performance, rob-pixel-art, rob-test-navigateur s'ils sont disponibles).
+Pour un nouveau jeu, un problème de lag, du pixel art ou des tests navigateur : suivre les mêmes règles (et le skill « rob » s'il est disponible ; pour Néon Dash, le skill « neon-dash »).
 Quand un jeu devient gros (comme Néon Dash), lui créer son propre sous-agent dans `.claude/agents/` et son guide.
