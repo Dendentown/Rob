@@ -252,9 +252,9 @@
     if (!g) return false;
     g.t += dt;
     if (g.t < g.attente) return g.type === "tire" ? false : true; // le lanceur s'arrête une fraction le temps que le crochet parte
-    if (!g.parti) { // départ : point d'arrivée calculé depuis la position du moment
-      const a = arrivee(q, g.dx);
-      Object.assign(g, { parti: true, x0: q.x, y0: q.y, x1: a ? a.x : q.x + g.dx, y1: a ? a.y : q.y, ok: !!a });
+    if (!g.parti) { // départ : on glisse de dx à la même hauteur (29/11 : plus de recherche d'atterrissage, plus de téléportation)
+      M.etendre(monde, q.x + g.dx + 2 * W);
+      Object.assign(g, { parti: true, x0: q.x, y0: q.y, x1: Math.max(0, q.x + g.dx), y1: q.y });
     }
     const f = Math.min(1, (g.t - g.attente) / g.d);
     const e = g.type === "fronde" ? f * f : 1 - (1 - f) * (1 - f); // fronde : accélère ; tiré : arraché d'un coup puis freine
@@ -263,8 +263,7 @@
     q.vy = 0; q.croc = null; q.tirage = null;
     if (f >= 1) {
       q.anim = null;
-      if (!g.ok) M.reprise(q, monde, g.x1);
-      else Object.assign(q, { x: g.x1, y: g.y1, sol: q.mode !== "vaisseau", vy: 0 });
+      Object.assign(q, { x: g.x1, y: g.y1, sol: false, vy: 0 }); // lâché là où il est : la physique normale reprend
       if (g.type === "fronde") { q.fronde = 1.2; q.v = Math.max(q.v, M.vitesseBase(q.x) * 1.5); }
       else { q.v = 0; q.lentG = 0.7; }
       return false;
