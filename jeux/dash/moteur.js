@@ -1591,10 +1591,16 @@
       j.vy = Math.max(-VAISSEAU_VMAX, Math.min(VAISSEAU_VMAX, j.vy + (appui ? -VAISSEAU_MONTE : VAISSEAU_DESCEND) * dt));
       j.y += j.vy * dt;
       if (j.y < 10) { j.y = 10; j.vy = 0; } if (j.y > H - U - 10) { j.y = H - U - 10; j.vy = 0; }
-      j.x += j.v * dt; j.rot = j.vy / 1200; j.sol = false;
-      if (j.fusee <= 0) { // fin : on redevient cube (ou vaisseau dans une zone vaisseau) sur place et on tombe, où que ce soit
-        const z = m.reperes.filter((p) => p.x <= j.x).pop() || { mode: "cube" };
-        j.mode = z.mode === "vaisseau" ? "vaisseau" : "cube"; j.grav = z.inv ? -1 : 1; j.vy = 0;
+      const xf = j.x; j.x += j.v * dt; j.rot = j.vy / 1200; j.sol = false;
+      // 30/11 : les portails comptent aussi en fusée (gravité tout de suite, mode vaisseau/cube retenu pour la fin)
+      for (const o of m.portails) {
+        if (!(xf + U / 2 < o.x && j.x + U / 2 >= o.x)) continue;
+        if (o.mode) j.modeApres = o.mode; else if (j.grav !== o.grav) { j.grav = o.grav; ev.push("portail"); }
+      }
+      if (j.fusee <= 0) { // fin : on redevient cube (ou vaisseau si on a passé un portail vaisseau) sur place et on tombe, où que ce soit
+        if (j.modeApres) { j.mode = j.modeApres; j.modeApres = null; }
+        if (j.mode !== "vaisseau") j.mode = "cube";
+        j.vy = 0;
         j.fusee = 0; j.inv = 1; ev.push("atterrit");
       }
       if (j.x >= m.fin) ev.push("fini");
