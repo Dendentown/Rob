@@ -15,6 +15,7 @@ Réponds toujours en **français**. Guide complet : `README.md` ici, et dans le 
 - `commun/` : `reseau.js` (Firebase, lobby), `salle.js` (chacun sa partie), `coop.js` (à deux), `scores.js`, `page.js`, `pleinecran.js`.
 - Hébergement GitHub Pages (branche `main`), Firebase seulement comme relais (`games/<CODE>`, `rob/scores/…`).
 - `outils/neon-dash/` : outils de test (motifs, simulateurs, bots, Playwright + Firebase local) — réutilisables pour tous les jeux.
+- `outils/neon-jam/` : simulations de matchs, trajectoires du disque, captures navigateur de Néon Jam.
 
 ## Publier
 `node --check` des fichiers modifiés, incrémenter le cache-bust `?v=…` des scripts modifiés, commit en français, push sur `main`.
@@ -23,6 +24,7 @@ Réponds toujours en **français**. Guide complet : `README.md` ici, et dans le 
 | Sous-agent | Quand l'appeler |
 |---|---|
 | `neon-dash` | Tout ce qui touche Néon Dash (`jeux/dash/`) : sets de motifs, situations, objets, zones spéciales, bots / Web Worker, fréquences, menus, coupe, tours, performances |
+| `neon-jam` | Tout ce qui touche Néon Jam (`jeux/jam/`) : tennis au frisbee façon Disc Jam, lancers et spéciaux, murs, points, bots, pixel art simili-3D ; tests dans `outils/neon-jam/` |
 
 Pour un nouveau jeu, un problème de lag, du pixel art ou des tests navigateur : suivre les mêmes règles (et le skill « rob » s'il est disponible ; pour Néon Dash, le skill « neon-dash »).
 Quand un jeu devient gros (comme Néon Dash), lui créer son propre sous-agent dans `.claude/agents/` et son guide.

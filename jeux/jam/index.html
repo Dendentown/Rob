@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr" data-orientation="portrait">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Néon Jam — Rob</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../style.css" />
+  <style>
+    body { touch-action: none; -webkit-user-select: none; user-select: none; }
+    .corps-jeu { flex-direction: column; align-items: stretch; gap: 10px; padding-bottom: 8px; }
+    .commandes { flex: none; display: flex; justify-content: center; align-items: center; gap: clamp(14px, 6vw, 48px); height: clamp(118px, 23vh, 190px); }
+    .pad { position: relative; width: clamp(96px, 19vh, 160px); aspect-ratio: 1; border: 3px solid var(--cyan); background: rgba(25, 240, 255, 0.06);
+      box-shadow: 0 0 10px rgba(25, 240, 255, 0.45); image-rendering: pixelated; touch-action: none; }
+    .pad::before { content: ""; position: absolute; inset: 30%; border: 2px dashed rgba(25, 240, 255, 0.25); }
+    .manche { position: absolute; width: 34%; height: 34%; left: 33%; top: 33%; background: var(--cyan); box-shadow: inset -4px -4px 0 #0a7f8a, inset 4px 4px 0 #b8fbff; pointer-events: none; }
+    .actions { display: grid; grid-template-columns: repeat(3, auto); gap: clamp(6px, 1.2vh, 10px); }
+    .actions button { position: relative; width: clamp(44px, 8.6vh, 70px); height: clamp(44px, 8.6vh, 70px); padding: 0; background: var(--nuit);
+      border: 3px solid var(--c); box-shadow: 0 0 8px var(--c); touch-action: none; cursor: pointer; }
+    .actions button.large { grid-column: span 2; width: auto; }
+    .actions button canvas { width: 60%; height: 60%; image-rendering: pixelated; pointer-events: none; }
+    .actions button.large canvas { width: auto; height: 60%; aspect-ratio: 1; }
+    .actions button.appui { background: var(--c); }
+    .actions button.eteint { opacity: 0.3; box-shadow: none; }
+    .actions button[data-touche]::after { content: attr(data-touche); position: absolute; right: 2px; bottom: 1px; font: 7px var(--pixel); color: var(--c); opacity: 0.7; }
+    @media (pointer: coarse) { .actions button[data-touche]::after { display: none; } }
+  </style>
+</head>
+<body class="page-jeu">
+  <header class="barre-jeu">
+    <button id="btn-quitter" class="icone" aria-label="Quitter" title="Menu">◀</button>
+    <h1 class="titre">NÉON JAM</h1>
+    <button id="btn-classement" class="icone" style="--c: var(--jaune)" aria-label="Classement" title="Classement">🏆</button>
+  </header>
+
+  <div class="corps-jeu">
+    <div class="zone-cadre">
+      <div class="cadre-jeu" id="terrain" data-ratio="270/360" style="--c: var(--rose)">
+        <canvas id="ecran" width="270" height="360"></canvas>
+        <div class="overlay" id="overlay">
+          <h2 id="ov-titre"></h2>
+          <p id="ov-texte"></p>
+          <div class="boutons" id="ov-boutons"></div>
+        </div>
+      </div>
+    </div>
+    <div class="commandes">
+      <div class="pad" id="pad" aria-label="Déplacer / viser"><div class="manche" id="manche"></div></div>
+      <div class="actions">
+        <button data-a="lob" data-touche="K" style="--c: var(--cyan)" aria-label="Lob"></button>
+        <button data-a="courbe" data-touche="L" style="--c: var(--vert)" aria-label="Courbe"></button>
+        <button data-a="special" data-touche="U" style="--c: var(--rose)" aria-label="Spécial" class="eteint"></button>
+        <button data-a="glisse" data-touche="⇧" style="--c: #ff8a1f" aria-label="Glisser"></button>
+        <button data-a="tir" data-touche="J" style="--c: var(--jaune)" aria-label="Lancer" class="large"></button>
+      </div>
+    </div>
+    <ul class="salle" id="liste-salle" hidden></ul>
+  </div>
+
+  <div class="modal" id="modal-classement" hidden>
+    <div class="modal-boite">
+      <div class="barre-ecran"><h2 class="titre">🏆 NÉON JAM</h2><button class="icone" data-fermer aria-label="Fermer">✕</button></div>
+      <div id="classement"></div>
+    </div>
+  </div>
+
+  <script src="../../lib/firebase-app-compat.js"></script>
+  <script src="../../lib/firebase-database-compat.js"></script>
+  <script src="../../lib/qrcode.js"></script>
+  <script src="../../commun/pleinecran.js?v=4"></script>
+  <script src="../../commun/reseau.js"></script>
+  <script src="../../jeux.js"></script>
+  <script src="../../commun/scores.js"></script>
+  <script src="../../commun/salle.js"></script>
+  <script src="../../commun/page.js"></script>
+  <script src="moteur.js?v=20261130a"></script>
+  <script src="bot.js?v=20261130a"></script>
+  <script src="jam.js?v=20261130a"></script>
+</body>
+</html>

@@ -116,4 +116,13 @@ const JEUX = [
     dossier: "horde",
     statut: "disponible",
   },
+  {
+    titre: "Néon Jam",
+    description: "Tennis au frisbee contre le bot : lobs, courbes, rebonds sur les murs et coups spéciaux !",
+    categorie: "reflexe",
+    icone: "🥏",
+    niveau: "Tous niveaux",
+    dossier: "jam",
+    statut: "disponible",
+  },
 ];
