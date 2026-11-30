@@ -120,7 +120,14 @@
   // ---------- Commandes ----------
   const touches = new Set();
   const appuis = {};            // actions appuyées depuis le dernier pas
-  const pad = { x: 0, y: 0 };
+  const pad = { x: 0, y: 0 };   // (clavier / tests)
+  let cible = null;             // point du terrain visé par le doigt { x, y, posé }
+  function pointTerrain(cx, cy) {
+    const r = canvas.getBoundingClientRect();
+    const sx = ((cx - r.left) / r.width) * W, sy = ((cy - r.top) / r.height) * H;
+    const y = yDe(Math.max(syDe(C.P + 3), Math.min(H + 40, sy)));
+    return { x: (sx - CX) / ech(y) + C.L / 2, y };
+  }
   const TOUCHES = { j: "tir", " ": "tir", k: "lob", l: "courbe", shift: "glisse", h: "glisse", u: "special", i: "special" };
   addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
@@ -133,12 +140,14 @@
   addEventListener("blur", () => touches.clear());
 
   /* Tactile, sans bouton :
-     - 1er doigt posé n'importe où = joystick invisible (centre = où il s'est posé) : bouger / viser ;
+     - 1er doigt : la goutte va là où on appuie (le point du terrain sous le doigt, qu'on peut faire glisser) ;
+       elle continue jusqu'à ce point après qu'on a levé le doigt. Quand elle tient le disque, ce doigt sert à viser
+       (direction goutte → doigt ; derrière elle = vers l'arrière) ;
      - 2e doigt, au moment où on le lève :
          tape brève            → tir (avec le disque) · glissade (sans le disque, sauf disque tout proche = tir anticipé)
          petit glissé haut     → lob ; glissé gauche / droite → courbe de ce côté ; glissé bas → tir
          appui maintenu 0,3 s  → spécial (si juiced, sinon tir)
-     - 1er doigt seul, tape très brève sans bouger = comme une tape du 2e doigt (pratique pour servir). */
+     - avec le disque en main, une tape très brève du 1er doigt seul = comme une tape du 2e doigt (pratique pour servir). */
   const doigts = new Map();     // pointerId → { x0, y0, x, y, t0, role }
   let mouvement = null;         // pointerId du doigt joystick
   const rayon = () => Math.max(30, 0.09 * Math.min(innerWidth, innerHeight));
@@ -148,18 +157,13 @@
     if (e.pointerType === "mouse" || ignorer(e)) return;
     e.preventDefault();
     const d = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now() / 1000 };
-    if (mouvement == null) { mouvement = e.pointerId; d.role = "bouge"; } else d.role = "action";
+    if (mouvement == null) { mouvement = e.pointerId; d.role = "bouge"; cible = Object.assign(pointTerrain(e.clientX, e.clientY), { pose: true }); } else d.role = "action";
     doigts.set(e.pointerId, d);
   }, { passive: false });
   document.addEventListener("pointermove", (e) => {
     const d = doigts.get(e.pointerId); if (!d) return;
     d.x = e.clientX; d.y = e.clientY;
-    if (d.role === "bouge") {
-      let dx = (d.x - d.x0) / rayon(), dy = -(d.y - d.y0) / rayon();
-      const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
-      if (Math.hypot(dx, dy) < 0.15) dx = dy = 0;
-      pad.x = dx; pad.y = dy;
-    }
+    if (d.role === "bouge") cible = Object.assign(pointTerrain(d.x, d.y), { pose: true });
   }, { passive: false });
   function geste(d, maintenant) {
     const dx = d.x - d.x0, dy = d.y - d.y0, dist = Math.hypot(dx, dy), duree = maintenant - d.t0;
@@ -180,11 +184,12 @@
     doigts.delete(e.pointerId);
     const maintenant = performance.now() / 1000;
     if (d.role === "bouge") {
-      mouvement = null; pad.x = pad.y = 0;
-      // le doigt joystick seul, tape très brève sans bouger
-      if (e.type === "pointerup" && maintenant - d.t0 < 0.18 && Math.hypot(d.x - d.x0, d.y - d.y0) < 10) { const g = geste(d, maintenant); appuis[g.a] = true; }
-      // un autre doigt encore posé devient le joystick
-      for (const [id, o] of doigts) { o.role = "bouge"; o.x0 = o.x; o.y0 = o.y; mouvement = id; break; }
+      mouvement = null;
+      if (cible) cible.pose = false;   // elle finit son trajet jusqu'au point
+      // disque en main : tape très brève du doigt seul = lancer
+      if (e.type === "pointerup" && E && E.joueurs[0].tient && maintenant - d.t0 < 0.18 && Math.hypot(d.x - d.x0, d.y - d.y0) < 10) { const g = geste(d, maintenant); appuis[g.a] = true; }
+      // un autre doigt encore posé devient le doigt qui déplace
+      for (const [id, o] of doigts) { o.role = "bouge"; o.x0 = o.x; o.y0 = o.y; mouvement = id; cible = Object.assign(pointTerrain(o.x, o.y), { pose: true }); break; }
       return;
     }
     if (e.type !== "pointerup") return;
@@ -211,6 +216,18 @@
     if (t("arrowright") || t("d")) mx += 1;
     if (t("arrowup") || t("z") || t("w")) my += 1;
     if (t("arrowdown") || t("s")) my -= 1;
+    if (mx || my) cible = null;          // le clavier reprend la main
+    else if (cible && E) {
+      const J = E.joueurs[0], dx = cible.x - J.x, dy = cible.y - J.y, l = Math.hypot(dx, dy);
+      if (J.tient) {                     // viser : direction goutte → doigt
+        if (l > 0.6) { mx = dx / l; my = dy / l; }
+      } else if (l < 0.06) {
+        if (!cible.pose) cible = null;
+      } else {
+        const f = Math.min(1, l / 0.5);  // ralentit en arrivant, sans à-coup
+        mx = (dx / l) * f; my = (dy / l) * f;
+      }
+    }
     const c = { mx, my };
     for (const a of ["tir", "lob", "courbe", "glisse", "special"]) if (appuis[a]) { c[a] = true; appuis[a] = false; }
     if (c.courbe && coteCourbe) { c.mx = coteCourbe; coteCourbe = 0; }   // glissé du 2e doigt : il donne le côté
@@ -426,20 +443,15 @@
   }
 
   // ---------- Boucle ----------
-  let avant = performance.now(), cumul = 0;
-  const PAS = 1 / 60;
+  let avant = performance.now();
   function boucle(maintenant) {
     const dt = Math.min(0.1, (maintenant - avant) / 1000);
     avant = maintenant;
     const t = maintenant / 1000;
     if (etat === "jeu" && E) {
-      cumul += dt;
-      while (cumul >= PAS) {
-        cumul -= PAS;
-        M.etape(E, PAS, [auto ? JamBot.decider(E, 0, auto) : maCommande(), JamBot.decider(E, 1, memBot)]);
-        evenements();
-        if (E.phase === "fin") { finPartie(); break; }
-      }
+      M.etape(E, Math.min(dt, 0.05), [auto ? JamBot.decider(E, 0, auto) : maCommande(), JamBot.decider(E, 1, memBot)]);
+      evenements();
+      if (E.phase === "fin") finPartie();
     }
     dessiner(t, dt);
     requestAnimationFrame(boucle);
@@ -447,7 +459,7 @@
 
   // pour les tests (console du navigateur / Playwright) : __jam.autoJouer("fort") fait jouer un bot à ta place
   let auto = null;
-  window.__jam = { autoJouer: (n) => { auto = n ? JamBot.nouveau(n) : null; }, get E() { return E; }, nouvellePartie, appuis, pad, get memBot() { return memBot; } };
+  window.__jam = { autoJouer: (n) => { auto = n ? JamBot.nouveau(n) : null; }, get E() { return E; }, nouvellePartie, appuis, pad, get cible() { return cible; }, get memBot() { return memBot; } };
 
   Scores.ecouter((data) => Scores.tableau($("#classement"), data, JEU, Scores.cle(Salle.pseudo())));
   Salle.demarrer(JEU);

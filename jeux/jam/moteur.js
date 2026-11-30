@@ -18,11 +18,11 @@
   const deg = Math.PI / 180;
   const C = {
     L: 10, P: 20, FILET: 10,
-    V_JOUEUR: 7,                 // déplacement (u/s)
+    V_JOUEUR: 9.5,               // déplacement (u/s)
     PORTEE: 0.85,                // distance pour attraper
     Z_ATTRAPE: 1.6,              // le disque doit être assez bas
     GLISSE_V: 16, GLISSE_T: 0.22, GLISSE_REPOS: 0.32, GLISSE_PORTEE: 1.2,
-    V0: 11, GAIN: 0.07, V_MAX: 2.4,          // vitesse : V0 × min(V_MAX, 1 + GAIN × n)
+    V0: 13, GAIN: 0.07, V_MAX: 2.4,          // vitesse : V0 × min(V_MAX, 1 + GAIN × n)
     ANGLE_MAX: 40 * deg,
     PARFAIT_AVANT: 0.08, PARFAIT_APRES: 0.14, // fenêtre du lancer parfait autour de la prise
     TENIR_MAX: 1.0,              // on lance tout seul après 1 s
@@ -30,7 +30,7 @@
     BONUS_PARFAIT: 1.12, BONUS_JUICED: 1.25, JUICED_N: 3,
     Z_VOL: 0.8,
     COURBE_ANGLE: 22 * deg, COURBE_K: 0.06,   // accélération latérale = K × v²
-    LOB_T: 1.05, LOB_H: 4.5, V_PLAFOND: 38,
+    LOB_T: 0.85, LOB_H: 4.5, V_PLAFOND: 38,
     ECLAIR_X: 1.6, ECLAIR_RECUL: 1.6, ECLAIR_BLOQUE: 0.35,
     ZIGZAG_ACC: 55, ZIGZAG_T: 0.2,
     ROULE_V: 13,
