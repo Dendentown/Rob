@@ -21,8 +21,8 @@
 
   // ---------- Pixel art ----------
   const PAL = {
-    moi:  { o: "#06303f", m: "#19f0ff", h: "#b8fbff", w: "#ffffff" },
-    bot:  { o: "#3d0634", m: "#ff2bd6", h: "#ffb8f1", w: "#ffffff" },
+    moi:  { o: "#06303f", m: "#19f0ff", h: "#b8fbff", w: "#ffffff", b: "#06303f" },
+    bot:  { o: "#3d0634", m: "#ff2bd6", h: "#ffb8f1", w: "#ffffff", b: "#3d0634" },
     disque: { o: "#5a4300", m: "#ffe14d", h: "#fff3a8", w: "#ffffff" },
     juiced: { o: "#5a1a00", m: "#ff8a1f", h: "#ffd28a", w: "#ffffff" },
     eclair: { o: "#0a2a5a", m: "#8ad8ff", h: "#e8f8ff", w: "#ffffff" },
@@ -30,15 +30,10 @@
     meteore: { o: "#5a0a00", m: "#ff4a1f", h: "#ffb08a", w: "#ffffff" },
   };
   const miroir = (rangs) => rangs.map((r) => r + r.split("").reverse().join(""));
-  const TETE = [".......o", ".......o", "....oooo", "...ohhhh", "...ohwwm", "...ohwwm", "...ohmmm", "....oooo"];
-  const DOS = [".......o", ".......o", "....oooo", "...ohhhh", "...ohmmm", "...ohmmm", "...ommmm", "....oooo"];
-  const CORPS = ["..oo.ohh", ".ohmoohm", ".ooo.ohm", ".....omm", ".....ooo"];
-  const JAMBES = {
-    debout: [".....om..mo.....", ".....om..mo.....", "....ooo..ooo...."],
-    courseA: [".....om..mo.....", "....om....mo....", "....oo....oo...."],
-    courseB: [".....om..mo.....", "......om.mo.....", "......oooo......"],
-  };
-  const robot = (tete, jambes) => miroir(tete).concat(miroir(CORPS), JAMBES[jambes]);
+  // Personnage : une goutte (pointe en haut), face pour le bot, dos pour toi ; b = bouche
+  const GOUTTE = [".......o", "......oh", "......oh", ".....ohm", "....ohmm", "...ohmmm", "..ohmmmm", "..ohmmmm",
+    ".ohmwwmm", ".ohmwwmm", ".ohmmmmm", ".ohmbmmm", ".ohmmmbb", "..ommmmm", "...ooooo", "........"];
+  const FACE = miroir(GOUTTE), DOS = FACE.map((r) => r.replace(/[wb]/g, "m"));
   const DISQUE = ["..oooooo..", ".ohhwwhho.", "ommmmmmmmo", ".ommmmmmo.", "..oooooo.."];
   const DISQUE2 = ["..oooooo..", ".ommhhwwo.", "ohhmmmmmmo", ".ommmmmmo.", "..oooooo.."];
   const OMBRE = ["..ssssss..", ".ssssssss.", "..ssssss.."];
@@ -200,7 +195,7 @@
   document.addEventListener("pointerup", lever);
   document.addEventListener("pointercancel", lever);
   let coteCourbe = 0;
-  // charge en cours (2e doigt tenu) : 0..1, pour la petite jauge au-dessus du robot
+  // charge en cours (2e doigt tenu) : 0..1, pour la petite jauge au-dessus du personnage
   function charge() {
     const maintenant = performance.now() / 1000;
     for (const d of doigts.values()) if (d.role === "action" && Math.hypot(d.x - d.x0, d.y - d.y0) < Math.max(18, rayon() * 0.45)) {
@@ -226,6 +221,7 @@
   let E = null, niveau = "moyen", memBot = null, etat = "menu", enregistre = false;
   const effets = [];   // textes qui montent
   const etincelles = [];
+  const gouttes = [];   // gouttelettes laissées par les personnages
   const traine = [];
   let tremble = 0, ancienMur = 0;
 
@@ -234,7 +230,7 @@
     E = M.creerEtat({ serveur: 0 });
     memBot = JamBot.nouveau(niveau);
     etat = "jeu"; enregistre = false;
-    effets.length = etincelles.length = traine.length = 0;
+    effets.length = etincelles.length = traine.length = gouttes.length = 0;
     $("#overlay").hidden = true;
     Salle.publier(0, "jeu", true);
   }
@@ -248,6 +244,7 @@
         else if (e.parfait) texteEffet(e.juiced ? "JUICED !" : "PARFAIT", CX, 250, e.juiced ? "#ff8a1f" : "#ffe14d");
       }
       if (e.type === "lancer" && e.p === 1 && ["eclair", "zigzag", "meteore"].includes(e.genre)) texteEffet(e.genre.toUpperCase() + " !", CX, 90, "#ff2bd6");
+      if (e.type === "prise") E.joueurs[e.p].ecrase = 0.15;
       if (e.type === "recul") tremble = 0.25;
       if (e.type === "impact") { tremble = 0.2; const [sx, sy] = proj(E.disque.x, E.disque.y, 0); gerbe(sx, sy, "#ff4a1f", 10); }
       if (e.type === "point") {
@@ -294,24 +291,48 @@
   }
 
   // ---------- Dessin ----------
-  function dessinerJoueur(J, p, t) {
+  /* La goutte : elle tourne sur elle-même quand elle bouge (largeur = |cos θ|, face ou dos selon le côté
+     visible), laisse des gouttelettes derrière elle, s'écrase un peu à la prise, s'aplatit en glissade ;
+     quand elle tient le disque, il tourne autour de sa pointe, en équilibre. */
+  function dessinerJoueur(J, p, t, dt) {
     const [sx, sy, k] = proj(J.x, J.y, 0);
-    // ombre
     dessinerSprite(sprite("ombre", OMBRE, {}), sx, sy, k * 0.12, "milieu");
-    const bouge = Math.hypot(J.x - (J.ax ?? J.x), J.y - (J.ay ?? J.y)) > 0.002;
+    const vit = dt > 0 ? Math.hypot(J.x - (J.ax ?? J.x), J.y - (J.ay ?? J.y)) / dt : 0;
     J.ax = J.x; J.ay = J.y;
-    const pas = bouge && !J.tient ? (Math.floor(t * 8) % 2 ? "courseA" : "courseB") : "debout";
+    const bouge = vit > 0.5 && !J.tient;
+    J.theta = J.theta || 0;
+    if (bouge) J.theta += dt * (6 + vit * 1.3);
+    else { const cible = Math.round(J.theta / (2 * Math.PI)) * 2 * Math.PI; J.theta += (cible - J.theta) * Math.min(1, dt * 10); }
+    const c = Math.cos(J.theta);
+    const face = (c > 0) !== (p === 0);          // toi : dos par défaut ; le bot : face par défaut
     const pal = p === 0 ? "moi" : "bot";
-    const img = sprite(pal + p + pas, robot(p === 0 ? DOS : TETE, pas), PAL[pal]);
+    const img = sprite(pal + (face ? "f" : "d"), face ? FACE : DOS, PAL[pal]);
     const kk = k * 1.9 / 16;
-    if (J.glisse > 0 || J.repos > 0) {
-      // glissade : robot couché, traits de vitesse
-      const w = Math.round(img.width * kk), h = Math.round(img.height * kk * 0.55);
-      ctx.drawImage(img, Math.round(sx - w / 2), Math.round(sy - h), w, h);
-      if (J.glisse > 0) { ctx.fillStyle = "#ff8a1f"; for (let i = 0; i < 3; i++) ctx.fillRect(Math.round(sx - w / 2 - 4 - i * 3), Math.round(sy - h / 2 + i * 2 - 2), 3, 1); }
-    } else {
-      dessinerSprite(img, sx, sy, kk, "bas");
+    J.ecrase = Math.max(0, (J.ecrase || 0) - dt);
+    let w = img.width * kk * Math.max(0.18, Math.abs(c)), h = img.height * kk;
+    if (J.glisse > 0 || J.repos > 0) { w = img.width * kk * 1.25; h *= 0.5; }
+    else if (J.ecrase > 0) { w *= 1.2; h *= 0.82; }
+    else if (bouge) h *= 1 + 0.06 * Math.sin(t * 22);
+    w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h));
+    const haut = Math.round(sy - h + kk);         // pointe de la goutte (la dernière ligne du sprite est vide)
+
+    // gouttelettes quand elle avance (comme les particules du cube de Néon Dash)
+    if (bouge && gouttes.length < 90 && Math.random() < Math.min(1, vit / 7)) {
+      gouttes.push({ x: sx + (Math.random() - 0.5) * w * 0.6, y: sy - Math.random() * 2, vx: (Math.random() - 0.5) * 30, vy: -25 - Math.random() * 35,
+        vie: 0.35 + Math.random() * 0.2, c: Math.random() < 0.6 ? PAL[pal].m : PAL[pal].h, sol: sy + 1, k });
     }
+
+    // disque tenu : il tourne autour de la pointe
+    const tenu = J.tient && E.disque.mode === "tenu";
+    const phi = t * 9;
+    const dImg = tenu ? sprite("d" + "disque" + (Math.floor(t * 12) % 2), Math.floor(t * 12) % 2 ? DISQUE : DISQUE2, PAL.disque) : null;
+    const dx = Math.cos(phi) * k * 0.45, dy = Math.sin(phi) * k * 0.12 - k * 0.15;
+    const derriere = tenu && Math.sin(phi) < 0;
+    if (derriere) dessinerSprite(dImg, sx + dx, haut + dy, (k * 0.9) / 10, "milieu");
+    ctx.drawImage(img, Math.round(sx - w / 2), Math.round(sy - h), w, h);
+    if (J.glisse > 0) { ctx.fillStyle = "#ff8a1f"; for (let i = 0; i < 3; i++) ctx.fillRect(Math.round(sx - w / 2 - 4 - i * 3), Math.round(sy - h / 2 + i * 2 - 2), 3, 1); }
+    if (tenu && !derriere) dessinerSprite(dImg, sx + dx, haut + dy, (k * 0.9) / 10, "milieu");
+
     // série de lancers parfaits : flammes
     if (J.juiced && Math.random() < 0.7) {
       const fx = sx + (Math.random() - 0.5) * k * 1.2, fy = sy - Math.random() * k * 1.4;
@@ -319,7 +340,7 @@
     }
   }
   function dessinerDisque(d, t) {
-    if (d.mode === "mort") return;
+    if (d.mode === "mort" || d.mode === "tenu") return;
     const [sx, sy, k] = proj(d.x, d.y, d.z);
     const pal = d.special ? d.special : (E.joueurs[d.lanceur] && E.joueurs[d.lanceur].juiced && d.mode !== "tenu" ? "juiced" : "disque");
     const img = sprite("d" + pal + (Math.floor(t * 12) % 2), Math.floor(t * 12) % 2 ? DISQUE : DISQUE2, PAL[pal]);
@@ -353,13 +374,21 @@
     ombreDisque(d);
     traine.forEach(([x, y, k], i) => { ctx.fillStyle = i % 2 ? "#ffe14d" : "#ff8a1f"; const s = Math.max(1, Math.round((k / 12) * (i / traine.length))); ctx.fillRect(Math.round(x - s / 2), Math.round(y - s / 2), s, s); });
     // de loin vers près : ce qui est derrière le filet, le filet, puis devant
-    const objets = [{ y: E.joueurs[1].y, f: () => dessinerJoueur(E.joueurs[1], 1, t) }, { y: E.joueurs[0].y, f: () => dessinerJoueur(E.joueurs[0], 0, t) },
+    const objets = [{ y: E.joueurs[1].y, f: () => dessinerJoueur(E.joueurs[1], 1, t, dt) }, { y: E.joueurs[0].y, f: () => dessinerJoueur(E.joueurs[0], 0, t, dt) },
       { y: d.y - 0.01, f: () => dessinerDisque(d, t) }];
     objets.sort((a, b) => b.y - a.y);
     let filet = false;
     for (const o of objets) { if (!filet && o.y < C.FILET) { ctx.drawImage(FILET, 0, 0); filet = true; } o.f(); }
     if (!filet) ctx.drawImage(FILET, 0, 0);
 
+    // gouttelettes : petits bonds, puis elles s'écrasent au sol
+    for (let i = gouttes.length - 1; i >= 0; i--) {
+      const g = gouttes[i]; g.vie -= dt; if (g.vie <= 0) { gouttes.splice(i, 1); continue; }
+      g.x += g.vx * dt; g.y += g.vy * dt; g.vy += 260 * dt;
+      if (g.y > g.sol) { g.y = g.sol; g.vy *= -0.3; g.vx *= 0.5; }
+      const s2 = g.k > 16 && g.vie > 0.15 ? 2 : 1;
+      ctx.fillStyle = g.c; ctx.fillRect(Math.round(g.x), Math.round(g.y), s2, s2);
+    }
     // étincelles
     for (let i = etincelles.length - 1; i >= 0; i--) {
       const e = etincelles[i]; e.vie -= dt; if (e.vie <= 0) { etincelles.splice(i, 1); continue; }

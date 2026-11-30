@@ -21,7 +21,7 @@ Inspiré de **Disc Jam** (pas Windjammers). 1 contre 1 contre un bot (facile / m
 ## Règles techniques
 - Toute règle de jeu (points, lancers, prises, murs, spéciaux) va dans `moteur.js` : elle vaut alors pour le jeu, les bots et les simulations.
 - Nouveau lancer ou nouveau spécial : `lancer()` (et `avancerDisque()` s'il a une trajectoire propre, `predire()` s'il change de mode) ; le bot doit savoir l'utiliser (`choisirLancer`) et l'intercepter (`interception` passe par `predire`) ; un effet de texte dans `evenements()` ; une palette dans `PAL` (`jam.js`).
-- Pixel art seulement : canvas 270 × 360 agrandi sans flou ; sprites en grilles de caractères (`o m h w`, palette `[foncé, principal, clair]`), robots 16 × 16 (moitié gauche + miroir), couleurs distinctes. Pas de bouton à l'écran. Pas de `shadowBlur`, pas de traits lissés : décor précalculé ligne par ligne (`fabriquerFond`, `fabriquerFilet`).
+- Pixel art seulement : canvas 270 × 360 agrandi sans flou ; sprites en grilles de caractères (`o m h w`, palette `[foncé, principal, clair]`), personnage = **goutte** 16 × 16 (moitié gauche + miroir ; face pour le bot, dos pour toi ; elle tourne sur elle-même en bougeant, laisse des gouttelettes, le disque tenu tourne autour de sa pointe), couleurs distinctes. Pas de bouton à l'écran. Pas de `shadowBlur`, pas de traits lissés : décor précalculé ligne par ligne (`fabriquerFond`, `fabriquerFilet`).
 - Projection : `proj(x, y, z)` (caméra F = 322, CAM = 14, HAUT = 19,95) ; ordre de dessin du plus loin au plus près, le filet entre les deux camps.
 
 ## Tester (outils dans `outils/neon-jam/`)
