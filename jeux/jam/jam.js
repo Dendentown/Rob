@@ -62,22 +62,6 @@
     ctx.drawImage(img, Math.round(sx - w / 2), Math.round(ancrage === "bas" ? sy - h : sy - h / 2), w, h);
   }
 
-  // Icônes des boutons (12 × 12)
-  const ICONES = {
-    tir: { pal: { o: "#5a4300", m: "#ffe14d", h: "#fff3a8" }, px: [".....oo.....", "....ohmo....", "...ohmmmo...", "..ohmmmmmo..", ".ohmmmmmmmo.", "oooommmmoooo", "...ohmmmo...", "...ohmmmo...", "...ohmmmo...", "...ohmmmo...", "...oooooo...", "............"] },
-    lob: { pal: { o: "#06303f", m: "#19f0ff", h: "#b8fbff" }, px: ["....oooo....", "...ohhhho...", "..m.oooo.m..", ".m........m.", ".m........m.", "m..........m", "m..........m", "m..........m", "m..........m", "............", "hhhhhhhhhhhh", "............"] },
-    courbe: { pal: { o: "#063a12", m: "#3dff7a", h: "#c8ffd8" }, px: [".......o....", ".......ohm..", "..mmmmmmmmmo", ".m.....ohm..", "m......o....", "m...........", "m...........", ".m..........", "..mm........", "....mmm.....", ".......mm...", ".........mm."] },
-    glisse: { pal: { o: "#5a1a00", m: "#ff8a1f", h: "#ffd28a" }, px: ["............", "hm....hm....", ".hm....hm...", "..hm....hm..", "...hm....hm.", "....hm....hm", "...hm....hm.", "..hm....hm..", ".hm....hm...", "hm....hm....", "............", "mmmmmmmmmmmm"] },
-    special: { pal: { o: "#3d0634", m: "#ff2bd6", h: "#ffffff" }, px: [".....hh.....", ".....mm.....", "....mmmm....", "mmmmmmmmmmmm", ".mmmmhhmmmm.", "..mmmmmmmm..", "...mmmmmm...", "..mmmmmmmm..", "..mmm..mmm..", ".mmm....mmm.", ".mm......mm.", "............"] },
-  };
-  document.querySelectorAll(".actions button").forEach((b) => {
-    const ic = ICONES[b.dataset.a];
-    const c = sprite("ic-" + b.dataset.a, ic.px, ic.pal);
-    const v = document.createElement("canvas"); v.width = 12; v.height = 12;
-    v.getContext("2d").drawImage(c, 0, 0);
-    b.appendChild(v);
-  });
-
   // ---------- Décor précalculé : sol, lignes, murs (et filet à part) ----------
   const Y_LOIN = C.P + 0.9, Y_PRES = -0.6;
   function fabriquerFond() {
@@ -141,38 +125,89 @@
   // ---------- Commandes ----------
   const touches = new Set();
   const appuis = {};            // actions appuyées depuis le dernier pas
-  let pad = { x: 0, y: 0, id: null };
+  const pad = { x: 0, y: 0 };
   const TOUCHES = { j: "tir", " ": "tir", k: "lob", l: "courbe", shift: "glisse", h: "glisse", u: "special", i: "special" };
   addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
     if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) e.preventDefault();
     if (e.repeat) return;
     touches.add(k);
-    if (TOUCHES[k]) { appuis[TOUCHES[k]] = true; flash(TOUCHES[k]); }
+    if (TOUCHES[k]) appuis[TOUCHES[k]] = true;
   });
   addEventListener("keyup", (e) => touches.delete(e.key.toLowerCase()));
   addEventListener("blur", () => touches.clear());
 
-  const padEl = $("#pad"), manche = $("#manche");
-  function lirePad(e) {
-    const r = padEl.getBoundingClientRect(), R = r.width / 2;
-    let dx = (e.clientX - r.left - R) / (R * 0.7), dy = -(e.clientY - r.top - R) / (R * 0.7);
-    const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
-    if (Math.hypot(dx, dy) < 0.18) dx = dy = 0;
-    pad.x = dx; pad.y = dy;
-    manche.style.left = 33 + dx * 33 + "%"; manche.style.top = 33 - dy * 33 + "%";
+  /* Tactile, sans bouton :
+     - 1er doigt posé n'importe où = joystick invisible (centre = où il s'est posé) : bouger / viser ;
+     - 2e doigt, au moment où on le lève :
+         tape brève            → tir (avec le disque) · glissade (sans le disque, sauf disque tout proche = tir anticipé)
+         petit glissé haut     → lob ; glissé gauche / droite → courbe de ce côté ; glissé bas → tir
+         appui maintenu 0,3 s  → spécial (si juiced, sinon tir)
+     - 1er doigt seul, tape très brève sans bouger = comme une tape du 2e doigt (pratique pour servir). */
+  const doigts = new Map();     // pointerId → { x0, y0, x, y, t0, role }
+  let mouvement = null;         // pointerId du doigt joystick
+  const rayon = () => Math.max(30, 0.09 * Math.min(innerWidth, innerHeight));
+  const CHARGE = 0.3;
+  const ignorer = (e) => e.target.closest("button, a, .modal, .overlay:not([hidden])");
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" || ignorer(e)) return;
+    e.preventDefault();
+    const d = { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now() / 1000 };
+    if (mouvement == null) { mouvement = e.pointerId; d.role = "bouge"; } else d.role = "action";
+    doigts.set(e.pointerId, d);
+  }, { passive: false });
+  document.addEventListener("pointermove", (e) => {
+    const d = doigts.get(e.pointerId); if (!d) return;
+    d.x = e.clientX; d.y = e.clientY;
+    if (d.role === "bouge") {
+      let dx = (d.x - d.x0) / rayon(), dy = -(d.y - d.y0) / rayon();
+      const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; }
+      if (Math.hypot(dx, dy) < 0.15) dx = dy = 0;
+      pad.x = dx; pad.y = dy;
+    }
+  }, { passive: false });
+  function geste(d, maintenant) {
+    const dx = d.x - d.x0, dy = d.y - d.y0, dist = Math.hypot(dx, dy), duree = maintenant - d.t0;
+    const seuil = Math.max(18, rayon() * 0.45);
+    if (dist >= seuil) {
+      if (Math.abs(dy) > Math.abs(dx)) return dy < 0 ? { a: "lob" } : { a: "tir" };
+      return { a: "courbe", cote: dx > 0 ? 1 : -1 };
+    }
+    if (duree >= CHARGE) return { a: "special" };
+    if (!E) return { a: "tir" };
+    const J = E.joueurs[0], dq = E.disque;
+    if (J.tient) return { a: "tir" };
+    const proche = (dq.mode === "vol" || dq.mode === "lob" || dq.mode === "roule") && dq.lanceur === 1 && Math.hypot(dq.x - J.x, dq.y - J.y) < 2.2;
+    return { a: proche ? "tir" : "glisse" };
   }
-  padEl.addEventListener("pointerdown", (e) => { pad.id = e.pointerId; padEl.setPointerCapture(e.pointerId); lirePad(e); e.preventDefault(); });
-  padEl.addEventListener("pointermove", (e) => { if (e.pointerId === pad.id) lirePad(e); });
-  const lacher = (e) => { if (e.pointerId !== pad.id) return; pad = { x: 0, y: 0, id: null }; manche.style.left = manche.style.top = "33%"; };
-  padEl.addEventListener("pointerup", lacher); padEl.addEventListener("pointercancel", lacher);
-  document.querySelectorAll(".actions button").forEach((b) => {
-    b.addEventListener("pointerdown", (e) => { e.preventDefault(); appuis[b.dataset.a] = true; flash(b.dataset.a); });
-  });
-  function flash(a) {
-    const b = document.querySelector(`.actions button[data-a="${a}"]`);
-    if (!b) return;
-    b.classList.add("appui"); setTimeout(() => b.classList.remove("appui"), 120);
+  function lever(e) {
+    const d = doigts.get(e.pointerId); if (!d) return;
+    doigts.delete(e.pointerId);
+    const maintenant = performance.now() / 1000;
+    if (d.role === "bouge") {
+      mouvement = null; pad.x = pad.y = 0;
+      // le doigt joystick seul, tape très brève sans bouger
+      if (e.type === "pointerup" && maintenant - d.t0 < 0.18 && Math.hypot(d.x - d.x0, d.y - d.y0) < 10) { const g = geste(d, maintenant); appuis[g.a] = true; }
+      // un autre doigt encore posé devient le joystick
+      for (const [id, o] of doigts) { o.role = "bouge"; o.x0 = o.x; o.y0 = o.y; mouvement = id; break; }
+      return;
+    }
+    if (e.type !== "pointerup") return;
+    const g = geste(d, maintenant);
+    appuis[g.a] = true;
+    if (g.cote) coteCourbe = g.cote;
+  }
+  document.addEventListener("pointerup", lever);
+  document.addEventListener("pointercancel", lever);
+  let coteCourbe = 0;
+  // charge en cours (2e doigt tenu) : 0..1, pour la petite jauge au-dessus du robot
+  function charge() {
+    const maintenant = performance.now() / 1000;
+    for (const d of doigts.values()) if (d.role === "action" && Math.hypot(d.x - d.x0, d.y - d.y0) < Math.max(18, rayon() * 0.45)) {
+      const u = (maintenant - d.t0 - 0.08) / (CHARGE - 0.08);
+      if (u > 0) return Math.min(1, u);
+    }
+    return 0;
   }
   function maCommande() {
     let mx = pad.x, my = pad.y;
@@ -183,6 +218,7 @@
     if (t("arrowdown") || t("s")) my -= 1;
     const c = { mx, my };
     for (const a of ["tir", "lob", "courbe", "glisse", "special"]) if (appuis[a]) { c[a] = true; appuis[a] = false; }
+    if (c.courbe && coteCourbe) { c.mx = coteCourbe; coteCourbe = 0; }   // glissé du 2e doigt : il donne le côté
     return c;
   }
 
@@ -351,7 +387,13 @@
       const e = effets[i]; e.vie -= dt * 0.9; if (e.vie <= 0) { effets.splice(i, 1); continue; }
       if (e.vie > 0.25 || Math.floor(t * 16) % 2) texte(e.t, e.x, e.y - (1 - e.vie) * 14, e.taille, e.c);
     }
-    $(".actions button[data-a='special']").classList.toggle("eteint", !J.juiced);
+    // jauge de charge (2e doigt maintenu)
+    const ch = charge();
+    if (ch > 0) {
+      const [sx, sy, k] = proj(J.x, J.y, 0), hh = Math.round(k * 1.9) + 6;
+      ctx.fillStyle = "#2a2150"; ctx.fillRect(Math.round(sx) - 8, Math.round(sy) - hh, 16, 3);
+      ctx.fillStyle = ch >= 1 ? (J.juiced ? "#ff2bd6" : "#ffe14d") : "#19f0ff"; ctx.fillRect(Math.round(sx) - 8, Math.round(sy) - hh, Math.round(16 * ch), 3);
+    }
   }
 
   // ---------- Boucle ----------
