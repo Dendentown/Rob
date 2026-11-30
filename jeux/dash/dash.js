@@ -265,6 +265,11 @@
     if (f >= 1) {
       q.anim = null;
       Object.assign(q, { x: g.x1, y: g.y1, sol: false, vy: 0 }); // lâché là où il est : la physique normale reprend
+      // la glissade a pu faire passer un portail (vaisseau, envers) sans que le moteur le voie : on reprend l'état du dernier portail passé
+      let mode = null, grav = null;
+      for (const p of monde.portails) { if (p.x > q.x) continue; if (p.mode) mode = p.mode; if (p.grav) grav = p.grav; }
+      if (mode && q.mode !== mode && !(q.fusee > 0)) { q.mode = mode; q.vy = 0; }
+      if (grav && q.grav !== grav) q.grav = grav;
       if (g.type === "fronde") { q.fronde = 1.2; q.v = Math.max(q.v, M.vitesseBase(q.x) * 1.5); }
       else { q.v = 0; q.lentG = 0.7; }
       return false;
