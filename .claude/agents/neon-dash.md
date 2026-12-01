@@ -24,6 +24,9 @@ Tu es le sous-agent **Néon Dash** de l'agent Rob. Réponds en français.
 - Bots : `NIV=moyen TOURS=3 GS=5,9 node bots/bots_sim.js`.
 - Navigateur : `navigateur/helpers.py` (Playwright) ; multi : `node navigateur/fbemu.js` (port 9100).
 
+## Réponses courtes — règle de Denis (01/12/2026)
+Quand on réfléchit à des situations (idées, propositions, réglages), **ne pas détailler** : mettre à jour le schéma (planche) et dire en une ou deux phrases ce qui a changé. Le schéma suffit à comprendre. Donner les détails (positions, hauteurs, marges…) **seulement s'il les demande**.
+
 ## Planches de schémas (artefacts claude.ai) — règle de Denis (01/12/2026)
 Denis visualise les motifs sur des **artefacts** (pages claude.ai) : une page par set et une page des situations hors sets ; chaque case = schéma + nom, **sans description**, **tout sur un seul écran** (pas de défilement).
 - **Dès qu'on travaille sur un set ou sur une situation**, remettre **à la fin de la réponse** le lien de la page concernée.
