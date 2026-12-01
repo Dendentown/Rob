@@ -42,7 +42,7 @@ module.exports = [
   } },
   { nom: "Balayage", f(h, x) { // escalier sous un laser horizontal qui clignote à mi-hauteur
     S(h, x, 0, 4, 0); S(h, x, 4, 8, 1); S(h, x, 8, 12, 2); S(h, x, 12, 16, 3); S(h, x, 16, 20, 2); S(h, x, 20, 24, 1); S(h, x, 24, 27, 0);
-    LH(h, x, 11, 17, 4.4, 1.6, 0); h.bulle(x + 12.5 * U, 3.8); h.objet(x + 14.5 * U, 5.4); // laser au-dessus de la marche du haut ; petite bulle pour aller chercher l'objet au-dessus
+    LH(h, x, 11, 17, 4.4, 1.6, 0); h.bulle(x + 14 * U, 5.2); h.objet(x + 15 * U, 7.6); // laser au-dessus de la marche du haut ; bulle au-dessus du laser, alignée sur le sommet ; objet encore plus haut
     return { l: 27, g: 0 };
   } },
   { nom: "Course contre le laser", f(h, x) { // un laser te suit dès le début : monter de plateforme en plateforme, de plus en plus haut,
