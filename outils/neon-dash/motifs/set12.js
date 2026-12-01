@@ -8,7 +8,7 @@ const T = (h, x, i, gHaut, gFin, w, ht, o) => h.tombant(x + i * U, gHaut, gFin, 
 const PL = (h, x, a, b, gBas) => h.pilierHaut(x + a * U, gBas, b - a);                    // plafond
 const FENTES = (h, x, a, b, fentes) => { let c = a; for (const [f1, f2] of fentes) { if (f1 > c) S(h, x, c, f1, 0); c = f2; } S(h, x, c, b, 0); }; // sol percé de fentes
 const VIDE = -9; // les blocs tombent jusque-là : hors de l'écran
-const LENT = { delai: 0.7, grav: 0.12, porteur: true }; // se décroche un peu plus tard, tombe lentement, on peut monter dessus pendant la chute
+const LENT = { delai: 0.6, grav: 0.17, porteur: true }; // se décroche un peu plus tard, tombe lentement, on peut monter dessus pendant la chute
 module.exports = [
   { nom: "Éboulement", f(h, x) { // (hors set) des cubes se détachent du plafond juste avant qu'on arrive : on saute par-dessus
     S(h, x, 0, 18, 0); PL(h, x, 2, 16, 5);
