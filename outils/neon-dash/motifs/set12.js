@@ -12,13 +12,14 @@ module.exports = [
     [5, 10, 14].forEach((i) => T(h, x, i, 5, 0));
     return { l: 18, g: 0 };
   } },
-  { nom: "Pyramide qui tombe", f(h, x) { // au-dessus d'une fosse à piques, des blocs de plus en plus grands tombent et forment
-    // une petite pyramide : on monte dessus, l'objet est au sommet
-    S(h, x, 0, 6, 0); S(h, x, 6, 19, -1); S(h, x, 19, 25, 0); PL(h, x, 4, 21, 6);
-    [7.5, 10.5, 13.5, 16.5].forEach((i) => P(h, x, i, -1));
-    T(h, x, 8, 6, -1, 2, 2); T(h, x, 11, 6, -1, 2, 3); T(h, x, 14, 6, -1, 2, 2);
-    h.objet(x + 12 * U, 3);
-    return { l: 25, g: 0 };
+  { nom: "Pyramides qui tombent", f(h, x) { // au-dessus d'une fosse à piques, des blocs tombent et forment deux pyramides de boîtes :
+    // une petite puis une grande ; l'objet est au sommet de la grande
+    S(h, x, 0, 5, 0); S(h, x, 5, 24, -1); S(h, x, 24, 29, 0); PL(h, x, 4, 25, 6);
+    [5.5, 11, 19.5, 22.5].forEach((i) => P(h, x, i, -1));
+    [[7, 2], [8, 3], [9, 2]].forEach(([i, n]) => T(h, x, i, 6, -1, 1, n));                       // petite pyramide
+    [[13, 2], [14, 3], [15, 4], [16, 3], [17, 2]].forEach(([i, n]) => T(h, x, i, 6, -1, 1, n));   // grande pyramide
+    h.objet(x + 15.5 * U, 3.7);
+    return { l: 29, g: 0 };
   } },
   { nom: "Pont qui s'effondre", f(h, x) { // un pont fragile au-dessus d'un trou, des rochers tombent dessus : ne pas traîner
     S(h, x, 0, 4, 0); h.fragile(x + 4 * U, 0, 12); S(h, x, 16, 22, 0); PL(h, x, 3, 17, 5);
