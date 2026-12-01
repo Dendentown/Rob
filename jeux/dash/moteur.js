@@ -1134,13 +1134,20 @@
         h.sol(x + 26 * U, x + 30 * U, 0);
         return { l: 30, g: 0 };
       } },
-      { nom: "Montée en bulles", f(h, x) {
-        h.sol(x, x + 2 * U, 0);
-        D(h, x, 3, 7, a); h.bulle(x + 9 * U, 2.2);
-        D(h, x, 11, 14, b); h.bulle(x + 16 * U, 3.6);
-        D(h, x, 18, 22, c); h.objet(x + 21 * U, c + 0.5);
-        h.sol(x + 24 * U, x + 28 * U, 0);
-        return { l: 28, g: 0 };
+      { nom: "Montée sous plafonds", f(h, x) { // 2 fois : saut → bulle sous le plafond → longue marche → petit saut sur le pilier suivant (+2,2)
+        const P = (a, b, g) => h.sol(x + a * U, x + b * U, g); // piliers comme le sol (jusqu'en bas)
+        h.sol(x, x + 7 * U, 0);
+        let a = 7, g = 0;
+        for (let k = 0; k < 2; k++) {
+          h.pilierHaut(x + (a + 0.5) * U, g + 2.7, 5); // plafond au-dessus de la bulle et de la marche
+          h.bulle(x + (a + 2.5) * U, g + 0.4);
+          P(a + 3.5, a + 7.5, g + 0.6);               // marche (obligatoire)
+          g += 2.2; P(a + 8.5, a + 12.5, g);          // pilier suivant, après la fin du plafond
+          a += 12.5;
+        }
+        h.objet(x + (a - 1) * U, g + 0.5);
+        h.sol(x + (a + 2) * U, x + (a + 6) * U, 0);
+        return { l: a + 6, g: 0 };
       } },
       { nom: "Trois couloirs", emplacements: 3, f(h, x, g, v) {
         h.sol(x, x + 33 * U, 0);
