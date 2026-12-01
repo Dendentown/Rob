@@ -130,6 +130,14 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
     for (let x = -gx; x < W; x += 60) ctx.fillRect(x, 0, 1, H);
     for (let y = 0; y < H; y += 60) ctx.fillRect(0, y, W, 1);
     const vx1 = j.x - X_CUBE - 60, vx2 = j.x - X_CUBE + W + 60, visible = (o) => o.x + (o.w || U) > vx1 && o.x < vx2;
+    // scies d'abord : la partie enfoncée dans le sol est cachée par le sol
+    monde.scies.forEach((o) => {
+      if (o.detruit || !visible(o)) return;
+      const X = versEcran(M.xScie(o, M.tPiege(o, j))), y = M.yScie(o, M.tPiege(o, j)), X0 = versEcran(o.x);
+      ctx.strokeStyle = "rgba(255,43,214,0.2)"; ctx.setLineDash([3, 6]); ctx.lineWidth = 1; ctx.beginPath();
+      if (o.ax) { ctx.moveTo(X0 - o.ax, o.yc); ctx.lineTo(X0 + o.ax, o.yc); } else { ctx.moveTo(X0, o.yc - o.amp); ctx.lineTo(X0, o.yc + o.amp); }
+      ctx.stroke(); ctx.setLineDash([]); dessinerScie(X, y, o.r, j.t * 6);
+    });
     monde.rects.forEach((r) => {
       if (r.detruit || !visible(r)) return;
       const X = versEcran(r.x);
@@ -180,13 +188,6 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
       if (!visible(o)) return;
       const X = versEcran(o.x), c = o.mode === "vaisseau" ? "#3dff7a" : o.mode === "cube" ? "#ff2bd6" : o.grav < 0 ? "#ffe14d" : "#19f0ff";
       ctx.fillStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 18; ctx.globalAlpha = 0.35 + 0.25 * Math.sin(t / 100); ctx.fillRect(X - 6, o.haut, 12, o.bas - o.haut); ctx.globalAlpha = 1; ctx.fillRect(X - 1, o.haut, 2, o.bas - o.haut); ctx.shadowBlur = 0;
-    });
-    monde.scies.forEach((o) => {
-      if (o.detruit || !visible(o)) return;
-      const X = versEcran(M.xScie(o, M.tPiege(o, j))), y = M.yScie(o, M.tPiege(o, j)), X0 = versEcran(o.x);
-      ctx.strokeStyle = "rgba(255,43,214,0.2)"; ctx.setLineDash([3, 6]); ctx.lineWidth = 1; ctx.beginPath();
-      if (o.ax) { ctx.moveTo(X0 - o.ax, o.yc); ctx.lineTo(X0 + o.ax, o.yc); } else { ctx.moveTo(X0, o.yc - o.amp); ctx.lineTo(X0, o.yc + o.amp); }
-      ctx.stroke(); ctx.setLineDash([]); dessinerScie(X, y, o.r, j.t * 6);
     });
     monde.pendules.forEach((o) => {
       if (o.detruit || Math.abs(o.x - j.x) > W + o.L) return;
