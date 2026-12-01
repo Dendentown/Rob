@@ -49,8 +49,8 @@ module.exports = [
     // passer les obstacles (en haut et en bas) sans se cogner, sinon ils rattrapent ; l'objet au milieu ; les lasers s'arrêtent à la sortie
     S(h, x, 0, 34, 0); h.pilierHaut(x + 4 * U, 3.0, 26);
     h.chasse(x + 5 * U, x + 30 * U, 0, 3, 1.1, 3.5);
-    h.pilier(x + 9 * U, 0, 1, 1); h.piqueHaut(x + 13 * U, 3.0); P(h, x, 16, 0);
-    h.pilier(x + 21 * U, 0, 1, 1); h.piqueHaut(x + 24 * U, 3.0); P(h, x, 27, 0);
+    P(h, x, 9, 0); h.piqueHaut(x + 13 * U, 3.0); P(h, x, 16, 0);
+    P(h, x, 21, 0); h.piqueHaut(x + 24 * U, 3.0); P(h, x, 27, 0);
     h.objet(x + 18.5 * U, 1.6);
     return { l: 34, g: 0 };
   } },
