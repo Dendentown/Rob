@@ -25,10 +25,14 @@ module.exports = [
     LH(h, x, 4, 22, 1, 1.8, 0, { suit: true }); h.objet(x + 16 * U, 2.8);
     return { l: 26, g: 0 };
   } },
-  { nom: "Sol interdit", f(h, x) { // un laser toujours allumé au ras du sol : il faut passer de plateforme en plateforme
-    S(h, x, 0, 26, 0); LH(h, x, 4, 22, 0.15, 1, 0, { toujours: true });
-    D(h, x, 4, 7, 1.2); D(h, x, 9, 12, 2); D(h, x, 14, 17, 1.2); D(h, x, 19, 22, 2); h.objet(x + 10.5 * U, 2.6);
-    return { l: 26, g: 0 };
+  { nom: "Marelle", f(h, x) { // marelle de lasers au ras du sol : sauter au bon moment ; ensuite, rester en bas (plus de marelle)
+    // ou monter sur la plateforme où la marelle continue, avec l'objet au bout
+    S(h, x, 0, 34, 0);
+    [4, 8.5, 13].forEach((a) => LH(h, x, a, a + 1.5, 0.15, 1, 0, { toujours: true }));          // marelle du bas
+    D(h, x, 16, 31, 2.2);                                                                    // plateforme du haut
+    [19, 23.5, 28].forEach((a) => LH(h, x, a, a + 1.5, 2.35, 1, 0, { toujours: true }));        // marelle du haut
+    h.objet(x + 30.3 * U, 2.8);
+    return { l: 34, g: 0 };
   } },
   { nom: "Cascade", f(h, x) { // trois portes laser décalées dans le temps : trouver le rythme
     S(h, x, 0, 24, 0);
