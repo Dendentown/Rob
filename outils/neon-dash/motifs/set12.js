@@ -10,7 +10,7 @@ const FENTES = (h, x, a, b, fentes) => { let c = a; for (const [f1, f2] of fente
 const DT_PONT = 0.11; // pont : une case tombe toutes les 0,11 s (le cube fait une case en ≈ 0,09 s)
 const VIDE = -9; // les blocs tombent jusque-là : hors de l'écran
 const PB = 3.2;
-let PYR = { delai: 1.8, vit: 4, porteur: true }, HPYR = 3.6; // pyramides : réglage + hauteur de la plateforme // pyramides : bas des colonnes au niveau PB
+let PYR = { delai: 1.6, vit: 4, porteur: true }, HPYR = 3.6; // pyramides : réglage + hauteur de la plateforme // pyramides : bas des colonnes au niveau PB
 let GB = { delai: 0.85, vit: 4, porteur: true }, HGB = 3.6;   // gros bloc : réglage + hauteur de la plateforme
 let ESC = { delai: 1.3, vit: 4, porteur: true }, HESC = 3.6; // escalier qui tombe
 const LENT = { delai: 0.9, vit: 3, porteur: true }; // descend à vitesse constante (3 blocs/s) ; on peut monter dessus pendant la chute
