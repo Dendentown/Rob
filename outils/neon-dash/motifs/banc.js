@@ -30,6 +30,10 @@ function aides(m) {
     tapis: (x1, x2, g, dir) => m.tapis.push({ id: id(), x: x1, w: x2 - x1, y: yDe(g), dir }),
     tremplin: (x, g) => m.tremplins.push({ id: id(), x, y: yDe(g) }),
     stalactite: (x, gHaut, g) => m.piques.push({ id: id(), x, y: yDe(g), bas: false }), // (banc : vue des suivants, pique planté)
+    // porte laser (verticale) entre les niveaux g1 et g2, qui s'allume et s'éteint (période P, phase ph)
+    laser: (x, g1, g2, P, ph, o) => m.lasers.push(Object.assign({ id: id(), x: x + 12, w: 6, y1: yDe(g2), y2: yDe(g1), P: P || 1.4, ph: ph || 0 }, o || {})),
+    // laser horizontal au niveau g de x1 à x2 : clignote (P, ph), ou toujours allumé (o.toujours), ou suit la hauteur du joueur (o.suit)
+    laserH: (x1, x2, g, P, ph, o) => m.lasersH.push(Object.assign({ id: id(), x: x1, w: x2 - x1, y: yDe(g), P: P || 1.8, ph: ph || 0 }, o || {})),
     sombre: (x1, x2) => m.sombres.push({ id: id(), x: x1, w: x2 - x1 }), // zone sombre (seul un halo autour du cube éclaire)
     porteVerte: (x, gHaut) => m.vertes.push({ id: id(), x, y: yDe(gHaut), w: 0.6 * U, h: yDe(0) - yDe(gHaut), fermee: false }),
   };

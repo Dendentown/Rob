@@ -6,7 +6,7 @@ for (let k = 1; k <= 12; k++) { if (!fs.existsSync(`${__dirname}/../motifs/set${
   const set = require(`../motifs/set${k}.js`);
   set.forEach((mo, i) => {
     const { m, x0, x1 } = B.monde(mo);
-    const L0 = x0 - U, L1 = x1 + U, sc = 0.45, top = M.yDe(0) - (k === 9 ? 5 : k === 10 ? 7 : 11) * U, bot = M.yDe(k === 9 || k === 10 ? -3 : 0) + U;
+    const L0 = x0 - U, L1 = x1 + U, sc = 0.45, top = M.yDe(0) - (k === 9 ? 5 : k === 10 ? 7 : k === 11 ? 10 : 11) * U, bot = M.yDe(k === 9 || k === 10 ? -3 : 0) + U;
     const W = Math.ceil((L1 - L0) * sc), H = Math.ceil((bot - top) * sc);
     const X = (x) => (x - L0) * sc, Y = (y) => (y - top) * sc, out = [];
     const rect = (x, y, w, h, st, fill) => { const y0 = Math.max(y, top - 10), y1 = Math.min(y + h, bot + 10); if (y1 <= y0) return; out.push(`<rect x="${X(x)}" y="${Y(y0)}" width="${w * sc}" height="${Math.max(2, (y1 - y0) * sc)}" fill="${fill || "#0c0424"}" stroke="${st}" stroke-width="1.5"/>`); };
@@ -19,6 +19,8 @@ for (let k = 1; k <= 12; k++) { if (!fs.existsSync(`${__dirname}/../motifs/set${
     m.tapis.forEach((o) => out.push(`<rect x="${X(o.x)}" y="${Y(o.y) - 3}" width="${o.w * sc}" height="3" fill="${o.dir > 0 ? "#ff8a1f" : "#3d7bff"}"/>`));
     m.pendules.forEach((o) => { const bx = o.x + o.L * Math.sin(o.amp * 0.7), by = o.py + o.L * Math.cos(o.amp * 0.7); out.push(`<line x1="${X(o.x)}" y1="${Y(o.py)}" x2="${X(bx)}" y2="${Y(by)}" stroke="#8a7aa8" stroke-dasharray="4 3"/><circle cx="${X(bx)}" cy="${Y(by)}" r="${o.r * sc}" fill="#ff2bd6"/>`); });
     m.scies.forEach((o) => { if (o.amp) out.push(`<line x1="${X(o.x)}" y1="${Y(o.yc - o.amp)}" x2="${X(o.x)}" y2="${Y(o.yc + o.amp)}" stroke="#ff2bd6" stroke-opacity="0.4" stroke-dasharray="3 3"/>`); if (o.ax) out.push(`<line x1="${X(o.x - o.ax)}" y1="${Y(o.yc)}" x2="${X(o.x + o.ax)}" y2="${Y(o.yc)}" stroke="#ff2bd6" stroke-opacity="0.4" stroke-dasharray="3 3"/>`); out.push(`<circle cx="${X(o.x)}" cy="${Y(o.yc)}" r="${o.r * sc}" fill="#ff2bd6"/>`); });
+    (m.lasers || []).forEach((o) => out.push(`<line x1="${X(o.x + 3)}" y1="${Y(o.y1)}" x2="${X(o.x + 3)}" y2="${Y(o.y2)}" stroke="#ff3b3b" stroke-width="2.5"/>`));
+    (m.lasersH || []).forEach((o) => out.push(`<line x1="${X(o.x)}" y1="${Y(o.y)}" x2="${X(o.x + o.w)}" y2="${Y(o.y)}" stroke="${o.suit ? "#ffb020" : "#ff3b3b"}" stroke-width="2" ${o.toujours ? "" : 'stroke-dasharray="6 4"'}/>`));
     (m.vertes || []).forEach((o) => out.push(`<rect x="${X(o.x)}" y="${Y(o.y)}" width="${o.w * sc}" height="3" fill="#3dff7a"/>`));
     const f = `s${k}_${i + 1}.svg`;
     fs.writeFileSync(`${dir}/${f}`, `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="100%" height="100%" fill="#0a0418"/>${out.join("")}</svg>`);
