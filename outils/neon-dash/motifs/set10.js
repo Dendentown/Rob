@@ -64,6 +64,7 @@ module.exports = [
   { nom: "Piliers noirs", f(h, x) { // piliers en haut et en bas en alternance : slalom dans le noir
     S(h, x, 0, 26, 0); N(h, x, 2, 24);
     B(h, x, 6, 1.5); h.pilierHaut(x + 9.5 * U, 2.6, 1); B(h, x, 13, 1.5); h.pilierHaut(x + 16.5 * U, 2.6, 1); B(h, x, 20, 1.5);
+    h.stalactite(x + 9.5 * U, 2.6, 0); h.stalactite(x + 16.5 * U, 2.6, 0); // sous les piliers du haut : tombent après le passage du premier
     h.objet(x + 16.5 * U, 1.4);
     return { l: 26, g: 0 };
   } },
