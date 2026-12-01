@@ -1080,6 +1080,11 @@
       ctx.beginPath(); ctx.ellipse(X, o.y, o.r * 0.35 * p, o.r * p, 0, 0, Math.PI * 2); ctx.stroke(); ctx.shadowBlur = 0;
       ctx.fillStyle = "#3dff7a"; ctx.beginPath(); ctx.moveTo(X + 16, o.y); ctx.lineTo(X + 8, o.y - 6); ctx.lineTo(X + 8, o.y + 6); ctx.fill();
     });
+    // lasers poursuivants (set 11) : deux traits verticaux qui avancent derrière le cube
+    monde.chasses.forEach((o) => {
+      const xl = M.posChasse(o, j); if (xl == null) return;
+      for (const dx of [0, -14]) { const X = versEcran(xl + dx); ctx.fillStyle = "#ff3b3b"; ctx.shadowColor = "#ff3b3b"; ctx.shadowBlur = 18; ctx.fillRect(X - 3, o.y1, 6, o.y2 - o.y1); ctx.fillStyle = "#fff"; ctx.fillRect(X - 1, o.y1, 2, o.y2 - o.y1); ctx.shadowBlur = 0; }
+    });
     // lasers horizontaux (vaisseau)
     monde.lasersH.forEach((o) => {
       if (o.detruit || !visible(o)) return;
