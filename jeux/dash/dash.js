@@ -873,6 +873,11 @@
     const vx1 = j.x - X_CUBE - 60, vx2 = j.x - X_CUBE + W + 60;
     const visible = (o) => o.x + (o.w || U) > vx1 && o.x < vx2;
 
+    // scies à moitié dans le sol (set 9) : dessinées AVANT le sol, qui cache la partie enfoncée
+    monde.scies.forEach((o) => {
+      if (!o.sous || o.detruit || !visible(o)) return;
+      dessinerScie(versEcran(M.xScie(o, M.tPiege(o, j))), M.yScie(o, M.tPiege(o, j)), o.r, j.t * 6);
+    });
     // sols, blocs, plafonds
     monde.rects.forEach((r) => {
       if (r.detruit || !visible(r)) return;
@@ -1103,7 +1108,7 @@
       }
     });
     monde.scies.forEach((o) => {
-      if (o.detruit || !visible(o)) return;
+      if (o.detruit || o.sous || !visible(o)) return;
       const X = versEcran(M.xScie(o, M.tPiege(o, j))), y = M.yScie(o, M.tPiege(o, j)), X0 = versEcran(o.x);
       ctx.strokeStyle = "rgba(255,43,214,0.2)"; ctx.setLineDash([3, 6]); ctx.lineWidth = 1;
       ctx.beginPath();

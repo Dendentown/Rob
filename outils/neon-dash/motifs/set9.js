@@ -11,6 +11,7 @@ function boyau(h, x, tr) {
   }
 }
 const P = (h, x, i, g) => h.pique(x + i * U, g), PH = (h, x, i, g) => h.piqueHaut(x + i * U, g);
+const enterree = (h) => { const l = h.m.scies; l[l.length - 1].sous = true; }; // scie à moitié dans le sol : dessinée sous le sol
 // Règles : trous d'entrée larges (3,5 blocs, sinon on se cogne dans la paroi en tombant) ; boyau bas = 1,4 de haut ;
 // là où il y a un pique au fond, plafond relevé (2,2 de haut) pour pouvoir sauter.
 const BAS = -1.0, HAUT = -0.2; // plafonds : boyau bas / passage d'un pique (fond à -2,4)
@@ -72,7 +73,7 @@ module.exports = [
     S(h, x, 0, 4, 0);
     boyau(h, x, [[4, 7.5, -2.4, null], [7.5, 21, -2.4, BAS], [21, 23.5, -2.4, null], [23.5, 25, -1.2, null]]);
     h.tapis(x + 8 * U, x + 20 * U, -2.4, 1);
-    h.scieH(x + 11 * U, -0.2, 1, 2, 0, 9); h.scie(x + 16.5 * U, 1.2, 0.9, 1.6); h.objet(x + 14 * U, 0.5); // dessus : scie à moitié dans le sol (gauche-droite), objet, scie qui monte et descend
+    h.scieH(x + 11 * U, -0.2, 1, 2, 0, 9); enterree(h); h.scie(x + 16.5 * U, 1.2, 0.9, 1.6); h.objet(x + 14 * U, 0.5); // dessus : scie à moitié dans le sol (gauche-droite), objet, scie qui monte et descend
     S(h, x, 25, 29, 0);
     return { l: 29, g: 0 };
   } },
@@ -100,7 +101,7 @@ module.exports = [
   { nom: "Égout", f(h, x) { // boyau étroit, une scie va et vient : passer au bon moment
     S(h, x, 0, 4, 0);
     boyau(h, x, [[4, 7.5, -2.4, null], [7.5, 22, -2.4, -0.6], [22, 24.5, -2.4, null], [24.5, 26, -1.2, null]]);
-    h.scieH(x + 14 * U, -2.6, 2, 2.4, 0, 9); h.objet(x + 17.5 * U, -1.9); // scie à moitié dans le sol (on la saute), objet juste après
+    h.scieH(x + 14 * U, -2.6, 2, 2.4, 0, 9); enterree(h); h.objet(x + 17.5 * U, -1.9); // scie à moitié dans le sol (on la saute), objet juste après
     P(h, x, 11, 0); P(h, x, 17, 0);
     S(h, x, 26, 30, 0);
     return { l: 30, g: 0 };
