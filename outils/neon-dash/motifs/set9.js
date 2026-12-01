@@ -33,7 +33,7 @@ module.exports = [
   } },
   { nom: "Chambre haute", f(h, x) { // dessous : on remonte dans une petite chambre (objet) puis on redescend ; dessus : piques + bulle
     S(h, x, 0, 4, 0);
-    boyau(h, x, [[4, 7.5, -2.4, null], [7.5, 12, -2.4, BAS], [12, 14.5, -2.4, HAUT], [14.5, 19, -1.4, HAUT], [19, 21.5, -2.4, HAUT], [21.5, 24, -2.4, null], [24, 25.5, -1.2, null]]);
+    boyau(h, x, [[4, 6.5, -2.4, null], [6.5, 12, -2.4, BAS], [12, 14.5, -2.4, HAUT], [14.5, 19, -1.4, HAUT], [19, 21.5, -2.4, HAUT], [21.5, 24, -2.4, null], [24, 25.5, -1.2, null]]);
     h.objet(x + 17 * U, -0.9);
     h.bulle(x + 12.5 * U, 2.6); for (let i = 14; i <= 20; i++) P(h, x, i, 0);
     S(h, x, 25.5, 30, 0);
@@ -51,9 +51,9 @@ module.exports = [
   } },
   { nom: "Escalier enterré", f(h, x) { // marches qui descendent puis remontent sous terre
     S(h, x, 0, 4, 0);
-    boyau(h, x, [[4, 6.5, -0.8, null], [6.5, 9, -1.4, HAUT], [9, 11, -2.0, -0.6], [11, 15, -2.5, BAS], [15, 17, -2.0, -0.6], [17, 19.5, -1.4, HAUT], [19.5, 21.5, -0.8, null]]);
+    boyau(h, x, [[4, 6.5, -0.8, null], [6.5, 9, -1.4, HAUT], [9, 11, -2.0, -0.6], [11, 15, -2.5, -0.6], [15, 17, -1.9, HAUT], [17, 19.5, -1.3, null], [19.5, 21.5, -0.7, null]]);
     h.objet(x + 13 * U, -2);
-    P(h, x, 10, 0); P(h, x, 16, 0); h.scie(x + 13 * U, 1.5, 0.8, 1.6);
+    h.tapis(x + 7 * U, x + 14.5 * U, 0, 1); h.scie(x + 12 * U, 1.5, 0.8, 1.6); // dessus : tapis rapide + scie
     S(h, x, 21.5, 25, 0);
     return { l: 25, g: 0 };
   } },
