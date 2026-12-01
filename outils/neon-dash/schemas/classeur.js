@@ -5,14 +5,14 @@ const dir = path.resolve(process.argv[2] || "classeur"), ici = __dirname;
 fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
 execFileSync("node", [path.join(ici, "motifs.js"), dir], { stdio: "ignore" });
 execFileSync("node", [path.join(ici, "situations.js"), path.join(dir, "hors")], { stdio: "ignore" });
-for (let k = 1; k <= 10; k++) fs.rmSync(path.join(dir, "set" + k), { recursive: true, force: true });
+for (let k = 1; k <= 12; k++) fs.rmSync(path.join(dir, "set" + k), { recursive: true, force: true });
 const horsHtml = fs.readFileSync(path.join(dir, "hors", "index.html"), "utf8");
 fs.rmSync(path.join(dir, "hors", "index.html"), { force: true });
 const unesc = (t) => t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const liste = JSON.parse(fs.readFileSync(path.join(dir, "liste.json"), "utf8"));
 const feuilles = [];
-for (let k = 1; k <= 10; k++) feuilles.push({ nom: String(k), cases: liste.filter((c) => c[0] === k).map((c) => [c[1], c[2]]) });
+for (let k = 1; k <= 12; k++) feuilles.push({ nom: String(k), cases: liste.filter((c) => c[0] === k).map((c) => [c[1], c[2]]) });
 const hors = [...horsHtml.matchAll(/<img src="([^"]*)" alt="([^"]*)"/g)].map((m) => [unesc(m[1]), unesc(m[2])]);
 feuilles.push({ nom: "+", cases: hors.map(([f, n]) => ["hors/" + f, n]) });
 const feuille = (f, i) => {

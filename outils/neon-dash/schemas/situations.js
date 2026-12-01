@@ -3,7 +3,7 @@ const M = require("../../../jeux/dash/moteur.js"), U = M.U, fs = require("fs");
 const DIR = process.argv[2] || "schemas-situations"; fs.mkdirSync(DIR, { recursive: true });
 const groupes = [
   ["Zones tampon", ["montee", "descente", "multi-trous", "slalom"]],
-  ["Situations (1 sur 2)", ["eboulement", "ascenseurs", "effondrement", "mur-rebond"]],
+  ["Situations (1 sur 2)", ["ascenseurs", "effondrement", "mur-rebond"]],
   ["Situations (2 sur 2)", ["pendules", "porte", "deux-voies", "anneau"]],
 ];
 const u = 13, PW = 660, PH = 215; let NUM = 0;
