@@ -47,7 +47,7 @@ function monde(motif, variante) {
 
 const MAUVAIS = ["chute", "choc", "bloque"];
 // on ne plonge pas dans un trou sous le niveau du sol de départ (sinon ce n'est pas un passage naturel)
-const SOUS = M.yDe(0) - U + 0.5 * U;
+const SOUS = process.env.SOUS_LIBRE ? M.H : M.yDe(0) - U + 0.5 * U; // SOUS_LIBRE=1 : passages sous le sol permis (set 9)
 const mauvais = (ev, j) => ev.some((e) => MAUVAIS.includes(e)) || j.y > SOUS;
 function cle(j, anime) {
   // pièges synchronisés seulement : le temps ne compte qu'à partir du premier déclenchement

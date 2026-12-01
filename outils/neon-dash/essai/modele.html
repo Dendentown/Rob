@@ -17,6 +17,10 @@ h1 { margin: 0; font-size: calc(var(--lw) * .035); letter-spacing: .15em; color:
   box-shadow: 0 0 10px var(--c, var(--cyan)), inset 0 0 8px var(--c, var(--cyan)); display: grid; place-items: center; cursor: pointer; padding: 0; }
 .icone svg { width: 60%; height: 60%; }
 .cadre { width: var(--lw); height: calc(var(--lw) * 450 / 800); border: 3px solid var(--rose); box-shadow: 0 0 14px var(--rose), inset 0 0 10px var(--rose); background: #000; line-height: 0; z-index: 1; }
+#choix { display: flex; gap: calc(var(--lw) * .01); z-index: 1; }
+#choix:empty { display: none; }
+#choix button { font: bold calc(var(--lw) * .02) "Courier New", monospace; width: calc(var(--lw) * .05); height: calc(var(--lw) * .045); border: 2px solid var(--rose); background: #05010f; color: var(--rose); cursor: pointer; padding: 0; }
+#choix button.on { background: var(--rose); color: #05010f; box-shadow: 0 0 10px var(--rose); }
 canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 </style></head><body>
 <div id="tout">
@@ -26,6 +30,7 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
     <button class="icone" id="plein" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h7v2H5v5H3zm11 0h7v7h-2V5h-5zM3 14h2v5h5v2H3zm16 0h2v7h-7v-2h5z"/></svg></button>
   </header>
   <div class="cadre"><canvas id="ecran" width="800" height="450"></canvas></div>
+  <div id="choix"></div>
 </div>
 <script>var U = 30;</script>
 <script src="moteur.js"></script>
@@ -34,6 +39,12 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
 (function () {
   const M = window.DashMoteur, P = window.PISTE, W = 800, H = 450, X_CUBE = M.X_CUBE;
   document.title = "Néon Dash — " + P.nom;
+  if (P.liste) { // un bouton par motif
+    const ch = document.getElementById("choix");
+    P.liste.forEach((mo, i) => { const b = document.createElement("button"); b.textContent = i + 1; b.title = mo.nom; b.onclick = () => { P.choix = i; nouvelle(); maj(); }; ch.appendChild(b); });
+    var maj = () => [...ch.children].forEach((b, i) => b.classList.toggle("on", i === (P.choix || 0)));
+    setTimeout(maj);
+  }
   // mise en page : toujours en paysage (téléphone tenu en portrait : on tourne tout)
   const tout = document.getElementById("tout");
   function mise() {
@@ -41,7 +52,7 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
     const L = tourne ? vh : vw, C = tourne ? vw : vh;
     tout.style.width = L + "px"; tout.style.height = C + "px";
     tout.style.transform = tourne ? `translate(${vw}px,0) rotate(90deg)` : "none"; tout.style.transformOrigin = "0 0";
-    const lw = Math.min(L * 0.96, (C * 0.86) * 800 / 450 / 1.12);
+    const lw = Math.min(L * 0.96, (C * (window.PISTE && window.PISTE.liste ? 0.8 : 0.86)) * 800 / 450 / 1.12);
     tout.style.setProperty("--lw", lw + "px");
   }
   addEventListener("resize", mise); mise();
@@ -57,7 +68,7 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
       const c = M.MORCEAUX.find((c) => c.nom === P.nom); if (!c) throw new Error("situation inconnue : " + P.nom);
       res = c.f(m, x0, 0, m.alea);
     } else {
-      const mo = P.type === "set" ? M.SETS[P.set - 1].find((o) => o.nom === P.nom) : P;
+      const mo = P.type === "set" ? M.SETS[P.set - 1].find((o) => o.nom === P.nom) : P.liste ? P.liste[P.choix || 0] : P;
       if (!mo) throw new Error("motif inconnu : " + P.nom);
       const r = mo.f(M.aides(m, x0, 0, 1), x0, 0, mo.emplacements ? [...Array(mo.emplacements).keys()] : []);
       res = { l: r.l, g: r.g || 0 };
