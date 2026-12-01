@@ -19,7 +19,7 @@ module.exports = [
     S(h, x, 0, 4, 0);
     boyau(h, x, [[4, 7.5, -2.4, null], [7.5, 10, -2.4, BAS], [10, 14, -2.4, HAUT], [14, 18, -2.4, BAS], [18, 20.5, -2.4, null], [20.5, 22, -1.2, null]]);
     P(h, x, 11.5, -2.4); h.objet(x + 16 * U, -1.9);
-    P(h, x, 9, 0); P(h, x, 16, 0); h.pilier(x + 12.5 * U, 0, 1, 1);
+    P(h, x, 9, 0); P(h, x, 16, 0); h.pilier(x + 12.5 * U, 0, 1, 1); h.tremplin(x + 3 * U, 0); // dessus : tremplin avant le trou
     S(h, x, 22, 26, 0);
     return { l: 26, g: 0 };
   } },
@@ -71,16 +71,17 @@ module.exports = [
   { nom: "Tapis du dessous", f(h, x) { // dessous, un tapis rapide ; dessus, un tapis lent et des piques
     S(h, x, 0, 4, 0);
     boyau(h, x, [[4, 7.5, -2.4, null], [7.5, 21, -2.4, BAS], [21, 23.5, -2.4, null], [23.5, 25, -1.2, null]]);
-    h.tapis(x + 8 * U, x + 20 * U, -2.4, 1); h.objet(x + 18 * U, -1.9);
-    h.tapis(x + 8 * U, x + 20 * U, 0, -1); P(h, x, 11, 0); P(h, x, 16, 0);
+    h.tapis(x + 8 * U, x + 20 * U, -2.4, 1);
+    P(h, x, 11, 0); P(h, x, 16, 0); h.tapis(x + 12 * U, x + 16 * U, 0, -1); h.objet(x + 14 * U, 0.5); // dessus : l'objet entre les piques, tapis lent
     S(h, x, 25, 29, 0);
     return { l: 29, g: 0 };
   } },
-  { nom: "Fente", f(h, x) { // entrée cachée : une fente entre deux piliers mène à une petite chambre fermée
-    S(h, x, 0, 8, 0); h.pilier(x + 7 * U, 0, 2, 1);
-    boyau(h, x, [[8, 9.6, -1.3, null], [9.6, 12, -1.3, -0.1], [12, 16, -2.4, BAS], [16, 18.5, -2.4, null], [18.5, 20, -1.2, null]]);
-    h.pilier(x + 9.6 * U, 0, 2, 1); h.objet(x + 13 * U, -1.9);
-    P(h, x, 13, 0);
+  { nom: "Fente", f(h, x) { // escalier : au bout de la 2e marche, un trou mène au petit souterrain ; en haut, tapis rapide sur la dernière marche
+    S(h, x, 0, 4, 0); S(h, x, 4, 6, 1); S(h, x, 6, 8, 2);            // marches 1 et 2
+    S(h, x, 8, 13, -1.6); h.pilier(x + 10 * U, -0.4, 3.4, 3);         // trou (8 → 10) puis dernière marche, posée au-dessus du boyau
+    h.tapis(x + 10 * U, x + 13 * U, 3, 1);                            // tapis rapide en haut
+    boyau(h, x, [[13, 16, -2.4, BAS], [16, 18.5, -2.4, null], [18.5, 20, -1.2, null]]);
+    h.objet(x + 14.5 * U, -1.9); P(h, x, 14.5, 0);
     S(h, x, 20, 24, 0);
     return { l: 24, g: 0 };
   } },
@@ -88,7 +89,7 @@ module.exports = [
     S(h, x, 0, 4, 0);
     boyau(h, x, [[4, 7.5, -2.5, null], [7.5, 20, -2.5, -0.3], [20, 22.5, -2.5, null]]);
     PH(h, x, 10, -0.3); PH(h, x, 14, -0.3); PH(h, x, 18, -0.3); P(h, x, 12, -2.5); P(h, x, 16, -2.5);
-    h.objet(x + 14 * U, -2); h.bulle(x + 21 * U, -1.8);
+    h.objet(x + 14 * U, -2);
     h.pilier(x + 13 * U, 0, 2, 2);
     S(h, x, 22.5, 27, 0);
     return { l: 27, g: 0 };
