@@ -5,7 +5,7 @@ const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
 const P = (h, x, i, g) => h.pique(x + i * U, g), PH = (h, x, i, g) => h.piqueHaut(x + i * U, g);
 const B = (h, x, i, n, w, g0) => h.pilier(x + i * U, g0 || 0, n, w || 1); // bloc posé (dessus à g0 + n)
 const N = (h, x, a, b) => h.sombre(x + a * U, x + b * U);
-let OX = 18.2, OY = 2.4; // objet de l'Escalier noir (réglé au banc)
+let OX = 18.2, OY = 3.9; // objet de l'Escalier noir (réglé au banc)
 module.exports = [
   { nom: "Sombre", f(h, x) {
     S(h, x, 0, 21, 0); N(h, x, 2, 20);
@@ -33,7 +33,7 @@ module.exports = [
     S(h, x, 0, 4, 0); N(h, x, 3, 23);
     S(h, x, 4, 7, 1); S(h, x, 7, 10, 2); S(h, x, 10, 13, 3); S(h, x, 13, 16, 2);
     S(h, x, 16, 16.5, 1); S(h, x, 16.5, 18.5, -2.4); S(h, x, 18.5, 19, 1); S(h, x, 19, 23, 0); // trou à la place du 2e pique
-    P(h, x, 11.5, 3); h.bulle(x + 17.5 * U, -1.6); h.objet(x + OX * U, OY);
+    P(h, x, 11.5, 3); h.bulle(x + 17.5 * U, -0.1); h.objet(x + OX * U, OY);
     return { l: 23, g: 0 };
   } },
   { nom: "Bulles dans le noir", f(h, x) { // un grand trou dans le noir : il faut les 3 bulles pour en sortir (la 3e plus loin)
