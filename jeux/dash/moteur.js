@@ -653,6 +653,10 @@
       },
       bulle: (x, g) => m.bulles.push({ id: id(), x: X(x), y: Y(g) }),
       sombre: (x1, x2) => m.sombres.push({ id: id(), x: X(x1), w: W(x2 - x1) }), // zone sombre (set 10)
+      // éboulement (set 12) : bloc qui tombe du plafond (dessous au niveau gHaut) jusqu'au niveau gFin ; dalles fragiles ; plateforme mobile
+      tombant: (x, gHaut, gFin, w, h) => m.tombants.push({ id: id(), x: X(x), y0: Y(gHaut), yFin: Y(gFin) - (h || 1) * U, w: (w || 1) * U, h: (h || 1) * U }),
+      fragile: (x, g, w) => { for (let i = 0; i < (w || 1); i++) m.fragiles.push({ id: id(), x: X(x) + i * U, y: Y(g), w: U, h: 0.4 * U }); },
+      mobile: (x, g, w, amp, P, ph) => m.mobiles.push({ id: id(), x: X(x), w: (w || 3) * U, h: 0.5 * U, yc: Y(g), amp: (amp || 1.5) * U, P: P || 2.2, ph: ph || 0 }),
       // porte laser verticale (niveaux g1 → g2) et laser horizontal (niveau g) : clignotent (P, ph), options o (toujours, suit, seuil, repousse)
       laser: (x, g1, g2, P, ph, o) => m.lasers.push(Object.assign({ id: id(), x: X(x) + 12, w: 6, y1: Y(g2), y2: Y(g1), P: P || 1.4, ph: ph || 0 }, o || {})),
       laserH: (x1, x2, g, P, ph, o) => m.lasersH.push(Object.assign({ id: id(), x: X(x1), w: W(x2 - x1), y: Y(g), P: P || 1.8, ph: ph || 0 }, o || {})),
