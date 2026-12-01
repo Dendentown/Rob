@@ -1,11 +1,17 @@
-// Proposition (set 6) : à la place de « Montée en bulles »
+// Proposition (set 6) : à la place de « Montée en bulles » — 3 fois le même passage :
+// saut → bulle sous le plafond → petite marche → petit saut sur la plateforme suivante (+2,2)
 ({ nom: "Montée sous plafonds", f(h, x) {
   const D = (a, b, g) => h.dalle(x + a * U, x + b * U, g);
-  h.sol(x, x + 2 * U, 0); D(3, 7, 1.2);
-  h.pilierHaut(x + 7.5 * U, 3.8, 5);   // plafond au-dessus de la bulle et de la marche
-  h.bulle(x + 9.5 * U, 1.6);
-  D(11, 13, 1.8);                       // petite marche
-  D(14, 18, 3.4);                       // plateforme haute, après la fin du plafond
-  h.sol(x + 20 * U, x + 24 * U, 0);
-  return { l: 24, g: 0 };
+  h.sol(x, x + 7 * U, 0);
+  let a = 7, g = 0;                       // a : fin de la plateforme de départ, g : son niveau
+  for (let k = 0; k < 3; k++) {
+    h.pilierHaut(x + (a + 0.5) * U, g + 2.6, 5); // plafond au-dessus de la bulle et de la marche
+    h.bulle(x + (a + 2.5) * U, g + 0.4);
+    D(a + 4, a + 6, g + 0.6);                   // petite marche
+    g += 2.2; D(a + 7, a + 11, g);              // plateforme suivante, après la fin du plafond
+    a += 11;
+  }
+  h.objet(x + (a - 1) * U, g + 0.5);
+  h.sol(x + (a + 2) * U, x + (a + 6) * U, 0);
+  return { l: a + 6, g: 0 };
 } })
