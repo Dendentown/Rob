@@ -60,7 +60,7 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
 
   // CONSTRUIRE
   function construire(M, P) {
-    const U = M.U, m = M.creerMonde(1); m.speciales = false; m.fin = Infinity;
+    const U = M.U, m = M.creerMonde(1); m.speciales = false; m.fin = Infinity; m.course = true; // (stalactites : pendues, tombent quand on passe)
     const x0 = 15 * U;
     m.rects.length = 0; m.rects.push({ id: m.id++, x: -20 * U, y: M.yDe(0), w: 20 * U + x0, h: M.H + 300 - M.yDe(0), type: "sol" });
     let res;
@@ -166,9 +166,11 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
     M.rectsDuMoment(monde, j).forEach((r) => { if (r.src && visible(r)) bloc(versEcran(r.x), r.y, r.w, r.h); });
     monde.piques.forEach((p) => {
       if (p.detruit || p.cache || !visible(p)) return;
+      let dy = 0; // stalactite qui vient de tomber : elle descend du plafond en 0,3 s puis reste plantée
+      if (p.plante) { const k = Math.min(1, (performance.now() - p.tT) / 300); if (k < 1) dy = (1 - k) * (p.y - p.yH - U); }
       const X = versEcran(p.x), s = p.bas ? 1 : -1, b = p.bas ? 0 : U;
       const sp = sprite("pique" + s, U, U, 10, (c) => { c.fillStyle = "#ff2bd6"; c.shadowColor = "#ff2bd6"; c.shadowBlur = 10; c.beginPath(); c.moveTo(0, b); c.lineTo(U / 2, b + s * U); c.lineTo(U, b); c.closePath(); c.fill(); c.shadowBlur = 0; c.fillStyle = "#05010f"; c.beginPath(); c.moveTo(8, b); c.lineTo(U / 2, b + s * (U - 14)); c.lineTo(U - 8, b); c.closePath(); c.fill(); });
-      ctx.drawImage(sp, X - sp.p, p.y - b - sp.p);
+      ctx.drawImage(sp, X - sp.p, p.y - dy - b - sp.p);
     });
     monde.tremplins.forEach((tr) => { if (!visible(tr)) return; const sp = sprite("tremplin", U - 6, 6, 14, (c) => { c.fillStyle = "#ffe14d"; c.shadowColor = "#ffe14d"; c.shadowBlur = 14; c.fillRect(0, 0, U - 6, 6); }); ctx.drawImage(sp, versEcran(tr.x) + 3 - sp.p, tr.y - 6 - sp.p); });
     monde.boites.forEach((b) => {
@@ -221,7 +223,13 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
   function boucle(t) {
     const dt = Math.min(0.025, (t - avant) / 1000); avant = t;
     if (attente > 0) attente -= dt;
-    else { M.etape(j, monde, dt, appui || demande); demande = false; }
+    else {
+      const ev = M.etape(j, monde, dt, appui || demande); demande = false;
+      if (ev.includes("stalactite")) { // comme en course : la stalactite tombe derrière le premier et se plante au sol
+        const p = monde.piques.find((q) => q.id === j.stalV);
+        if (p && !p.detruit) { p.detruit = true; p.tT = performance.now(); const sol = monde.piques.find((q) => q.id === p.stal); if (sol) { sol.cache = false; sol.plante = true; sol.tT = p.tT; sol.yH = p.y; } }
+      }
+    }
     if (j.x > fin || j.y > H + 200) nouvelle();
     dessiner(t); requestAnimationFrame(boucle);
   }
