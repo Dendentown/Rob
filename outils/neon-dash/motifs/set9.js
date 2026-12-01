@@ -33,10 +33,10 @@ module.exports = [
   } },
   { nom: "Chambre haute", f(h, x) { // dessous : on remonte dans une petite chambre (objet), on redescend, 2 piques ; dessus : piques + bulle
     S(h, x, 0, 4, 0);
-    boyau(h, x, [[4, 6.5, -2.4, null], [6.5, 12, -2.4, BAS], [12, 14.5, -2.4, HAUT], [14.5, 19, -1.4, HAUT], [19, 26, -2.4, HAUT], [26, 27.5, -2.4, null], [27.5, 28.7, -1.2, null]]);
-    h.objet(x + 17 * U, -0.9); P(h, x, 21.5, -2.4); P(h, x, 24, -2.4); // après l'objet : 2 piques en bas
+    boyau(h, x, [[4, 6.5, -2.4, null], [6.5, 12, -2.4, BAS], [12, 14.5, -2.4, HAUT], [14.5, 19, -1.4, HAUT], [19, 24, -2.4, HAUT], [24, 25.5, -2.4, null], [25.5, 26.7, -1.2, null]]);
+    h.objet(x + 17 * U, -0.9); P(h, x, 22, -2.4); // après l'objet : un pique en bas
     h.bulle(x + 12.5 * U, 2.6); for (let i = 14; i <= 20; i++) P(h, x, i, 0);
-    S(h, x, 28.7, 32, 0);
+    S(h, x, 26.7, 32, 0);
     return { l: 32, g: 0 };
   } },
   { nom: "Dents", f(h, x) { // piques en bas et en haut du boyau, en alternance
@@ -72,7 +72,7 @@ module.exports = [
     S(h, x, 0, 4, 0);
     boyau(h, x, [[4, 7.5, -2.4, null], [7.5, 21, -2.4, BAS], [21, 23.5, -2.4, null], [23.5, 25, -1.2, null]]);
     h.tapis(x + 8 * U, x + 20 * U, -2.4, 1);
-    P(h, x, 11, 0); P(h, x, 16, 0); h.tapis(x + 12 * U, x + 16 * U, 0, -1); h.objet(x + 14 * U, 0.5); // dessus : l'objet entre les piques, tapis lent
+    h.scieH(x + 11 * U, -0.2, 1, 2, 0, 9); h.scie(x + 16.5 * U, 1.2, 0.9, 1.6); h.objet(x + 14 * U, 0.5); // dessus : scie à moitié dans le sol (gauche-droite), objet, scie qui monte et descend
     S(h, x, 25, 29, 0);
     return { l: 29, g: 0 };
   } },
@@ -86,14 +86,16 @@ module.exports = [
     S(h, x, 20, 24, 0);
     return { l: 24, g: 0 };
   } },
-  { nom: "Grotte", f(h, x) { // chambre plus grande, stalactites au plafond, sortie par une bulle
+  { nom: "Grotte", f(h, x) { // dessous : grande chambre, stalactites et piques, objet ; dessus : plafond très bas, 2 tapis rapides
+    // et un trou juste après l'objet : un bon petit saut fait passer d'un tapis à l'autre, sinon on tombe dans la grotte (après l'objet)
     S(h, x, 0, 4, 0);
-    boyau(h, x, [[4, 7.5, -2.5, null], [7.5, 20, -2.5, -0.3], [20, 22.5, -2.5, null]]);
-    PH(h, x, 10, -0.3); PH(h, x, 14, -0.3); PH(h, x, 18, -0.3); P(h, x, 12, -2.5); P(h, x, 16, -2.5);
-    h.objet(x + 14 * U, -2);
-    h.pilier(x + 13 * U, 0, 2, 2);
-    S(h, x, 22.5, 27, 0);
-    return { l: 27, g: 0 };
+    boyau(h, x, [[4, 7.5, -2.5, null], [7.5, 15.5, -2.5, -0.3], [15.5, 17, -2.5, null], [17, 21, -2.5, -0.3], [21, 22.5, -2.5, null], [22.5, 24, -1.2, null]]);
+    PH(h, x, 10, -0.3); PH(h, x, 13.5, -0.3); P(h, x, 12, -2.5); P(h, x, 18.5, -2.5); PH(h, x, 20, -0.3);
+    h.objet(x + 14.5 * U, -2);
+    h.pilierHaut(x + 9 * U, 1.4, 12);                                  // plafond très bas au-dessus du chemin du haut
+    h.tapis(x + 9 * U, x + 15.5 * U, 0, 1); h.tapis(x + 17 * U, x + 21 * U, 0, 1);
+    S(h, x, 24, 28, 0);
+    return { l: 28, g: 0 };
   } },
   { nom: "Égout", f(h, x) { // boyau étroit, une scie va et vient : passer au bon moment
     S(h, x, 0, 4, 0);
