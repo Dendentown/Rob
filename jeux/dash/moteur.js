@@ -1775,7 +1775,7 @@
     j.t += dt;
     const s = j.grav; // 1 = normal, -1 = la tête en bas
     const presse = appui && !j.prec; j.prec = appui;
-    ["boost", "mini", "fronde", "lentG", "petit", "lent", "stun", "inv", "elanT"].forEach((k) => { if (j[k] > 0) j[k] = Math.max(0, j[k] - dt); });
+    ["boost", "mini", "fronde", "lentG", "petit", "lent", "stun", "inv", "elanT", "sansObjet"].forEach((k) => { if (j[k] > 0) j[k] = Math.max(0, j[k] - dt); });
     if (j.croc) { balancer(j, m, dt, ev); if (j.croc) { if (j.x >= m.fin) ev.push("fini"); return ev; } }
     if (j.fusee > 0 || j.fusee < 0) { // FUSÉE : vaisseau orange qui fonce (×1,5) et traverse tout
       j.fusee -= dt; j.tirage = null; j.stun = 0; j.recul = 0;
@@ -1890,11 +1890,12 @@
     if (j.sol) for (const o of m.tapis) if (Math.abs(j.y + U - o.y) < 3 && j.x + U / 2 > o.x && j.x + U / 2 < o.x + o.w) j.tapis = o.dir;
 
     const touche = (hx1, hx2, hy1, hy2) => j.x + U - 6 > hx1 && j.x + 6 < hx2 && j.y + U - 4 > hy1 && j.y + 4 < hy2;
-    function aie(src, bas) {
+    function aie(src, bas, laser) {
       if (j.boost > 0 && src) { src.detruit = true; ev.push("casse"); return; }
       if (j.inv > 0) return;
       if (j.bouclier) { j.bouclier = false; if (src) src.detruit = true; ev.push("bouclier"); return; }
       j.v *= 0.25; j.inv = 0.7;
+      if (laser) { j.v *= 0.4; j.lent = Math.max(j.lent || 0, 1); j.sansObjet = 1.2; } // laser (01/12) : ralentit plus, et pas d'objet pendant 1,2 s
       j.vy = bas ? Math.max(j.vy, 250) : Math.min(j.vy, -380); // vers le bas (plafond) ou petit rebond
       ev.push("choc");
       if (src && src.repousse && j.recul <= 0) { j.recul = 0.35; j.v = 0; ev.push("recul"); } // gardien : repousse en arrière
@@ -1909,7 +1910,7 @@
     }
     for (const o of m.lasers) {
       if (o.detruit || o.x > j.x + U || o.x + o.w < j.x || !laserActif(o, j.t)) continue;
-      if (touche(o.x, o.x + o.w, o.y1, o.y2)) aie(o, s < 0);
+      if (touche(o.x, o.x + o.w, o.y1, o.y2)) aie(o, s < 0, true);
     }
     for (const o of m.pendules) {
       if (o.detruit || Math.abs(o.x - j.x) > o.L + U) continue;
@@ -1937,11 +1938,11 @@
         if (j.trig[o.id] == null || j.x > o.x + o.w) continue;
         const e = etatSuiveur(o, j);
         if (e.etat === "charge" || (e.etat === null && j.lazY[o.id] == null)) { j.lazY = Object.assign({}, j.lazY, { [o.id]: j.y + U / 2 }); continue; }
-        if (e.etat === "feu" && j.x + U > o.x && j.y + 4 < e.y + 3 && j.y + U - 4 > e.y - 3) aie(o, false);
+        if (e.etat === "feu" && j.x + U > o.x && j.y + 4 < e.y + 3 && j.y + U - 4 > e.y - 3) aie(o, false, true);
         continue;
       }
       if (o.detruit || o.x > j.x + U || o.x + o.w < j.x || !laserHActif(o, j.t)) continue;
-      if (j.y + 4 < o.y + 3 && j.y + U - 4 > o.y - 3) aie(o, false);
+      if (j.y + 4 < o.y + 3 && j.y + U - 4 > o.y - 3) aie(o, false, true);
     }
     for (const o of m.scies) {
       if (o.detruit || Math.abs(o.x - j.x) > 3 * U + (o.ax || 0)) continue;
@@ -1978,7 +1979,7 @@
       if (j.x + U > o.x && j.x < o.x + o.w && j.y + U > o.y - 10 && j.y < o.y) { j.trig[o.porte] = j.t; ev.push("porte"); }
     }
     for (const b of m.boites) {
-      if (j.boites.includes(b.id)) continue;
+      if (j.boites.includes(b.id) || j.sansObjet > 0) continue; // juste après un laser : pas d'objet
       if (Math.abs(j.x + U / 2 - b.x) < U * 0.9 && Math.abs(j.y + U / 2 - b.y) < U * 0.9) { j.boites.push(b.id); ev.push("boite"); }
     }
     for (const f of m.flaques) {
