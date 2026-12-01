@@ -8,7 +8,8 @@ const T = (h, x, i, gHaut, gFin, w, ht, o) => h.tombant(x + i * U, gHaut, gFin, 
 const PL = (h, x, a, b, gBas) => h.pilierHaut(x + a * U, gBas, b - a);                    // plafond
 const FENTES = (h, x, a, b, fentes) => { let c = a; for (const [f1, f2] of fentes) { if (f1 > c) S(h, x, c, f1, 0); c = f2; } S(h, x, c, b, 0); }; // sol percé de fentes
 const VIDE = -9; // les blocs tombent jusque-là : hors de l'écran
-const LENT = { delai: 0.6, grav: 0.17, porteur: true }; // se décroche un peu plus tard, tombe lentement, on peut monter dessus pendant la chute
+const PB = 3.2, PYR = { delai: 0.25, grav: 0.6, porteur: true }; // pyramides : bas des colonnes au niveau PB
+const LENT = { delai: 0.4, grav: 0.4, porteur: true }; // se décroche un peu plus tard, tombe lentement, on peut monter dessus pendant la chute
 module.exports = [
   { nom: "Éboulement", f(h, x) { // (hors set) des cubes se détachent du plafond juste avant qu'on arrive : on saute par-dessus
     S(h, x, 0, 18, 0); PL(h, x, 2, 16, 5);
@@ -18,17 +19,18 @@ module.exports = [
   { nom: "Pyramides qui tombent", f(h, x) { // deux pyramides de boîtes se décrochent du plafond et tombent dans le vide par des fentes du sol :
     // sauter dessus pendant leur chute pour atteindre la plateforme du haut et l'objet ; sinon on continue en bas
     const col = [[7, 2], [8, 3], [9, 2], [13, 2], [14, 3], [15, 4], [16, 3]];
-    FENTES(h, x, 0, 30, [[7, 10], [13, 17]]); PL(h, x, 1, 18, 6);
-    col.forEach(([i, n]) => T(h, x, i, 6, VIDE, 1, n, LENT));
-    D(h, x, 18, 25, 4); h.objet(x + 23.5 * U, 4.6);
+    FENTES(h, x, 0, 30, [[7, 10], [13, 17]]); PL(h, x, 1, 18, 7.4);
+    col.forEach(([i, n]) => T(h, x, i, PB + n, VIDE, 1, n, PYR));   // colonnes alignées par le bas (forme de pyramide)
+    D(h, x, 18, 25, 3.2); h.objet(x + 23.5 * U, 3.8);
     return { l: 30, g: 0 };
   } },
-  { nom: "Pont qui s'effondre", f(h, x) { // un pont au-dessus du vide qui s'effondre case par case juste derrière le joueur ; un bloc puis un pilier
-    // (2 de haut) tombent du plafond sur le pont : si on reste bloqué, la case sous soi tombe ; les blocs tombent avec le pont
-    S(h, x, 0, 4, 0); const pont = h.fragile(x + 4 * U, 0, 12, { derriere: true }); S(h, x, 16, 22, 0); PL(h, x, 3, 14, 5);
+  { nom: "Pont qui s'effondre", f(h, x) { // un long pont au-dessus du vide qui s'effondre case par case juste derrière le joueur ;
+    // tombent du plafond sur le pont : un bloc, un pilier (2 de haut), une stalactite, puis un autre pilier ; si on reste bloqué, on tombe
+    S(h, x, 0, 4, 0); const pont = h.fragile(x + 4 * U, 0, 20, { derriere: true }); S(h, x, 24, 30, 0); PL(h, x, 3, 22, 5);
     T(h, x, 7, 5, 0, 1, 1, { sur: pont[3].id }); T(h, x, 12, 5, 0, 1, 2, { sur: pont[8].id });
+    h.stalactite(x + 16 * U, 5, 0); T(h, x, 20, 5, 0, 1, 2, { sur: pont[16].id });
     h.objet(x + 10 * U, 1.8);
-    return { l: 22, g: 0 };
+    return { l: 30, g: 0 };
   } },
   { nom: "Avalanche", f(h, x) { // on descend un escalier pendant que des rochers dégringolent sur les marches
     S(h, x, 0, 4, 3); S(h, x, 4, 8, 2); S(h, x, 8, 12, 1); S(h, x, 12, 20, 0); PL(h, x, 3, 18, 6.5);
@@ -44,7 +46,7 @@ module.exports = [
   { nom: "Gros bloc", f(h, x) { // un gros bloc (2 × 2) tombe dans le vide par une fente : sauter dessus au bon moment pour atteindre
     // la plateforme haute avec l'objet ; sinon on saute la fente et on continue en bas
     FENTES(h, x, 0, 28, [[10, 12]]); PL(h, x, 1, 12, 5.2);
-    T(h, x, 10, 5.2, VIDE, 2, 2, LENT); D(h, x, 13, 20, 3.6); h.objet(x + 18.5 * U, 4.2);
+    T(h, x, 10, 5.2, VIDE, 2, 2, LENT); D(h, x, 13, 20, 2.8); h.objet(x + 18.5 * U, 3.4);
     return { l: 28, g: 0 };
   } },
   { nom: "Pont de rochers", f(h, x) { // un trou : les rochers tombent dedans et forment un pont pour traverser
@@ -57,7 +59,7 @@ module.exports = [
     // chute pour atteindre la plateforme et l'objet ; sinon on continue en bas (piques)
     FENTES(h, x, 0, 28, [[7, 8], [9, 10], [11, 12]]); PL(h, x, 1, 18, 6.5);
     T(h, x, 7, 6.5, VIDE, 1, 1, LENT); T(h, x, 9, 6.5, VIDE, 1, 2, LENT); T(h, x, 11, 6.5, VIDE, 1, 3, LENT);
-    D(h, x, 12, 18, 3.4); h.objet(x + 17 * U, 4);
+    D(h, x, 12, 18, 2.8); h.objet(x + 17 * U, 3.4);
     return { l: 28, g: 0 };
   } },
   { nom: "Corniche", f(h, x) { // en haut, des dalles fragiles avec l'objet ; en bas, des rochers tombent
