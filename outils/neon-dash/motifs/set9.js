@@ -19,7 +19,7 @@ module.exports = [
     S(h, x, 0, 4, 0);
     boyau(h, x, [[4, 7.5, -2.4, null], [7.5, 10, -2.4, BAS], [10, 14, -2.4, HAUT], [14, 18, -2.4, BAS], [18, 20.5, -2.4, null], [20.5, 22, -1.2, null]]);
     P(h, x, 11.5, -2.4); h.objet(x + 16 * U, -1.9);
-    P(h, x, 8, 0); P(h, x, 9, 0); P(h, x, 16, 0); h.pilier(x + 12 * U, 0, 2, 1);
+    P(h, x, 9, 0); P(h, x, 16, 0); h.pilier(x + 12.5 * U, 0, 1, 1); // dessus : facile
     S(h, x, 22, 26, 0);
     return { l: 26, g: 0 };
   } },
@@ -31,13 +31,13 @@ module.exports = [
     S(h, x, 25.5, 30, 0);
     return { l: 30, g: 0 };
   } },
-  { nom: "Chambre haute", f(h, x) { // dessous : on remonte dans une petite chambre (objet) puis on redescend ; dessus : piques + bulle
+  { nom: "Chambre haute", f(h, x) { // dessous : on remonte dans une petite chambre (objet), on redescend, 2 piques ; dessus : piques + bulle
     S(h, x, 0, 4, 0);
-    boyau(h, x, [[4, 6.5, -2.4, null], [6.5, 12, -2.4, BAS], [12, 14.5, -2.4, HAUT], [14.5, 19, -1.4, HAUT], [19, 21.5, -2.4, HAUT], [21.5, 24, -2.4, null], [24, 25.5, -1.2, null]]);
-    h.objet(x + 17 * U, -0.9);
+    boyau(h, x, [[4, 6.5, -2.4, null], [6.5, 12, -2.4, BAS], [12, 14.5, -2.4, HAUT], [14.5, 19, -1.4, HAUT], [19, 26, -2.4, HAUT], [26, 27.5, -2.4, null], [27.5, 28.7, -1.2, null]]);
+    h.objet(x + 17 * U, -0.9); P(h, x, 21.5, -2.4); P(h, x, 24, -2.4); // après l'objet : 2 piques en bas
     h.bulle(x + 12.5 * U, 2.6); for (let i = 14; i <= 20; i++) P(h, x, i, 0);
-    S(h, x, 25.5, 30, 0);
-    return { l: 30, g: 0 };
+    S(h, x, 28.7, 32, 0);
+    return { l: 32, g: 0 };
   } },
   { nom: "Dents", f(h, x) { // piques en bas et en haut du boyau, en alternance
     S(h, x, 0, 4, 0);
@@ -57,14 +57,15 @@ module.exports = [
     S(h, x, 21.5, 25, 0);
     return { l: 25, g: 0 };
   } },
-  { nom: "Deux terriers", f(h, x) { // deux petites chambres : on ressort entre les deux puis on replonge
+  { nom: "Deux terriers", f(h, x) { // dessous : deux chambres, l'objet dans la 2e ; dessus plus court : bulle → par-dessus les piques → petit pilier
     S(h, x, 0, 4, 0);
-    boyau(h, x, [[4, 7.5, -2.4, null], [7.5, 11, -2.4, BAS], [11, 13.5, -2.4, null], [13.5, 15, -1.2, null]]);
-    S(h, x, 15, 16, 0);
-    boyau(h, x, [[16, 19.5, -2.4, null], [19.5, 23, -2.4, BAS], [23, 25.5, -2.4, null], [25.5, 27, -1.2, null]]);
-    h.objet(x + 21 * U, -1.9);
-    P(h, x, 8.5, 0); P(h, x, 9.5, 0); P(h, x, 20.5, 0); P(h, x, 21.5, 0);
-    S(h, x, 27, 31, 0);
+    boyau(h, x, [[4, 7.5, -2.4, null], [7.5, 12, -2.4, BAS], [12, 14, -2.4, null], [14, 15.4, -1.2, null]]);
+    S(h, x, 15.4, 16, 0);
+    boyau(h, x, [[16, 19.5, -2.4, null], [19.5, 24, -2.4, BAS], [24, 26, -2.4, null], [26, 27.4, -1.2, null]]);
+    h.objet(x + 22 * U, -1.9);
+    h.bulle(x + 5.5 * U, 1.6); P(h, x, 8, 0); P(h, x, 9, 0); P(h, x, 10, 0); h.pilier(x + 11 * U, 0, 1.5, 1);
+    h.bulle(x + 17.5 * U, 1.6); P(h, x, 20, 0); P(h, x, 21, 0); P(h, x, 22, 0); h.pilier(x + 23 * U, 0, 1.5, 1);
+    S(h, x, 27.4, 31, 0);
     return { l: 31, g: 0 };
   } },
   { nom: "Tapis du dessous", f(h, x) { // dessous, un tapis rapide ; dessus, un tapis lent et des piques
