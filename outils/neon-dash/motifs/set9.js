@@ -98,7 +98,7 @@ module.exports = [
   { nom: "Égout", f(h, x) { // boyau étroit, une scie va et vient : passer au bon moment
     S(h, x, 0, 4, 0);
     boyau(h, x, [[4, 7.5, -2.4, null], [7.5, 22, -2.4, -0.6], [22, 24.5, -2.4, null], [24.5, 26, -1.2, null]]);
-    h.scieH(x + 14 * U, -2.6, 2, 2.4, 0, 9); // scie à moitié dans le sol : on la saute h.objet(x + 18 * U, -1.9);
+    h.scieH(x + 14 * U, -2.6, 2, 2.4, 0, 9); h.objet(x + 17.5 * U, -1.9); // scie à moitié dans le sol (on la saute), objet juste après
     P(h, x, 11, 0); P(h, x, 17, 0);
     S(h, x, 26, 30, 0);
     return { l: 30, g: 0 };
