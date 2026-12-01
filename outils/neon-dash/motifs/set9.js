@@ -76,12 +76,13 @@ module.exports = [
     S(h, x, 25, 29, 0);
     return { l: 29, g: 0 };
   } },
-  { nom: "Fente", f(h, x) { // escalier : au bout de la 2e marche, un trou mène au petit souterrain ; en haut, tapis rapide sur la dernière marche
+  { nom: "Fente", f(h, x) { // escalier : au bout de la 2e marche, une fente (juste la taille du cube) mène au petit souterrain ;
+    // en bas de l'escalier, à droite, un tapis rapide : il faut sauter de la dernière marche pour le prendre
     S(h, x, 0, 4, 0); S(h, x, 4, 6, 1); S(h, x, 6, 8, 2);            // marches 1 et 2
-    S(h, x, 8, 13, -1.6); h.pilier(x + 10 * U, -0.4, 3.4, 3);         // trou (8 → 10) puis dernière marche, posée au-dessus du boyau
-    h.tapis(x + 10 * U, x + 13 * U, 3, 1);                            // tapis rapide en haut
+    S(h, x, 8, 13, -1.6); h.pilier(x + 9.3 * U, -0.4, 3.4, 3.7);      // fente (8 → 9,3) puis dernière marche, posée au-dessus du boyau
     boyau(h, x, [[13, 16, -2.4, BAS], [16, 18.5, -2.4, null], [18.5, 20, -1.2, null]]);
-    h.objet(x + 14.5 * U, -1.9); P(h, x, 14.5, 0);
+    h.tapis(x + 13 * U, x + 16 * U, 0, 1);                            // tapis rapide en bas de l'escalier
+    h.objet(x + 14.5 * U, -1.9);
     S(h, x, 20, 24, 0);
     return { l: 24, g: 0 };
   } },
