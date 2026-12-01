@@ -46,12 +46,12 @@ module.exports = [
     return { l: 27, g: 0 };
   } },
   { nom: "Tunnel poursuite", f(h, x) { // dès qu'on entre dans le tunnel, deux lasers s'allument derrière et avancent un peu plus vite que le cube :
-    // passer les obstacles (en haut et en bas) sans se cogner, sinon ils rattrapent ; l'objet au milieu ; les lasers s'arrêtent à la sortie
+    // slalom entre les piques du sol et du plafond sans se cogner, sinon ils rattrapent ; l'objet à la fin du tunnel ; les lasers s'arrêtent à la sortie
     S(h, x, 0, 34, 0); h.pilierHaut(x + 4 * U, 3.0, 26);
     h.chasse(x + 5 * U, x + 30 * U, 0, 3, 1.1, 3.5);
-    P(h, x, 9, 0); h.piqueHaut(x + 13 * U, 3.0); P(h, x, 16, 0);
-    P(h, x, 21, 0); h.piqueHaut(x + 24 * U, 3.0); P(h, x, 27, 0);
-    h.objet(x + 18.5 * U, 1.6);
+    [8, 12, 16, 20, 24].forEach((i) => P(h, x, i, 0));                      // piques du sol
+    [10, 14, 18, 22, 26].forEach((i) => h.piqueHaut(x + i * U, 3.0));       // piques du plafond, en quinconce
+    h.objet(x + 28.5 * U, 0.6);
     return { l: 34, g: 0 };
   } },
   { nom: "Montée laser", f(h, x) { // deux chemins : en haut, on monte de bulle en bulle entre des lasers fixes jusqu'à l'objet ;
