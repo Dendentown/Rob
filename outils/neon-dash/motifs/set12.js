@@ -23,10 +23,10 @@ module.exports = [
     D(h, x, 18, 25, 4); h.objet(x + 23.5 * U, 4.6);
     return { l: 30, g: 0 };
   } },
-  { nom: "Pont qui s'effondre", f(h, x) { // un pont fragile au-dessus du vide : il s'effondre juste derrière le joueur, au fur et à mesure ;
-    // un rocher tombe dessus, puis un petit pilier à sauter : ne pas traîner
-    S(h, x, 0, 4, 0); h.fragile(x + 4 * U, 0, 12); S(h, x, 16, 22, 0); PL(h, x, 3, 10, 5);
-    T(h, x, 7, 5, 0); h.pilier(x + 12 * U, 0, 1, 1);
+  { nom: "Pont qui s'effondre", f(h, x) { // un pont au-dessus du vide qui s'effondre case par case juste derrière le joueur ; un bloc puis un pilier
+    // (2 de haut) tombent du plafond sur le pont : si on reste bloqué, la case sous soi tombe ; les blocs tombent avec le pont
+    S(h, x, 0, 4, 0); const pont = h.fragile(x + 4 * U, 0, 12, { derriere: true }); S(h, x, 16, 22, 0); PL(h, x, 3, 14, 5);
+    T(h, x, 7, 5, 0, 1, 1, { sur: pont[3].id }); T(h, x, 12, 5, 0, 1, 2, { sur: pont[8].id });
     h.objet(x + 10 * U, 1.8);
     return { l: 22, g: 0 };
   } },

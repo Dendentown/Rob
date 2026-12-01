@@ -655,7 +655,7 @@
       sombre: (x1, x2) => m.sombres.push({ id: id(), x: X(x1), w: W(x2 - x1) }), // zone sombre (set 10)
       // éboulement (set 12) : bloc qui tombe du plafond (dessous au niveau gHaut) jusqu'au niveau gFin ; dalles fragiles ; plateforme mobile
       tombant: (x, gHaut, gFin, w, h, o) => m.tombants.push(Object.assign({ id: id(), x: X(x), y0: Y(gHaut), yFin: Y(gFin) - (h || 1) * U, w: (w || 1) * U, h: (h || 1) * U }, o || {})),
-      fragile: (x, g, w) => { for (let i = 0; i < (w || 1); i++) m.fragiles.push({ id: id(), x: X(x) + i * U, y: Y(g), w: U, h: 0.4 * U }); },
+      fragile: (x, g, w, o) => { const l = []; for (let i = 0; i < (w || 1); i++) { const f = Object.assign({ id: id(), x: X(x) + i * U, y: Y(g), w: U, h: 0.4 * U }, o || {}); m.fragiles.push(f); l.push(f); } return l; },
       mobile: (x, g, w, amp, P, ph) => m.mobiles.push({ id: id(), x: X(x), w: (w || 3) * U, h: 0.5 * U, yc: Y(g), amp: (amp || 1.5) * U, P: P || 2.2, ph: ph || 0 }),
       // porte laser verticale (niveaux g1 → g2) et laser horizontal (niveau g) : clignotent (P, ph), options o (toujours, suit, seuil, repousse)
       laser: (x, g1, g2, P, ph, o) => m.lasers.push(Object.assign({ id: id(), x: X(x) + 12, w: 6, y1: Y(g2), y2: Y(g1), P: P || 1.4, ph: ph || 0 }, o || {})),
@@ -1802,6 +1802,10 @@
     const t0 = j.trig[o.id];
     if (t0 == null) return o.y0;
     const tau = j.t - t0;
+    if (o.sur != null) { // posé sur une dalle fragile : quand elle s'effondre, le bloc tombe avec elle (set 12)
+      const tf = j.trig[o.sur];
+      if (tf != null && j.t > tf + FRAGILE_DELAI) { const d = j.t - tf - FRAGILE_DELAI; return o.yFin + 0.5 * G * d * d; }
+    }
     return Math.min(o.yFin, o.y0 + 0.5 * G * (o.grav || 1) * tau * tau); // grav : chute plus lente (set 12)
   }
   const yMobile = (o, t) => o.yc + o.amp * Math.sin((2 * Math.PI * t) / o.P + o.ph);
@@ -1972,7 +1976,7 @@
     if (j.sol) { j.rebonds = 0; j.charge = false; }
     // dalles fragiles : elles cèdent peu après qu'on a marché dessus
     for (const o of m.fragiles) {
-      if (j.trig[o.id] == null && j.sol && Math.abs(j.y + U - o.y) < 2 && j.x + U - 2 > o.x && j.x + 2 < o.x + o.w) j.trig[o.id] = j.t;
+      if (j.trig[o.id] == null && ((j.sol && Math.abs(j.y + U - o.y) < 2 && j.x + U - 2 > o.x && j.x + 2 < o.x + o.w) || (o.derriere && j.x > o.x + o.w))) j.trig[o.id] = j.t; // derriere : s'effondre dès que le joueur l'a dépassée
     }
     // tapis roulants
     j.tapis = 0;
