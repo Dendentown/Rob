@@ -43,6 +43,7 @@ Denis visualise les motifs sur des **artefacts** (pages claude.ai) : une page pa
 | Set 10 | 0148a2ac-ecea-49fc-b3a4-25b939b2cad1 | https://claude.ai/artifact/1ACGJCAkLa4RaXwZJiVGEt |
 | Set 11 | f5b49fab-b25c-430a-b602-82f93bacb0c3 | https://claude.ai/artifact/XLmMMpBnEqzz5Xgvimz4nW |
 | Set 12 | 7f3d5fd2-4a6d-4c85-95ef-5a3ff33cbc77 | https://claude.ai/artifact/GiJXRHbhDd6FmpDP2HPe8W |
+| Set 13 | fe545f69-0d20-44b0-aab9-24a190df0a86 | https://claude.ai/artifact/YQXn7hqU9JqMQrRsqPVUBw |
 
 - Générer : `node outils/neon-dash/schemas/motifs.js <dossier> [set]` → `<dossier>/setK/` (10 SVG + `index.html`) ; `node outils/neon-dash/schemas/situations.js <dossier>` → SVG + `index.html` des situations hors sets (liste `groupes` à tenir à jour). Publier tous les fichiers du dossier (`as` = nom du fichier).
 

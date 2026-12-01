@@ -5,50 +5,56 @@ const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
 const D = (h, x, a, b, g) => h.dalle(x + a * U, x + b * U, g);
 const P = (h, x, i, g) => h.pique(x + i * U, g);
 const F = (h, x, a, n, g, o) => h.fragile(x + a * U, g, n, o);   // n dalles fissurées à partir de a, au niveau g
+// Principe : le cube avance tout seul ; les dalles fissurées comptent quand quelque chose ralentit, bloque, ou oblige à repartir vite.
 module.exports = [
   { nom: "Effondrement", f(h, x) { // (hors set) pont de dalles fissurées qui tombent juste après le passage, avec un trou au milieu
     S(h, x, 0, 2, 0); F(h, x, 2, 6, 0); F(h, x, 10, 6, 0); S(h, x, 16, 19, 0);
     return { l: 19, g: 0 };
   } },
-  { nom: "Escalier fissuré", f(h, x) { // un escalier de dalles fissurées qui monte vers l'objet : ne pas s'arrêter
-    S(h, x, 0, 3, 0); F(h, x, 4, 3, 1.2); F(h, x, 8, 3, 2.4); F(h, x, 12, 3, 3.6); h.objet(x + 14 * U, 4.2);
-    F(h, x, 16, 3, 2.4); F(h, x, 20, 3, 1.2); S(h, x, 24, 28, 0);
-    return { l: 28, g: 0 };
+  { nom: "Murets", f(h, x) { // pont fissuré avec trois petits murets : se cogner = s'arrêter = la dalle tombe sous soi
+    S(h, x, 0, 3, 0); F(h, x, 3, 20, 0); [7, 12, 17].forEach((a) => h.pilier(x + a * U, 0, 1, 1)); h.objet(x + 14.5 * U, 2.2);
+    S(h, x, 23, 27, 0);
+    return { l: 27, g: 0 };
   } },
-  { nom: "Deux ponts", f(h, x) { // deux ponts fissurés l'un au-dessus de l'autre : en haut l'objet, en bas plus sûr
-    S(h, x, 0, 4, 0); F(h, x, 4, 16, 0); F(h, x, 6, 12, 2.6); h.objet(x + 12 * U, 3.2); S(h, x, 20, 24, 0);
-    return { l: 24, g: 0 };
+  { nom: "Perchoirs", f(h, x) { // en haut, des perchoirs d'une seule dalle fissurée : se poser et ressauter aussitôt, l'objet au bout ;
+    // en bas, le sol avec deux piques
+    S(h, x, 0, 30, 0); [[6, 1.6], [10, 2.6], [14, 3.4], [18, 3.4]].forEach(([a, g]) => F(h, x, a, 1, g));
+    h.objet(x + 21 * U, 4.2); P(h, x, 11, 0); P(h, x, 19, 0);
+    return { l: 30, g: 0 };
   } },
-  { nom: "Îlots", f(h, x) { // petits îlots de deux dalles fissurées au-dessus du vide
-    S(h, x, 0, 3, 0); [5, 9, 13, 17].forEach((a, k) => F(h, x, a, 2, k % 2 ? 0.8 : 0)); h.objet(x + 14 * U, 1.8); S(h, x, 21, 25, 0);
+  { nom: "Vague et tapis", f(h, x) { // le pont s'effondre en vague derrière toi ; des tapis ralentisseurs dessus : les sauter pour ne pas être rattrapé
+    S(h, x, 0, 3, 0); F(h, x, 3, 24, 0, { dt: 0.092 }); h.tapis(x + 8 * U, x + 11 * U, 0, -1); h.tapis(x + 16 * U, x + 19 * U, 0, -1);
+    S(h, x, 27, 31, 0);
+    return { l: 31, g: 0 };
+  } },
+  { nom: "Effondrement en face", f(h, x) { // le pont s'effondre depuis l'autre bout, vers toi ; des tapis ralentisseurs à sauter pour arriver à temps
+    S(h, x, 0, 3, 0); F(h, x, 3, 20, 0, { dt: 0.1, inverse: true, retard: 1.95 }); h.tapis(x + 8 * U, x + 9.5 * U, 0, -1); h.tapis(x + 15 * U, x + 16.5 * U, 0, -1);
+    h.objet(x + 12.5 * U, 1.8); S(h, x, 23, 27, 0);
+    return { l: 27, g: 0 };
+  } },
+  { nom: "Bulles fissurées", f(h, x) { // bulle → petite dalle fissurée → bulle… au-dessus du vide : enchaîner sans s'arrêter
+    S(h, x, 0, 3, 0); h.bulle(x + 5 * U, 1.4); F(h, x, 7, 1, 1.4); h.bulle(x + 10 * U, 2.6); F(h, x, 12, 1, 2.4);
+    h.bulle(x + 15 * U, 3.4); F(h, x, 17, 2, 2.8); h.objet(x + 18 * U, 3.4); S(h, x, 21, 25, 0);
     return { l: 25, g: 0 };
   } },
-  { nom: "Vague", f(h, x) { // un long pont qui s'effondre en vague derrière toi dès que tu montes dessus : ne pas ralentir (piques)
-    S(h, x, 0, 3, 0); F(h, x, 3, 22, 0, { dt: 0.11 }); P(h, x, 9, 0.4); P(h, x, 16, 0.4); S(h, x, 25, 29, 0);
-    return { l: 29, g: 0 };
+  { nom: "Éboulis", f(h, x) { // des rochers tombent du plafond sur le pont fissuré devant toi : les sauter, sinon on s'arrête et on tombe
+    S(h, x, 0, 3, 0); const pont = F(h, x, 3, 18, 0); h.pilierHaut(x + 2 * U, 5, 19);
+    [7, 12, 17].forEach((a) => h.tombant(x + a * U, 5, 0, 1, 1, { sur: pont[a - 3].id })); h.objet(x + 9.5 * U, 2.2); S(h, x, 21, 25, 0);
+    return { l: 25, g: 0 };
   } },
-  { nom: "Bulles et ruines", f(h, x) { // de grands trous entre des morceaux de pont fissurés : des bulles pour traverser
-    S(h, x, 0, 3, 0); F(h, x, 3, 3, 0); h.bulle(x + 8 * U, 1.6); F(h, x, 10, 3, 0.6); h.bulle(x + 15 * U, 2.2); F(h, x, 17, 3, 1.2);
-    h.objet(x + 15 * U, 3.6); S(h, x, 22, 26, 0);
-    return { l: 26, g: 0 };
-  } },
-  { nom: "Éboulis", f(h, x) { // un pont fissuré sous un plafond : des rochers tombent dessus et cassent les dalles
-    S(h, x, 0, 3, 0); const pont = F(h, x, 3, 16, 0); h.pilierHaut(x + 2 * U, 5, 18);
-    h.tombant(x + 8 * U, 5, 0, 1, 1, { sur: pont[5].id }); h.tombant(x + 14 * U, 5, 0, 1, 1, { sur: pont[11].id }); S(h, x, 19, 23, 0);
-    return { l: 23, g: 0 };
-  } },
-  { nom: "Tremplin fragile", f(h, x) { // un tremplin posé sur une dalle fissurée : il faut le prendre du premier coup
-    S(h, x, 0, 4, 0); F(h, x, 4, 3, 0); h.tremplin(x + 5.5 * U, 0); D(h, x, 11, 16, 4); h.objet(x + 14 * U, 4.6);
+  { nom: "Tremplin fragile", f(h, x) { // un tremplin posé sur des dalles fissurées, juste après un tapis ralentisseur : le prendre du premier coup
+    S(h, x, 0, 4, 0); F(h, x, 4, 4, 0); h.tapis(x + 4 * U, x + 6 * U, 0, -1); h.tremplin(x + 6.5 * U, 0); D(h, x, 11, 16, 4); h.objet(x + 14 * U, 4.6);
     F(h, x, 8, 10, 0); S(h, x, 18, 22, 0);
     return { l: 22, g: 0 };
   } },
-  { nom: "Zigzag", f(h, x) { // dalles fissurées en haut, en bas, en haut… au-dessus du vide
-    S(h, x, 0, 3, 0); [[4, 1.2], [7.5, 0], [11, 1.6], [14.5, 0.4], [18, 2]].forEach(([a, g]) => F(h, x, a, 2.5, g));
-    h.objet(x + 19 * U, 2.6); S(h, x, 22, 26, 0);
+  { nom: "Zigzag", f(h, x) { // une seule dalle fissurée à chaque marche, en haut, en bas, en haut… : pas le temps de s'arrêter
+    S(h, x, 0, 3, 0); [[5, 1.2], [8.5, 0.2], [12, 1.6], [15.5, 0.6], [19, 2]].forEach(([a, g]) => F(h, x, a, 1, g));
+    h.objet(x + 19.5 * U, 2.6); S(h, x, 22, 26, 0);
     return { l: 26, g: 0 };
   } },
-  { nom: "Effondrement en face", f(h, x) { // le pont s'effondre depuis l'autre bout, vers toi : traverser avant que la vague te rejoigne
-    S(h, x, 0, 3, 0); F(h, x, 3, 20, 0, { dt: 0.09, inverse: true }); h.objet(x + 13 * U, 0.6); S(h, x, 23, 27, 0);
-    return { l: 27, g: 0 };
+  { nom: "Deux ponts", f(h, x) { // deux ponts : en haut, il s'effondre en vague derrière toi avec un muret, l'objet au bout ; en bas, sol normal avec piques
+    S(h, x, 0, 30, 0); D(h, x, 4, 6, 1.2); F(h, x, 6, 18, 2.6, { dt: 0.105 }); h.pilier(x + 15 * U, 2.6, 1, 1);
+    h.objet(x + 22.5 * U, 3.2); P(h, x, 10, 0); P(h, x, 17, 0); P(h, x, 21, 0);
+    return { l: 30, g: 0 };
   } },
 ];

@@ -2060,7 +2060,7 @@
       if (o.vague != null && j.trig[o.id] == null) { // vague (set 12) : le pont s'effondre case par case à son rythme, dès que le joueur y arrive
         const kv = "vg" + o.vague;
         if (j[kv] == null && j.x + U > o.debut) j[kv] = j.t;
-        if (j[kv] != null && j.t >= j[kv] + o.k * o.dt) j.trig[o.id] = j[kv] + o.k * o.dt;
+        if (j[kv] != null && j.t >= j[kv] + (o.retard || 0) + o.k * o.dt) j.trig[o.id] = j[kv] + (o.retard || 0) + o.k * o.dt; // retard : la vague ne part qu'après ce délai
       }
       if (j.trig[o.id] == null && ((j.sol && Math.abs(j.y + U - o.y) < 2 && j.x + U - 2 > o.x && j.x + 2 < o.x + o.w) || (o.derriere && j.x > o.x + o.w))) j.trig[o.id] = j.t; // derriere : s'effondre dès que le joueur l'a dépassée
     }
