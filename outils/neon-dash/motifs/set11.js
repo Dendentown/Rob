@@ -25,13 +25,13 @@ module.exports = [
     LH(h, x, 4, 22, 1, 1.8, 0, { suit: true }); h.objet(x + 16 * U, 2.8);
     return { l: 26, g: 0 };
   } },
-  { nom: "Damier", f(h, x) { // damier de lasers : une case sur deux s'allume, puis l'autre (prendre le rythme) ; cases larges, bascule lente.
-    // En bas, le damier s'arrête ; par l'escalier (cases sur les marches aussi), il continue en haut jusqu'à l'objet
-    const C = 3, P = 2.4, cas = (a, g, k) => LH(h, x, a, a + C, g + 0.15, P, k % 2 ? Math.PI : 0);
+  { nom: "Piano laser", f(h, x) { // « piano » de lasers : des cases au sol séparées par des cases sûres ; toutes s'allument ensemble, en rythme :
+    // on court quand c'est éteint, on saute par-dessus quand ça s'allume. En bas ça s'arrête ; par l'escalier (une case par marche) ça continue jusqu'à l'objet
+    const P = 1.6, cas = (a, g) => LH(h, x, a, a + 1.5, g + 0.15, P, 0);
     S(h, x, 0, 31, 0);
-    cas(4, 0, 0); cas(7, 0, 1); cas(10, 0, 0);                              // damier du bas
-    D(h, x, 14, 17, 1.4); cas(14, 1.4, 1); D(h, x, 17, 20, 2.6); cas(17, 2.6, 0);   // escalier, une case par marche
-    D(h, x, 20, 29, 3.8); cas(21, 3.8, 1); cas(24, 3.8, 0);                 // en haut
+    [4, 7, 10].forEach((a) => cas(a, 0));                                   // en bas
+    D(h, x, 14, 17, 1.4); cas(15, 1.4); D(h, x, 17, 20, 2.6); cas(18, 2.6);  // escalier, une case par marche
+    D(h, x, 20, 29, 3.8); cas(22, 3.8); cas(25, 3.8);                       // en haut
     h.objet(x + 28 * U, 4.4);
     return { l: 31, g: 0 };
   } },
