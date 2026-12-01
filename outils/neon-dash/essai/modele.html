@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Néon Dash — essai</title>
+<style>
+:root { --rose: #ff2bd6; --cyan: #19f0ff; --jaune: #ffe14d; }
+html, body { margin: 0; height: 100%; background: #05010f; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; font-family: "Courier New", monospace; }
+#tout { position: fixed; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vmin;
+  background: radial-gradient(ellipse at 50% 120%, #2a0a4a 0%, #05010f 60%); }
+#tout::after { content: ""; position: absolute; inset: 55% 0 0 0; pointer-events: none; opacity: .35;
+  background: repeating-linear-gradient(90deg, rgba(255,43,214,.5) 0 1px, transparent 1px 60px), repeating-linear-gradient(0deg, rgba(255,43,214,.5) 0 1px, transparent 1px 40px);
+  transform: perspective(300px) rotateX(55deg); transform-origin: top; }
+header { width: var(--lw); display: flex; align-items: center; justify-content: space-between; z-index: 1; }
+h1 { margin: 0; font-size: calc(var(--lw) * .035); letter-spacing: .15em; color: #fff;
+  text-shadow: 0 0 6px var(--rose), 0 0 14px var(--rose), 2px 0 var(--cyan); }
+.icone { width: calc(var(--lw) * .06); height: calc(var(--lw) * .06); border: 3px solid var(--c, var(--cyan)); background: #05010f; color: var(--c, var(--cyan));
+  box-shadow: 0 0 10px var(--c, var(--cyan)), inset 0 0 8px var(--c, var(--cyan)); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.icone svg { width: 60%; height: 60%; }
+.cadre { width: var(--lw); height: calc(var(--lw) * 450 / 800); border: 3px solid var(--rose); box-shadow: 0 0 14px var(--rose), inset 0 0 10px var(--rose); background: #000; line-height: 0; z-index: 1; }
+canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+</style></head><body>
+<div id="tout">
+  <header>
+    <button class="icone" id="rejouer" aria-label="Recommencer" style="--c: var(--rose)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+    <h1>NÉON DASH</h1>
+    <button class="icone" id="plein" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h7v2H5v5H3zm11 0h7v7h-2V5h-5zM3 14h2v5h5v2H3zm16 0h2v7h-7v-2h5z"/></svg></button>
+  </header>
+  <div class="cadre"><canvas id="ecran" width="800" height="450"></canvas></div>
+</div>
+<script>var U = 30;</script>
+<script src="moteur.js"></script>
+<script src="piste.js"></script>
+<script>
+(function () {
+  const M = window.DashMoteur, P = window.PISTE, W = 800, H = 450, X_CUBE = M.X_CUBE;
+  document.title = "Néon Dash — " + P.nom;
+  // mise en page : toujours en paysage (téléphone tenu en portrait : on tourne tout)
+  const tout = document.getElementById("tout");
+  function mise() {
+    const vw = innerWidth, vh = innerHeight, tourne = vh > vw;
+    const L = tourne ? vh : vw, C = tourne ? vw : vh;
+    tout.style.width = L + "px"; tout.style.height = C + "px";
+    tout.style.transform = tourne ? `translate(${vw}px,0) rotate(90deg)` : "none"; tout.style.transformOrigin = "0 0";
+    const lw = Math.min(L * 0.96, (C * 0.86) * 800 / 450 / 1.12);
+    tout.style.setProperty("--lw", lw + "px");
+  }
+  addEventListener("resize", mise); mise();
+  document.getElementById("plein").onclick = () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d))?.catch?.(() => {}); };
+
+  // CONSTRUIRE
+  function construire(M, P) {
+    const U = M.U, m = M.creerMonde(1); m.speciales = false; m.fin = Infinity;
+    const x0 = 15 * U;
+    m.rects.length = 0; m.rects.push({ id: m.id++, x: -20 * U, y: M.yDe(0), w: 20 * U + x0, h: M.H + 300 - M.yDe(0), type: "sol" });
+    let res;
+    if (P.type === "situation") {
+      const c = M.MORCEAUX.find((c) => c.nom === P.nom); if (!c) throw new Error("situation inconnue : " + P.nom);
+      res = c.f(m, x0, 0, m.alea);
+    } else {
+      const mo = P.type === "set" ? M.SETS[P.set - 1].find((o) => o.nom === P.nom) : P;
+      if (!mo) throw new Error("motif inconnu : " + P.nom);
+      const r = mo.f(M.aides(m, x0, 0, 1), x0, 0, mo.emplacements ? [...Array(mo.emplacements).keys()] : []);
+      res = { l: r.l, g: r.g || 0 };
+    }
+    M.marquerVolantes(m.rects, 1);
+    const x1 = x0 + res.l * U;
+    m.rects.push({ id: m.id++, x: x1, y: M.yDe(res.g), w: 40 * U, h: M.H + 300 - M.yDe(res.g), type: "sol" });
+    return { m, fin: x1 + 6 * U };
+  }
+  // FIN CONSTRUIRE
+
+  const canvas = document.getElementById("ecran"), ctx = canvas.getContext("2d");
+  let monde, fin, j, appui = false, demande = false, attente = 0;
+  function nouvelle() { ({ m: monde, fin } = construire(M, P)); j = M.nouveauJoueur(); M.placer(j, { x: 0, g: 0 }); attente = 0.6; }
+  nouvelle();
+  const presser = () => { appui = true; demande = true; }, lacher = () => { appui = false; };
+  const cadre = document.querySelector(".cadre");
+  cadre.addEventListener("pointerdown", (e) => { e.preventDefault(); presser(); });
+  addEventListener("pointerup", lacher); addEventListener("pointercancel", lacher);
+  addEventListener("keydown", (e) => { if (["Space", "ArrowUp", "KeyW", "KeyZ"].includes(e.code)) { e.preventDefault(); if (!e.repeat) presser(); } if (e.code === "KeyR") nouvelle(); });
+  addEventListener("keyup", (e) => { if (["Space", "ArrowUp", "KeyW", "KeyZ"].includes(e.code)) lacher(); });
+  document.getElementById("rejouer").onclick = nouvelle;
+
+  // ---- dessin (repris du jeu) ----
+  const SPRITES = new Map();
+  function sprite(cle, w, h, flou, dessin) {
+    let c = SPRITES.get(cle);
+    if (!c) { const p = Math.ceil(flou * 1.6) + 2; c = document.createElement("canvas"); c.width = Math.ceil(w + 2 * p); c.height = Math.ceil(h + 2 * p); c.p = p; const x = c.getContext("2d"); x.translate(p, p); dessin(x); SPRITES.set(cle, c); }
+    return c;
+  }
+  const versEcran = (x) => x - j.x + X_CUBE;
+  const teinte = () => `hsl(${(280 + j.x / 40) % 360}, 80%, 8%)`;
+  function dessinerScie(x, y, r, angle) {
+    const sp = sprite("scie" + r, 2 * r + 12, 2 * r + 12, 14, (c) => { const m = r + 6; c.fillStyle = "#ff2bd6"; c.shadowColor = "#ff2bd6"; c.shadowBlur = 14; c.beginPath();
+      for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, rr = k % 2 ? r : r + 6; c.lineTo(m + Math.cos(a) * rr, m + Math.sin(a) * rr); }
+      c.closePath(); c.fill(); c.shadowBlur = 0; c.fillStyle = "#05010f"; c.beginPath(); c.arc(m, m, r - 6, 0, Math.PI * 2); c.fill(); });
+    ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.drawImage(sp, -sp.width / 2, -sp.height / 2); ctx.restore();
+  }
+  function bloc(X, y, w0, h0) {
+    const w = Math.round(w0), h = Math.round(h0);
+    const sp = sprite("bloc" + w + "x" + h, w, h, 8, (c) => { c.fillStyle = "#0c0424"; c.fillRect(0, 0, w, h); c.strokeStyle = "#19f0ff"; c.lineWidth = 2; c.shadowColor = "#19f0ff"; c.shadowBlur = 8; c.strokeRect(1, 1, w - 2, h - 2); c.shadowBlur = 0; c.fillStyle = "rgba(25,240,255,0.25)"; for (let x = 0; x < w; x += U) c.fillRect(x + 8, 8, U - 16, h - 16); });
+    ctx.drawImage(sp, X - sp.p, y - sp.p);
+  }
+  function dessinerCube(x, y, rot, couleur) {
+    ctx.save(); ctx.translate(x + U / 2, y + U / 2); ctx.rotate(rot);
+    const sp = sprite("cube" + couleur, U, U, 16, (c) => { c.fillStyle = couleur; c.shadowColor = couleur; c.shadowBlur = 16; c.fillRect(0, 0, U, U); c.shadowBlur = 0; c.fillStyle = "#05010f"; c.fillRect(4, 4, U - 8, U - 8); c.fillStyle = couleur; c.fillRect(8, 8, U - 16, U - 16); c.fillStyle = "#ffe14d"; c.fillRect(U / 2 - 3, U / 2 - 3, 6, 6); });
+    ctx.drawImage(sp, -U / 2 - sp.p, -U / 2 - sp.p); ctx.restore();
+  }
+  function dessinerVaisseau(x, y, rot, couleur) {
+    ctx.save(); ctx.translate(x + U / 2, y + U / 2); ctx.rotate(rot);
+    const sp = sprite("vaisseau" + couleur, U + 4, U, 16, (c) => { c.translate(U / 2, U / 2); c.fillStyle = couleur; c.shadowColor = couleur; c.shadowBlur = 16; c.beginPath(); c.moveTo(U / 2 + 4, 0); c.lineTo(-U / 2, -U / 2 + 2); c.lineTo(-U / 2, U / 2 - 2); c.closePath(); c.fill(); c.shadowBlur = 0; c.fillStyle = "#05010f"; c.beginPath(); c.moveTo(U / 2 - 6, 0); c.lineTo(-U / 2 + 4, -U / 2 + 9); c.lineTo(-U / 2 + 4, U / 2 - 9); c.closePath(); c.fill(); c.fillStyle = "#ffe14d"; c.fillRect(-4, -3, 6, 6); });
+    ctx.drawImage(sp, -U / 2 - sp.p, -U / 2 - sp.p); ctx.restore();
+  }
+  function dessiner(t) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = teinte(); ctx.fillRect(-10, -10, W + 20, H + 20);
+    ctx.fillStyle = "rgba(255, 43, 214, 0.12)";
+    const gx = (j.x * 0.3) % 60;
+    for (let x = -gx; x < W; x += 60) ctx.fillRect(x, 0, 1, H);
+    for (let y = 0; y < H; y += 60) ctx.fillRect(0, y, W, 1);
+    const vx1 = j.x - X_CUBE - 60, vx2 = j.x - X_CUBE + W + 60, visible = (o) => o.x + (o.w || U) > vx1 && o.x < vx2;
+    monde.rects.forEach((r) => {
+      if (r.detruit || !visible(r)) return;
+      const X = versEcran(r.x);
+      if (r.type === "sol") {
+        ctx.fillStyle = "#05010f"; ctx.fillRect(X, r.y, r.w, H - r.y);
+        ctx.fillStyle = "rgba(25, 240, 255, 0.12)";
+        for (let x = Math.ceil(r.x / U) * U; x < r.x + r.w; x += U) ctx.fillRect(versEcran(x), r.y + 3, 1, H - r.y);
+        ctx.fillStyle = "#19f0ff"; ctx.shadowColor = "#19f0ff"; ctx.shadowBlur = 10; ctx.fillRect(X, r.y, r.w, 3);
+        ctx.fillRect(X, r.y, 2, H - r.y); ctx.fillRect(X + r.w - 2, r.y, 2, H - r.y); ctx.shadowBlur = 0;
+      } else if (r.type === "plafond") {
+        ctx.fillStyle = "#0c0424"; ctx.fillRect(X, 0, r.w, r.y + r.h);
+        const cs = r.suspendu ? "#19f0ff" : "#ff2bd6";
+        ctx.fillStyle = cs; ctx.shadowColor = cs; ctx.shadowBlur = 10; ctx.fillRect(X, r.y + r.h - 3, r.w, 3); ctx.shadowBlur = 0;
+      } else if (r.type === "rebond") {
+        ctx.fillStyle = "#0c0424"; ctx.fillRect(X, r.y, r.w, r.h);
+        ctx.strokeStyle = "#3dff7a"; ctx.lineWidth = 2; ctx.shadowColor = "#3dff7a"; ctx.shadowBlur = 10; ctx.strokeRect(X + 1, r.y + 1, r.w - 2, r.h - 2); ctx.shadowBlur = 0;
+      } else if (r.traverse) {
+        ctx.fillStyle = "rgba(61,123,255,0.08)"; ctx.fillRect(X, r.y, r.w, r.h);
+        ctx.fillStyle = "#3d7bff"; ctx.shadowColor = "#3d7bff"; ctx.shadowBlur = 10; ctx.fillRect(X, r.y, r.w, 3); ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(61,123,255,0.6)"; ctx.lineWidth = 1; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(X, r.y + r.h); ctx.lineTo(X + r.w, r.y + r.h); ctx.stroke(); ctx.setLineDash([]);
+      } else bloc(X, r.y, r.w, Math.min(r.h, H - r.y + 10));
+    });
+    // pièges animés (blocs qui tombent, mobiles, fragiles, portes)
+    M.rectsDuMoment(monde, j).forEach((r) => { if (r.src && visible(r)) bloc(versEcran(r.x), r.y, r.w, r.h); });
+    monde.piques.forEach((p) => {
+      if (p.detruit || p.cache || !visible(p)) return;
+      const X = versEcran(p.x), s = p.bas ? 1 : -1, b = p.bas ? 0 : U;
+      const sp = sprite("pique" + s, U, U, 10, (c) => { c.fillStyle = "#ff2bd6"; c.shadowColor = "#ff2bd6"; c.shadowBlur = 10; c.beginPath(); c.moveTo(0, b); c.lineTo(U / 2, b + s * U); c.lineTo(U, b); c.closePath(); c.fill(); c.shadowBlur = 0; c.fillStyle = "#05010f"; c.beginPath(); c.moveTo(8, b); c.lineTo(U / 2, b + s * (U - 14)); c.lineTo(U - 8, b); c.closePath(); c.fill(); });
+      ctx.drawImage(sp, X - sp.p, p.y - b - sp.p);
+    });
+    monde.tremplins.forEach((tr) => { if (!visible(tr)) return; const sp = sprite("tremplin", U - 6, 6, 14, (c) => { c.fillStyle = "#ffe14d"; c.shadowColor = "#ffe14d"; c.shadowBlur = 14; c.fillRect(0, 0, U - 6, 6); }); ctx.drawImage(sp, versEcran(tr.x) + 3 - sp.p, tr.y - 6 - sp.p); });
+    monde.boites.forEach((b) => {
+      if (!visible(b) || j.boites.includes(b.id)) return;
+      const X = versEcran(b.x), Y = b.y + Math.sin(t / 200 + b.x) * 3;
+      ctx.fillStyle = "#05010f"; ctx.fillRect(X - 11, Y - 11, 22, 22);
+      ctx.strokeStyle = "#ffe14d"; ctx.lineWidth = 2; ctx.shadowColor = "#ffe14d"; ctx.shadowBlur = (t / 150) % 2 < 1 ? 14 : 5; ctx.strokeRect(X - 11, Y - 11, 22, 22); ctx.shadowBlur = 0;
+      ctx.fillStyle = "#ffe14d"; ctx.font = "bold 12px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("?", X + 1, Y + 1);
+    });
+    monde.tapis.forEach((o) => {
+      if (!visible(o)) return;
+      const X = versEcran(o.x), c = o.dir > 0 ? "#3dff7a" : "#ff3b3b", dec = ((t / 1000) * 60 * o.dir) % 20;
+      ctx.fillStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 8; ctx.fillRect(X, o.y, o.w, 3); ctx.shadowBlur = 0;
+      ctx.save(); ctx.beginPath(); ctx.rect(X, o.y + 4, o.w, 10); ctx.clip(); ctx.fillStyle = c;
+      for (let x = -20 + dec; x < o.w + 20; x += 20) { const a = X + x; ctx.beginPath(); if (o.dir > 0) { ctx.moveTo(a, o.y + 5); ctx.lineTo(a + 6, o.y + 9); ctx.lineTo(a, o.y + 13); } else { ctx.moveTo(a + 6, o.y + 5); ctx.lineTo(a, o.y + 9); ctx.lineTo(a + 6, o.y + 13); } ctx.fill(); }
+      ctx.restore();
+    });
+    monde.portails.forEach((o) => {
+      if (!visible(o)) return;
+      const X = versEcran(o.x), c = o.mode === "vaisseau" ? "#3dff7a" : o.mode === "cube" ? "#ff2bd6" : o.grav < 0 ? "#ffe14d" : "#19f0ff";
+      ctx.fillStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 18; ctx.globalAlpha = 0.35 + 0.25 * Math.sin(t / 100); ctx.fillRect(X - 6, o.haut, 12, o.bas - o.haut); ctx.globalAlpha = 1; ctx.fillRect(X - 1, o.haut, 2, o.bas - o.haut); ctx.shadowBlur = 0;
+    });
+    monde.scies.forEach((o) => {
+      if (o.detruit || !visible(o)) return;
+      const X = versEcran(M.xScie(o, M.tPiege(o, j))), y = M.yScie(o, M.tPiege(o, j)), X0 = versEcran(o.x);
+      ctx.strokeStyle = "rgba(255,43,214,0.2)"; ctx.setLineDash([3, 6]); ctx.lineWidth = 1; ctx.beginPath();
+      if (o.ax) { ctx.moveTo(X0 - o.ax, o.yc); ctx.lineTo(X0 + o.ax, o.yc); } else { ctx.moveTo(X0, o.yc - o.amp); ctx.lineTo(X0, o.yc + o.amp); }
+      ctx.stroke(); ctx.setLineDash([]); dessinerScie(X, y, o.r, j.t * 6);
+    });
+    monde.pendules.forEach((o) => {
+      if (o.detruit || Math.abs(o.x - j.x) > W + o.L) return;
+      const b = M.posPendule(o, M.tPiege(o, j)), X = versEcran(o.x), BX = versEcran(b.x);
+      ctx.strokeStyle = "#8a7aa8"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(X, o.py); ctx.lineTo(BX, b.y); ctx.stroke(); ctx.setLineDash([]);
+      dessinerScie(BX, b.y, o.r, j.t * 3);
+    });
+    monde.bulles.forEach((o) => {
+      if (!visible(o) || j.bulles.includes(o.id)) return;
+      const X = versEcran(o.x), r = 12 + Math.sin(t / 150 + o.x) * 1.5;
+      ctx.fillStyle = "rgba(25,240,255,0.15)"; ctx.strokeStyle = "#19f0ff"; ctx.lineWidth = 2; ctx.shadowColor = "#19f0ff"; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(X, o.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+      ctx.fillStyle = "#d8f9ff"; ctx.fillRect(X - 5, o.y - 6, 3, 3);
+    });
+    const coul = j.inv > 0 && Math.floor(t / 80) % 2 ? "#ff2bd6" : j.charge ? "#19f0ff" : "#ffe14d";
+    if (j.mode === "vaisseau") dessinerVaisseau(X_CUBE, j.y, j.rot || 0, coul); else dessinerCube(X_CUBE, j.y, j.rot || 0, coul);
+  }
+  let avant = performance.now();
+  function boucle(t) {
+    const dt = Math.min(0.025, (t - avant) / 1000); avant = t;
+    if (attente > 0) attente -= dt;
+    else { M.etape(j, monde, dt, appui || demande); demande = false; }
+    if (j.x > fin || j.y > H + 200) nouvelle();
+    dessiner(t); requestAnimationFrame(boucle);
+  }
+  requestAnimationFrame(boucle);
+})();
+</script></body></html>
