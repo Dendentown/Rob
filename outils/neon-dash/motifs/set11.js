@@ -52,11 +52,16 @@ module.exports = [
     h.objet(x + 11.5 * U, 0.6);
     return { l: 24, g: 0 };
   } },
-  { nom: "Montée laser", f(h, x) { // on monte de bulle en bulle entre deux lasers horizontaux qui clignotent
-    S(h, x, 0, 4, 0); h.bulle(x + 6 * U, 1.8); h.bulle(x + 10 * U, 3.2); h.bulle(x + 14 * U, 4.6);
-    LH(h, x, 8, 12, 2.6, 1.6, 0); LH(h, x, 12, 16, 4, 1.6, Math.PI);
-    D(h, x, 16, 20, 4.6); h.objet(x + 19 * U, 5.2); S(h, x, 18, 24, 0);
-    return { l: 24, g: 0 };
+  { nom: "Montée laser", f(h, x) { // deux chemins : en haut, on monte de bulle en bulle entre des lasers fixes jusqu'à l'objet ;
+    // en bas, le sol continue avec deux scies horizontales qui font des va-et-vient
+    const T = { toujours: true };
+    S(h, x, 0, 30, 0);
+    LH(h, x, 4.5, 7.5, 1.3, 1, 0, T);                                       // laser sous la première bulle
+    h.bulle(x + 6 * U, 1.8); h.bulle(x + 10 * U, 3.2); h.bulle(x + 14 * U, 4.6);
+    LH(h, x, 8, 12, 2.6, 1, 0, T); LH(h, x, 12, 16, 4, 1, 0, T);            // lasers fixes
+    D(h, x, 16, 20, 4.6); h.objet(x + 19 * U, 5.2);
+    h.scieH(x + 19 * U, 0.45, 1.5, 2, 0, 9); h.scieH(x + 25 * U, 0.45, 1.5, 2, 1, 9);   // en bas : deux scies qui vont et viennent
+    return { l: 30, g: 0 };
   } },
   { nom: "Tapis laser", f(h, x) { // un tapis rapide fonce vers une porte laser : le rythme change avec la vitesse
     S(h, x, 0, 24, 0); h.tapis(x + 3 * U, x + 12 * U, 0, 1);
