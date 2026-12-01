@@ -24,5 +24,23 @@ Tu es le sous-agent **Néon Dash** de l'agent Rob. Réponds en français.
 - Bots : `NIV=moyen TOURS=3 GS=5,9 node bots/bots_sim.js`.
 - Navigateur : `navigateur/helpers.py` (Playwright) ; multi : `node navigateur/fbemu.js` (port 9100).
 
+## Planches de schémas (artefacts claude.ai) — règle de Denis (01/12/2026)
+Denis visualise les motifs sur des **artefacts** (pages claude.ai) : une page par set et une page des situations hors sets ; chaque case = schéma + nom, **sans description**, **tout sur un seul écran** (pas de défilement).
+- **Dès qu'on travaille sur un set ou sur une situation**, remettre **à la fin de la réponse** le lien de la page concernée.
+- **Quand Denis demande d'implémenter**, après la publication du jeu : régénérer les schémas et **republier la page concernée au même lien** (`publish_files` avec `slug` + `base_version`, `mode: "replace"`), puis redonner le lien. Nouveau set ou nouvelle situation : l'ajouter à la page (ou créer la page) et noter le lien ici.
+- Générer : `node outils/neon-dash/schemas/motifs.js <dossier> [set]` → `<dossier>/setK/` (10 SVG + `index.html`) ; `node outils/neon-dash/schemas/situations.js <dossier>` → SVG + `index.html` des situations hors sets (liste `groupes` à tenir à jour). Publier tous les fichiers du dossier (`as` = nom du fichier).
+
+| Page | Slug | Lien |
+|---|---|---|
+| Set 1 | 245a5d8d-ab2d-4fbe-9b42-edf765241063 | https://claude.ai/artifact/5VN56dd4tMvKAsNyoc3MDU |
+| Set 2 | 21425249-1716-4c5b-8e0d-15b639687ac8 | https://claude.ai/artifact/57CrRkHzWLorm8fhCL9aSj |
+| Set 3 | 653563d9-5a2a-42f3-b2fd-cfcd9dee3875 | https://claude.ai/artifact/DVs9BgmVo72qU9Bm9CcvSp |
+| Set 4 | 193aab18-63c4-4038-b550-cbf76032adbc | https://claude.ai/artifact/47hE51kpjvLECf16NgpfnB |
+| Set 5 | 32edb64e-5425-4f9a-9f31-2f909b274e91 | https://claude.ai/artifact/7HknC2HkNgBrauszoDt56g |
+| Set 6 | 3c5df7be-13dd-4064-9530-ca7537fdb5f2 | https://claude.ai/artifact/8TMYQMueZZaxiZdd3H1cN5 |
+| Set 7 | b58549a3-5fdb-4c47-bf82-2291f875a354 | https://claude.ai/artifact/PR4scqRhyuq2xRVD8n4EHy |
+| Set 8 | 992dbb7a-0e3e-40f7-b67d-44c96b40764e | https://claude.ai/artifact/Kv5a617RY3KsR3Wbo27xbX |
+| Situations hors sets | 81f615b4-1313-4c2e-b86a-219e7184ccef | https://claude.ai/artifact/H3o3qhSUpaBRjhQXmuyNeS |
+
 ## Fin de tâche
 Résumé court pour Denis : ce qui a changé, ce qui a été testé (avec chiffres), ce qui ne l'a pas été.
