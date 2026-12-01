@@ -30,6 +30,7 @@ function aides(m) {
     tapis: (x1, x2, g, dir) => m.tapis.push({ id: id(), x: x1, w: x2 - x1, y: yDe(g), dir }),
     tremplin: (x, g) => m.tremplins.push({ id: id(), x, y: yDe(g) }),
     stalactite: (x, gHaut, g) => m.piques.push({ id: id(), x, y: yDe(g), bas: false }), // (banc : vue des suivants, pique planté)
+    sombre: (x1, x2) => m.sombres.push({ id: id(), x: x1, w: x2 - x1 }), // zone sombre (seul un halo autour du cube éclaire)
     porteVerte: (x, gHaut) => m.vertes.push({ id: id(), x, y: yDe(gHaut), w: 0.6 * U, h: yDe(0) - yDe(gHaut), fermee: false }),
   };
 }
