@@ -70,7 +70,9 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
     } else {
       const mo = P.type === "set" ? M.SETS[P.set - 1].find((o) => o.nom === P.nom) : P.liste ? P.liste[P.choix || 0] : P;
       if (!mo) throw new Error("motif inconnu : " + P.nom);
-      const r = mo.f(M.aides(m, x0, 0, 1), x0, 0, mo.emplacements ? [...Array(mo.emplacements).keys()] : []);
+      const h = M.aides(m, x0, 0, 1);
+      if (!h.sombre) h.sombre = (x1, x2) => m.sombres.push({ id: m.id++, x: x1, w: x2 - x1 }); // zone sombre (set 10)
+      const r = mo.f(h, x0, 0, mo.emplacements ? [...Array(mo.emplacements).keys()] : []);
       res = { l: r.l, g: r.g || 0 };
     }
     M.marquerVolantes(m.rects, 1);
@@ -204,6 +206,15 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
     });
     const coul = j.inv > 0 && Math.floor(t / 80) % 2 ? "#ff2bd6" : j.charge ? "#19f0ff" : "#ffe14d";
     if (j.mode === "vaisseau") dessinerVaisseau(X_CUBE, j.y, j.rot || 0, coul); else dessinerCube(X_CUBE, j.y, j.rot || 0, coul);
+    { // zone sombre : seul un halo autour du cube éclaire (repris du jeu)
+      const cx = j.x + U / 2, z = monde.sombres.find((o) => cx > o.x - 2 * U && cx < o.x + o.w + 2 * U);
+      if (z) {
+        const a = Math.max(0, Math.min(1, (cx - (z.x - 2 * U)) / (2 * U), (z.x + z.w + 2 * U - cx) / (2 * U)));
+        const gr = ctx.createRadialGradient(X_CUBE + U / 2, j.y + U / 2, 0, X_CUBE + U / 2, j.y + U / 2, 170);
+        gr.addColorStop(0, "rgba(2,0,8,0)"); gr.addColorStop(0.45, "rgba(2,0,8,0)"); gr.addColorStop(1, `rgba(2,0,8,${0.97 * a})`);
+        ctx.fillStyle = gr; ctx.fillRect(-10, -10, W + 20, H + 20);
+      }
+    }
   }
   let avant = performance.now();
   function boucle(t) {

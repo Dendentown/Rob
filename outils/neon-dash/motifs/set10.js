@@ -45,8 +45,8 @@ module.exports = [
   } },
   { nom: "Plafond noir", f(h, x) { // plafond bas dans le noir, avec des trous vers le haut : l'objet est caché dans l'un d'eux
     S(h, x, 0, 24, 0); N(h, x, 2, 22);
-    h.pilierHaut(x + 4 * U, 2.4, 5); h.pilierHaut(x + 11 * U, 2.4, 3); h.pilierHaut(x + 16 * U, 2.4, 5);
-    h.objet(x + 10 * U, 3.6); P(h, x, 7, 0); P(h, x, 13, 0); P(h, x, 18, 0);
+    h.pilierHaut(x + 4 * U, 2.4, 3); h.pilierHaut(x + 12 * U, 2.4, 2); h.pilierHaut(x + 18.5 * U, 2.4, 2.5);
+    P(h, x, 9.5, 0); P(h, x, 16, 0); h.objet(x + 9.5 * U, 2.5); // piques sous les trous du plafond ; l'objet dans un trou
     return { l: 24, g: 0 };
   } },
   { nom: "Scies noires", f(h, x) { // des scies qui montent et descendent dans le noir
@@ -61,11 +61,12 @@ module.exports = [
     h.objet(x + 16.2 * U, 1.8);
     return { l: 26, g: 0 };
   } },
-  { nom: "Piliers noirs", f(h, x) { // piliers en haut et en bas en alternance : slalom dans le noir
-    S(h, x, 0, 26, 0); N(h, x, 2, 24);
-    B(h, x, 6, 1.5); h.pilierHaut(x + 9.5 * U, 2.6, 1); B(h, x, 13, 1.5); h.pilierHaut(x + 16.5 * U, 2.6, 1); B(h, x, 20, 1.5);
-    h.stalactite(x + 9.5 * U, 2.6, 0); h.stalactite(x + 16.5 * U, 2.6, 0); // sous les piliers du haut : tombent après le passage du premier
-    h.objet(x + 16.5 * U, 1.4);
-    return { l: 26, g: 0 };
+  { nom: "Piliers noirs", f(h, x) { // piliers en bas et en haut en alternance ; sous ceux du haut, une stalactite qui tombe après le premier
+    S(h, x, 0, 30, 0); N(h, x, 2, 28);
+    B(h, x, 5, 1.2); B(h, x, 14, 1.2); B(h, x, 23, 1.2);
+    h.pilierHaut(x + 9.5 * U, 3.8, 1); h.pilierHaut(x + 18.5 * U, 3.8, 1);
+    h.stalactite(x + 9.5 * U, 3.8, 0); h.stalactite(x + 18.5 * U, 3.8, 0);
+    h.objet(x + 16.5 * U, 1.2);
+    return { l: 30, g: 0 };
   } },
 ];
