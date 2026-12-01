@@ -9,7 +9,8 @@ const PL = (h, x, a, b, gBas) => h.pilierHaut(x + a * U, gBas, b - a);          
 const FENTES = (h, x, a, b, fentes) => { let c = a; for (const [f1, f2] of fentes) { if (f1 > c) S(h, x, c, f1, 0); c = f2; } S(h, x, c, b, 0); }; // sol percé de fentes
 const DT_PONT = 0.11; // pont : une case tombe toutes les 0,11 s (le cube fait une case en ≈ 0,09 s)
 const VIDE = -9; // les blocs tombent jusque-là : hors de l'écran
-const PB = 3.2, PYR = { delai: 1.5, vit: 3, porteur: true }; // pyramides : bas des colonnes au niveau PB
+const PB = 3.2;
+let PYR = { delai: 1.8, vit: 4, porteur: true }, HPYR = 3.6; // pyramides : réglage + hauteur de la plateforme // pyramides : bas des colonnes au niveau PB
 let GB = { delai: 0.85, vit: 4, porteur: true }, HGB = 3.6;   // gros bloc : réglage + hauteur de la plateforme
 let ESC = { delai: 1.3, vit: 4, porteur: true }, HESC = 3.6; // escalier qui tombe
 const LENT = { delai: 0.9, vit: 3, porteur: true }; // descend à vitesse constante (3 blocs/s) ; on peut monter dessus pendant la chute
@@ -24,7 +25,7 @@ module.exports = [
     const col = [[7, 2], [8, 3], [9, 2], [13, 2], [14, 3], [15, 4], [16, 3]];
     FENTES(h, x, 0, 30, [[7, 10], [13, 17]]); PL(h, x, 1, 18, 7.4);
     col.forEach(([i, n]) => T(h, x, i, PB + n, VIDE, 1, n, PYR));   // colonnes alignées par le bas (forme de pyramide)
-    D(h, x, 18, 25, 3.2); h.objet(x + 23.5 * U, 3.8);
+    D(h, x, 18, 25, HPYR); h.objet(x + 23.5 * U, HPYR + 0.6);
     return { l: 30, g: 0 };
   } },
   { nom: "Pont qui s'effondre", f(h, x) { // un long pont au-dessus du vide qui s'effondre case par case à son propre rythme dès qu'on y monte (à toi d'aller vite) ;
