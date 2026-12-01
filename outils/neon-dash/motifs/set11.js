@@ -8,10 +8,10 @@ const P = (h, x, i, g) => h.pique(x + i * U, g);
 const L = (h, x, i, g1, g2, per, ph, o) => h.laser(x + i * U, g1, g2, per, ph, o);            // porte laser
 const LH = (h, x, a, b, g, per, ph, o) => h.laserH(x + a * U, x + b * U, g, per, ph, o);     // laser horizontal
 module.exports = [
-  { nom: "Lasers", f(h, x) { // (hors set) deux portes : rayon du bas (sauter) ou du haut (rester bas), en alternance
-    S(h, x, 0, 22, 0);
-    [5, 16].forEach((i, k) => { L(h, x, i, 0, 1.6, 1.4, k * 1.7); L(h, x, i, 2.2, 5, 1.4, k * 1.7 + Math.PI); });
-    return { l: 22, g: 0 };
+  { nom: "Lasers", f(h, x) { // (hors set) trois portes : rayon du bas (sauter) ou du haut (rester bas), en alternance
+    S(h, x, 0, 30, 0);
+    [5, 14, 23].forEach((i, k) => { L(h, x, i, 0, 1.6, 1.4, k * 1.7); L(h, x, i, 2.2, 5, 1.4, k * 1.7 + Math.PI); }); // 3 portes
+    return { l: 30, g: 0 };
   } },
   { nom: "Tremplin", f(h, x) { // (hors set) le tremplin mène à une plateforme haute gardée par une porte laser, objet au bout
     S(h, x, 0, 20, 0); h.tremplin(x + 1.5 * U, 0); D(h, x, 6, 18, 5);
