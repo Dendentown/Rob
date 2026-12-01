@@ -5,7 +5,6 @@ const groupes = [
   ["Zones tampon", ["montee", "descente", "multi-trous", "slalom"]],
   ["Situations (1 sur 3)", ["eboulement", "ascenseurs", "effondrement", "mur-rebond", "lasers"]],
   ["Situations (2 sur 3)", ["pendules", "porte", "deux-voies", "tremplin", "anneau"]],
-  ["Situations (3 sur 3) : zones sombres", ["sombre", "sombre-couloir", "sombre-secret"]],
 ];
 const u = 13, PW = 660, PH = 215; let NUM = 0;
 for (const [titre, noms] of groupes) {

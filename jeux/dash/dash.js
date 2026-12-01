@@ -1270,10 +1270,10 @@
     }
     // zone sombre : seul un halo autour du cube éclaire
     {
-      const cx = j.x + U / 2;
-      const z = monde.sombres.find((o) => cx > o.x - 2 * U && cx < o.x + o.w + 2 * U);
+      const cx = j.x + U / 2, AV = 18 * U, PLEIN = 10 * U; // le contour s'assombrit bien avant la zone (dès 18 blocs, noir complet 10 blocs avant)
+      const z = monde.sombres.find((o) => cx > o.x - AV && cx < o.x + o.w + 2 * U);
       if (z) {
-        const a = Math.max(0, Math.min(1, (cx - (z.x - 2 * U)) / (2 * U), (z.x + z.w + 2 * U - cx) / (2 * U)));
+        const a = Math.max(0, Math.min(1, (cx - (z.x - AV)) / (AV - PLEIN), (z.x + z.w + 2 * U - cx) / (2 * U)));
         const gr = ctx.createRadialGradient(X_CUBE + U / 2, j.y + U / 2, 0, X_CUBE + U / 2, j.y + U / 2, 170);
         gr.addColorStop(0, "rgba(2,0,8,0)"); gr.addColorStop(0.45, "rgba(2,0,8,0)"); gr.addColorStop(1, `rgba(2,0,8,${0.97 * a})`);
         ctx.fillStyle = gr; ctx.fillRect(-10, -10, W + 20, H + 20);

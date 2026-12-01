@@ -652,6 +652,7 @@
         m.piques.push(sol, { id: id(), x: X(x), y: Y(gHaut), bas: true, stal: sol.id });
       },
       bulle: (x, g) => m.bulles.push({ id: id(), x: X(x), y: Y(g) }),
+      sombre: (x1, x2) => m.sombres.push({ id: id(), x: X(x1), w: W(x2 - x1) }), // zone sombre (set 10)
       objet: (x, g) => m.boites.push({ id: id(), x: X(x), y: Y(g) }),
       scie: (x, g, amp, P, ph) => m.scies.push({ id: id(), x: X(x), yc: Y(g), amp: (amp || 0) * U, P: P || 2, ph: ph || 0, r: 14 }),
       // scie qui va et vient horizontalement (amplitude ax blocs), synchronisée : démarre quand on arrive à dist blocs
@@ -1458,9 +1459,85 @@
       } },
     ];
   })());
+  SETS.push((function () { // set 10 — ZONES SOMBRES (01/12/2026, réglé avec Denis dans l'essai) : seul un halo autour du cube éclaire
+    const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
+    const P = (h, x, i, g) => h.pique(x + i * U, g), PH = (h, x, i, g) => h.piqueHaut(x + i * U, g);
+    const B = (h, x, i, n, w, g0) => h.pilier(x + i * U, g0 || 0, n, w || 1); // bloc posé (dessus à g0 + n)
+    const N = (h, x, a, b) => h.sombre(x + a * U, x + b * U);
+    return [
+      { nom: "Sombre", f(h, x) {
+        S(h, x, 0, 21, 0); N(h, x, 2, 20);
+        P(h, x, 5, 0); P(h, x, 9, 0); P(h, x, 10, 0); B(h, x, 13, 1); P(h, x, 17, 0);
+        h.bulle(x + 15.2 * U, 2.8); h.dalle(x + 16.5 * U, x + 20.5 * U, 4.2); h.objet(x + 18.5 * U, 5);
+        return { l: 21, g: 0 };
+      } },
+      { nom: "Couloir sombre", f(h, x) {
+        S(h, x, 0, 22, 0); N(h, x, 2, 20); h.pilierHaut(x + 4 * U, 3.4, 14);
+        P(h, x, 7, 0); PH(h, x, 11, 3.4); P(h, x, 14, 0);
+        h.bulle(x + 18.5 * U, 1.8); h.objet(x + 20.5 * U, 5.2); // objet haut à droite : saut + bulle
+        return { l: 22, g: 0 };
+      } },
+      { nom: "Sombre secret", f(h, x) { // un escalier descend au souterrain (objet) ; dessus, sur la dalle, un tapis rapide pour ceux qui passent par le haut
+        N(h, x, 1, 31); S(h, x, 0, 8, 0);
+        B(h, x, 3, 1); P(h, x, 6, 0);
+        S(h, x, 8, 9.5, -0.8); S(h, x, 9.5, 11, -1.6); S(h, x, 11, 25, -2.4);   // escalier qui descend, puis le fond du souterrain
+        B(h, x, 12.5, 1, 10.5, -1);                                              // dalle au-dessus du souterrain (dessus au niveau 0)
+        h.tapis(x + 15 * U, x + 22.5 * U, 0, 1);                                 // tapis rapide en haut, un peu plus loin
+        h.objet(x + 19 * U, -1.9);
+        S(h, x, 25, 27, -1.2); S(h, x, 27, 32, 0); P(h, x, 29.5, 0);
+        return { l: 32, g: 0 };
+      } },
+      { nom: "Escalier noir", f(h, x) { // marches dans le noir, puis un trou vide : l'objet est dedans contre la paroi de droite, juste au-dessus
+        // d'une bulle qui fait ressauter jusqu'au bord ; à la sortie, un tapis rapide
+        S(h, x, 0, 4, 0); N(h, x, 3, 27);
+        S(h, x, 4, 7, 1); S(h, x, 7, 10, 2); S(h, x, 10, 13, 3); S(h, x, 13, 16, 2);   // escalier
+        S(h, x, 19.5, 29, 2); h.tapis(x + 19.5 * U, x + 27 * U, 2, 1);                   // trou vide (16 → 19,5), sortie avec tapis rapide
+        P(h, x, 11.5, 3); h.objet(x + 19 * U, 0.6); h.bulle(x + 19 * U, -0.3);
+        return { l: 29, g: 2 };
+      } },
+      { nom: "Bulles dans le noir", f(h, x) { // un grand trou dans le noir : il faut les 3 bulles pour en sortir (la 3e plus loin)
+        S(h, x, 0, 4, 0); N(h, x, 3, 24);
+        h.bulle(x + 7 * U, 1.8); h.bulle(x + 11 * U, 2.6); h.bulle(x + 16.5 * U, 2.2); h.objet(x + 11 * U, 4);
+        S(h, x, 21, 25, 0);
+        return { l: 25, g: 0 };
+      } },
+      { nom: "Tapis noir", f(h, x) { // un tapis rapide plonge dans le noir, piques espacés
+        S(h, x, 0, 24, 0); N(h, x, 4, 22);
+        h.tapis(x + 3 * U, x + 21 * U, 0, 1); P(h, x, 8, 0); P(h, x, 13, 0); P(h, x, 18, 0);
+        h.objet(x + 15.5 * U, 2.4);
+        return { l: 24, g: 0 };
+      } },
+      { nom: "Plafond noir", f(h, x) { // plafond bas dans le noir, avec des trous vers le haut : l'objet est caché dans l'un d'eux
+        S(h, x, 0, 24, 0); N(h, x, 2, 22);
+        h.pilierHaut(x + 4 * U, 2.4, 3); h.pilierHaut(x + 12 * U, 2.4, 2); h.pilierHaut(x + 18.5 * U, 2.4, 2.5);
+        P(h, x, 9.5, 0); P(h, x, 16, 0); h.objet(x + 9.5 * U, 2.5); // piques sous les trous du plafond ; l'objet dans un trou
+        return { l: 24, g: 0 };
+      } },
+      { nom: "Scies noires", f(h, x) { // trois scies espacées qui montent et descendent ; près de la 3e, une marche haute → bulle → objet en haut
+        S(h, x, 0, 32, 0); N(h, x, 2, 30);
+        h.scie(x + 7 * U, 1.6, 1, 1.6, 0); h.scie(x + 14 * U, 1.6, 1, 1.6, 1.5); h.scie(x + 22 * U, 1.6, 1, 1.6, 3);
+        h.dalle(x + 18 * U, x + 19.5 * U, 2.2); h.bulle(x + 22 * U, 4.2); h.objet(x + 25 * U, 5.6);
+        return { l: 32, g: 0 };
+      } },
+      { nom: "Trous noirs", f(h, x) { // petits trous dans le noir : on ne les voit qu'au dernier moment
+        S(h, x, 0, 6, 0); N(h, x, 3, 23);
+        S(h, x, 8, 11, 0); S(h, x, 13, 15, 0); S(h, x, 17.5, 20, 0); S(h, x, 22, 26, 0);
+        h.objet(x + 16.2 * U, 1.8);
+        return { l: 26, g: 0 };
+      } },
+      { nom: "Piliers noirs", f(h, x) { // piliers en bas et en haut en alternance ; sous ceux du haut, une stalactite qui tombe après le premier
+        S(h, x, 0, 30, 0); N(h, x, 2, 28);
+        B(h, x, 5, 1.2); B(h, x, 14, 1.2); B(h, x, 23, 1.2);
+        h.pilierHaut(x + 9.5 * U, 3.8, 1); h.pilierHaut(x + 18.5 * U, 3.8, 1);
+        h.stalactite(x + 9.5 * U, 3.8, 0); h.stalactite(x + 18.5 * U, 3.8, 0);
+        h.objet(x + 16.5 * U, 1.2);
+        return { l: 30, g: 0 };
+      } },
+    ];
+  })());
   // zones tampon (passages simples qui temporisent entre les motifs) et situations spéciales gardées
   const TAMPONS = ["montee", "descente", "multi-trous", "slalom"];
-  const SITUATIONS = ["eboulement", "ascenseurs", "effondrement", "mur-rebond", "lasers", "pendules", "porte", "deux-voies", "sombre", "sombre-couloir", "sombre-secret", "tremplin", "anneau"];
+  const SITUATIONS = ["eboulement", "ascenseurs", "effondrement", "mur-rebond", "lasers", "pendules", "porte", "deux-voies", "tremplin", "anneau"]; // (souterrain → set 9, zones sombres → set 10)
   let infosFaites = false;
   function infosMotifs() { // hauteur de chaque motif, et s'il peut servir dans une partie à l'envers
     if (infosFaites) return; infosFaites = true;
@@ -1473,7 +1550,7 @@
       t.scies.forEach((o) => (haut = Math.max(haut, niv(o.yc - o.amp))));
       if (t.tremplins.length) haut = Math.max(haut, 8);
       mo.haut = haut; mo.set = s;
-      mo.enversOk = s !== 8 && !["tapis", "scies", "pendules", "tremplins", "mobiles", "lasers", "vertes"].some((k) => t[k].length) && !t.rects.some((r) => r.traverse) && !t.piques.some((p) => p.cache);
+      mo.enversOk = s !== 8 && s !== 9 && !["tapis", "scies", "pendules", "tremplins", "mobiles", "lasers", "vertes"].some((k) => t[k].length) && !t.rects.some((r) => r.traverse) && !t.piques.some((p) => p.cache);
     }));
   }
   const deuxParmi = (n, a) => { const i = (a() * n) | 0, j = (i + 1 + ((a() * (n - 1)) | 0)) % n; return [i, j]; };

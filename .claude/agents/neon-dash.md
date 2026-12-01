@@ -55,7 +55,7 @@ Denis visualise les motifs sur des **artefacts** (pages claude.ai) : une page pa
 | Set 7 | b58549a3-5fdb-4c47-bf82-2291f875a354 | https://claude.ai/artifact/PR4scqRhyuq2xRVD8n4EHy |
 | Set 8 | 992dbb7a-0e3e-40f7-b67d-44c96b40764e | https://claude.ai/artifact/Kv5a617RY3KsR3Wbo27xbX |
 | Set 9 (souterrain) | 812c6920-2255-43f3-accd-89081f0666a1 | https://claude.ai/artifact/Gx9oRKCvKMcEhyTpmT4Lf2 |
-| Set 10 (zones sombres, en propositions) | 066f9d6a-4d55-44a6-bdf5-d489badf50a2 | https://claude.ai/artifact/1o6X8SNC7QM5EcQsv2xZZT |
+| Set 10 (zones sombres) | 066f9d6a-4d55-44a6-bdf5-d489badf50a2 | https://claude.ai/artifact/1o6X8SNC7QM5EcQsv2xZZT |
 | Situations hors sets | 81f615b4-1313-4c2e-b86a-219e7184ccef | https://claude.ai/artifact/H3o3qhSUpaBRjhQXmuyNeS |
 
 ## Fin de tâche
