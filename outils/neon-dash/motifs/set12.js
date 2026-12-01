@@ -7,9 +7,10 @@ const P = (h, x, i, g) => h.pique(x + i * U, g);
 const T = (h, x, i, gHaut, gFin, w, ht, o) => h.tombant(x + i * U, gHaut, gFin, w, ht, o);          // bloc qui tombe
 const PL = (h, x, a, b, gBas) => h.pilierHaut(x + a * U, gBas, b - a);                    // plafond
 const FENTES = (h, x, a, b, fentes) => { let c = a; for (const [f1, f2] of fentes) { if (f1 > c) S(h, x, c, f1, 0); c = f2; } S(h, x, c, b, 0); }; // sol percé de fentes
+const DT_PONT = 0.11; // pont : une case tombe toutes les 0,11 s (le cube fait une case en ≈ 0,09 s)
 const VIDE = -9; // les blocs tombent jusque-là : hors de l'écran
-const PB = 3.2, PYR = { delai: 0.25, grav: 0.6, porteur: true }; // pyramides : bas des colonnes au niveau PB
-const LENT = { delai: 0.4, grav: 0.4, porteur: true }; // se décroche un peu plus tard, tombe lentement, on peut monter dessus pendant la chute
+const PB = 3.2, PYR = { delai: 1.5, vit: 3, porteur: true }; // pyramides : bas des colonnes au niveau PB
+const LENT = { delai: 0.9, vit: 3, porteur: true }; // descend à vitesse constante (3 blocs/s) ; on peut monter dessus pendant la chute
 module.exports = [
   { nom: "Éboulement", f(h, x) { // (hors set) des cubes se détachent du plafond juste avant qu'on arrive : on saute par-dessus
     S(h, x, 0, 18, 0); PL(h, x, 2, 16, 5);
@@ -24,9 +25,9 @@ module.exports = [
     D(h, x, 18, 25, 3.2); h.objet(x + 23.5 * U, 3.8);
     return { l: 30, g: 0 };
   } },
-  { nom: "Pont qui s'effondre", f(h, x) { // un long pont au-dessus du vide qui s'effondre case par case juste derrière le joueur ;
+  { nom: "Pont qui s'effondre", f(h, x) { // un long pont au-dessus du vide qui s'effondre case par case à son propre rythme dès qu'on y monte (à toi d'aller vite) ;
     // tombent du plafond sur le pont : un bloc, un pilier (2 de haut), une stalactite, puis un autre pilier ; si on reste bloqué, on tombe
-    S(h, x, 0, 4, 0); const pont = h.fragile(x + 4 * U, 0, 20, { derriere: true }); S(h, x, 24, 30, 0); PL(h, x, 3, 22, 5);
+    S(h, x, 0, 4, 0); const pont = h.fragile(x + 4 * U, 0, 20, { dt: DT_PONT }); S(h, x, 24, 30, 0); PL(h, x, 3, 22, 5);
     T(h, x, 7, 5, 0, 1, 1, { sur: pont[3].id }); T(h, x, 12, 5, 0, 1, 2, { sur: pont[8].id });
     h.stalactite(x + 16 * U, 5, 0); T(h, x, 20, 5, 0, 1, 2, { sur: pont[16].id });
     h.objet(x + 10 * U, 1.8);
