@@ -12,11 +12,13 @@ module.exports = [
     [5, 10, 14].forEach((i) => T(h, x, i, 5, 0));
     return { l: 18, g: 0 };
   } },
-  { nom: "Pluie de rochers", f(h, x) { // cinq rochers tombent l'un après l'autre, plus serrés : un saut à chaque rocher
-    S(h, x, 0, 24, 0); PL(h, x, 2, 22, 5.5);
-    [5, 8.5, 12, 15.5, 19].forEach((i) => T(h, x, i, 5.5, 0));
-    h.objet(x + 13.8 * U, 2.2);
-    return { l: 24, g: 0 };
+  { nom: "Pyramide qui tombe", f(h, x) { // au-dessus d'une fosse à piques, des blocs de plus en plus grands tombent et forment
+    // une petite pyramide : on monte dessus, l'objet est au sommet
+    S(h, x, 0, 6, 0); S(h, x, 6, 19, -1); S(h, x, 19, 25, 0); PL(h, x, 4, 21, 6);
+    [7.5, 10.5, 13.5, 16.5].forEach((i) => P(h, x, i, -1));
+    T(h, x, 8, 6, -1, 2, 2); T(h, x, 11, 6, -1, 2, 3); T(h, x, 14, 6, -1, 2, 2);
+    h.objet(x + 12 * U, 3);
+    return { l: 25, g: 0 };
   } },
   { nom: "Pont qui s'effondre", f(h, x) { // un pont fragile au-dessus d'un trou, des rochers tombent dessus : ne pas traîner
     S(h, x, 0, 4, 0); h.fragile(x + 4 * U, 0, 12); S(h, x, 16, 22, 0); PL(h, x, 3, 17, 5);
