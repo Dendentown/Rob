@@ -25,16 +25,16 @@ module.exports = [
     LH(h, x, 4, 22, 1, 1.8, 0, { suit: true }); h.objet(x + 16 * U, 2.8);
     return { l: 26, g: 0 };
   } },
-  { nom: "Sol clignotant", f(h, x) { // tout le sol est un laser qui clignote au rythme du saut (allumé 0,4 s, éteint 0,7 s : moins longtemps allumé qu'éteint) :
+  { nom: "Sol clignotant", f(h, x) { // tout le sol est un laser qui clignote au rythme du saut (allumé 0,3 s, éteint 0,8 s : bien moins longtemps allumé qu'éteint) :
     // sauter quand il s'allume, retomber quand il s'éteint. En bas, il s'arrête au pied de l'escalier ; par l'escalier (marches
     // clignotantes elles aussi, même rythme), il continue jusqu'à l'objet
-    const R = { seuil: 0.4 }, sol = (a, b, g) => LH(h, x, a, b, g + 0.15, 1.1, 0, R);
-    S(h, x, 0, 31, 0);
+    const R = { seuil: 0.6 }, sol = (a, b, g) => LH(h, x, a, b, g + 0.15, 1.1, 0, R);
+    S(h, x, 0, 35, 0);
     sol(3, 14, 0);                                                          // sol clignotant
-    D(h, x, 14, 17, 1.4); sol(14, 17, 1.4); D(h, x, 17, 20, 2.6); sol(17, 20, 2.6);  // escalier clignotant
-    D(h, x, 20, 29, 3.8); sol(20, 28, 3.8);                                 // en haut
-    h.objet(x + 28.5 * U, 4.4);
-    return { l: 31, g: 0 };
+    D(h, x, 14, 18.5, 1.4); sol(14, 18.5, 1.4); D(h, x, 18.5, 23, 2.6); sol(18.5, 23, 2.6);  // escalier clignotant (marches larges)
+    D(h, x, 23, 33, 3.8); sol(23, 32, 3.8);                                 // en haut
+    h.objet(x + 32.5 * U, 4.4);
+    return { l: 35, g: 0 };
   } },
   { nom: "Cascade", f(h, x) { // trois portes laser décalées dans le temps : trouver le rythme
     S(h, x, 0, 24, 0);
