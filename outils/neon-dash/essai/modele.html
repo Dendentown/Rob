@@ -83,7 +83,7 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
   // FIN CONSTRUIRE
 
   const canvas = document.getElementById("ecran"), ctx = canvas.getContext("2d");
-  let monde, fin, j, appui = false, demande = false, attente = 0, calqueNoir = null;
+  let monde, fin, j, appui = false, demande = false, attente = 0;
   function nouvelle() { ({ m: monde, fin } = construire(M, P)); j = M.nouveauJoueur(); M.placer(j, { x: 0, g: 0 }); attente = 0.6; }
   nouvelle();
   const presser = () => { appui = true; demande = true; }, lacher = () => { appui = false; };
@@ -206,22 +206,14 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
     });
     const coul = j.inv > 0 && Math.floor(t / 80) % 2 ? "#ff2bd6" : j.charge ? "#19f0ff" : "#ffe14d";
     if (j.mode === "vaisseau") dessinerVaisseau(X_CUBE, j.y, j.rot || 0, coul); else dessinerCube(X_CUBE, j.y, j.rot || 0, coul);
-    { // zone sombre : toute la zone est noire dès qu'elle arrive à l'écran (on ne voit pas ce qu'elle cache) ; seul un halo autour du cube éclaire
-      const zs = monde.sombres.filter((o) => versEcran(o.x) < W && versEcran(o.x + o.w) > 0);
-      if (zs.length) {
-        const c = calqueNoir || (calqueNoir = Object.assign(document.createElement("canvas"), { width: W, height: H })), k = c.getContext("2d");
-        k.globalCompositeOperation = "source-over"; k.clearRect(0, 0, W, H);
-        for (const o of zs) {
-          const x1 = versEcran(o.x), x2 = versEcran(o.x + o.w), f = U; // bords adoucis sur 1 bloc
-          const gr = k.createLinearGradient(x1 - f, 0, x2 + f, 0), a = f / (x2 - x1 + 2 * f);
-          gr.addColorStop(0, "rgba(2,0,8,0)"); gr.addColorStop(a, "rgba(2,0,8,0.97)"); gr.addColorStop(1 - a, "rgba(2,0,8,0.97)"); gr.addColorStop(1, "rgba(2,0,8,0)");
-          k.fillStyle = gr; k.fillRect(x1 - f, 0, x2 - x1 + 2 * f, H);
-        }
-        k.globalCompositeOperation = "destination-out"; // halo autour du cube
-        const hx = X_CUBE + U / 2, hy = j.y + U / 2, rg = k.createRadialGradient(hx, hy, 0, hx, hy, 170);
-        rg.addColorStop(0, "rgba(0,0,0,1)"); rg.addColorStop(0.45, "rgba(0,0,0,1)"); rg.addColorStop(1, "rgba(0,0,0,0)");
-        k.fillStyle = rg; k.fillRect(0, 0, W, H);
-        ctx.drawImage(c, 0, 0);
+    { // zone sombre : seul un halo autour du cube éclaire ; le contour s'assombrit BIEN AVANT la zone (dès 18 blocs, noir complet 10 blocs avant)
+      const cx = j.x + U / 2, AV = 18 * U, PLEIN = 10 * U;
+      const z = monde.sombres.find((o) => cx > o.x - AV && cx < o.x + o.w + 2 * U);
+      if (z) {
+        const a = Math.max(0, Math.min(1, (cx - (z.x - AV)) / (AV - PLEIN), (z.x + z.w + 2 * U - cx) / (2 * U)));
+        const gr = ctx.createRadialGradient(X_CUBE + U / 2, j.y + U / 2, 0, X_CUBE + U / 2, j.y + U / 2, 170);
+        gr.addColorStop(0, "rgba(2,0,8,0)"); gr.addColorStop(0.45, "rgba(2,0,8,0)"); gr.addColorStop(1, `rgba(2,0,8,${0.97 * a})`);
+        ctx.fillStyle = gr; ctx.fillRect(-10, -10, W + 20, H + 20);
       }
     }
   }

@@ -18,12 +18,15 @@ module.exports = [
     h.bulle(x + 18.5 * U, 1.8); h.objet(x + 18.5 * U, 3.2);
     return { l: 22, g: 0 };
   } },
-  { nom: "Sombre secret", f(h, x) {
-    N(h, x, 1, 27); S(h, x, 0, 11, 0);
-    B(h, x, 4, 1); P(h, x, 7, 0); B(h, x, 10, 1.5);
-    S(h, x, 11, 20, -2.4); B(h, x, 12.3, 2.5, 1, -1); B(h, x, 13.3, 1, 5.7, -1); B(h, x, 16, 1);
-    h.objet(x + 17 * U, -1.6); S(h, x, 20, 22, -1.2); S(h, x, 22, 28, 0); P(h, x, 25.5, 0);
-    return { l: 28, g: 0 };
+  { nom: "Sombre secret", f(h, x) { // un escalier descend au souterrain (objet) ; dessus, sur la dalle, un tapis rapide pour ceux qui passent par le haut
+    N(h, x, 1, 31); S(h, x, 0, 8, 0);
+    B(h, x, 3, 1); P(h, x, 6, 0);
+    S(h, x, 8, 9.5, -0.8); S(h, x, 9.5, 11, -1.6); S(h, x, 11, 25, -2.4);   // escalier qui descend, puis le fond du souterrain
+    B(h, x, 12.5, 1, 10.5, -1);                                              // dalle au-dessus du souterrain (dessus au niveau 0)
+    h.tapis(x + 15 * U, x + 22.5 * U, 0, 1);                                 // tapis rapide en haut, un peu plus loin
+    h.objet(x + 19 * U, -1.9);
+    S(h, x, 25, 27, -1.2); S(h, x, 27, 32, 0); P(h, x, 29.5, 0);
+    return { l: 32, g: 0 };
   } },
   { nom: "Escalier noir", f(h, x) { // on monte des marches dans le noir, un pique caché sur une marche
     S(h, x, 0, 4, 0); N(h, x, 3, 21);
@@ -49,11 +52,11 @@ module.exports = [
     P(h, x, 9.5, 0); P(h, x, 16, 0); h.objet(x + 9.5 * U, 2.5); // piques sous les trous du plafond ; l'objet dans un trou
     return { l: 24, g: 0 };
   } },
-  { nom: "Scies noires", f(h, x) { // des scies qui montent et descendent dans le noir
-    S(h, x, 0, 24, 0); N(h, x, 2, 22);
-    h.scie(x + 7 * U, 1.6, 1, 1.6, 0); h.scie(x + 12 * U, 1.6, 1, 1.6, 1.5); h.scie(x + 17 * U, 1.6, 1, 1.6, 3);
-    h.objet(x + 14.5 * U, 0.6);
-    return { l: 24, g: 0 };
+  { nom: "Scies noires", f(h, x) { // trois scies espacées qui montent et descendent ; près de la 3e, une marche haute → bulle → objet en haut
+    S(h, x, 0, 32, 0); N(h, x, 2, 30);
+    h.scie(x + 7 * U, 1.6, 1, 1.6, 0); h.scie(x + 14 * U, 1.6, 1, 1.6, 1.5); h.scie(x + 22 * U, 1.6, 1, 1.6, 3);
+    h.dalle(x + 18 * U, x + 19.5 * U, 2.2); h.bulle(x + 22 * U, 4.2); h.objet(x + 25 * U, 5.6);
+    return { l: 32, g: 0 };
   } },
   { nom: "Trous noirs", f(h, x) { // petits trous dans le noir : on ne les voit qu'au dernier moment
     S(h, x, 0, 6, 0); N(h, x, 3, 23);
