@@ -31,9 +31,8 @@ module.exports = [
     const R = { seuil: 0.951 }, sol = (a, b, g) => LH(h, x, a, b, g + 0.15, 1.0, 0, R);
     S(h, x, 0, 35, 0);
     sol(3, 14, 0);                                                          // sol clignotant
-    D(h, x, 14, 18.5, 1.4); sol(14, 18.5, 1.4);                            // une seule marche (clignotante)
-    D(h, x, 18.5, 33, 2.8); sol(18.5, 32, 2.8);                             // en haut
-    h.objet(x + 32.5 * U, 3.4);
+    D(h, x, 15, 33, 2.2); sol(15, 32, 2.2);                                 // plateforme du haut (sans marche : on y saute du sol)
+    h.objet(x + 32.5 * U, 2.8);
     return { l: 35, g: 0 };
   } },
   { nom: "Cascade", f(h, x) { // trois portes laser décalées dans le temps : trouver le rythme
