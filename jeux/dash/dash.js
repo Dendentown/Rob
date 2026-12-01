@@ -91,9 +91,8 @@
   // ---------- Solo ----------
   // monde d'une course : 1, 2 ou 3 tours d'un même circuit (≈ 1000 blocs en tout)
   const longueurTour = (n) => Math.round(LONGUEUR_COURSE / n);
-  const ESSAI = new URLSearchParams(location.search).get("essai"); // ?essai=Nom : une seule situation, en boucle
   function nouveauMonde(graine, n, enCourse) {
-    return M.creerCircuit(graine, { longueur: longueurTour(n), tours: n, course: enCourse, essai: ESSAI });
+    return M.creerCircuit(graine, { longueur: longueurTour(n), tours: n, course: enCourse });
   }
   function initTours() { tourCourant = 0; debutTour = 0; tempsTours = []; annonce = null; j.tourL = monde.tourL || 0; }
   function nouvellePartie() {
@@ -536,7 +535,7 @@
     }
     const pts = pointsSolo(temps);
     Salle.publier(pts, "fini");
-    if (!ESSAI) Scores.enregistrer(JEU, pts, Salle.pseudo()).catch(() => {});
+    Scores.enregistrer(JEU, pts, Salle.pseudo()).catch(() => {});
     menu("ARRIVÉE", temps.toFixed(1) + " s · " + pts + (tours > 1 ? "\n" + tempsTours.map((t, i) => "Tour " + (i + 1) + " : " + t.toFixed(1) + " s").join("\n") : ""), [["REJOUER", () => demarrer("solo", false)], ["MENU", accueil]]);
   }
 
@@ -1336,6 +1335,6 @@
   Coop.demarrer(JEU, { surRoles: () => { if (etat === "menu" && ecranMenu === "accueil") accueil(); } })
     .then(demarrerReseau).catch(() => {});
   majBoutonObjet();
-  if (ESSAI) { tours = 1; demarrer("solo", false); } else accueil();
+  accueil();
   requestAnimationFrame(boucle);
 })();

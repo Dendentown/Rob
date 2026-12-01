@@ -51,8 +51,7 @@
     m.xGen = 12 * U;
     // Parties spéciales (À L'ENVERS ou VAISSEAU) tirées au hasard, séparées par du parcours normal :
     // jamais deux fois la même à la suite, et le normal est en moyenne plus long que chacune d'elles.
-    m.speciales = !options.essai;
-    if (options.essai) m.essai = options.essai; // page d'essai (?essai=Nom) : la même situation en boucle
+    m.speciales = true;
     m.prochaineSpeciale = 60 + m.alea() * 90; // (en blocs)
     m.derniereSpeciale = null;
     return m;
@@ -669,19 +668,6 @@
     };
     return h;
   }
-  // MOTIFS EN ESSAI : propositions jouables par Denis (jeu?essai=Nom) avant d'entrer dans un set
-  const ESSAIS = [
-    { nom: "Montée sous plafonds", f(h, x) {
-      const D = (a, b, g) => h.dalle(x + a * U, x + b * U, g);
-      h.sol(x, x + 2 * U, 0); D(3, 7, 1.2);
-      h.pilierHaut(x + 7.5 * U, 3.8, 5);   // plafond au-dessus de la bulle et de la marche
-      h.bulle(x + 9.5 * U, 1.6);
-      D(11, 13, 1.8);                       // petite marche (obligatoire)
-      D(14, 18, 3.4);                       // plateforme haute, après la fin du plafond
-      h.sol(x + 20 * U, x + 24 * U, 0);
-      return { l: 24, g: 0 };
-    } },
-  ];
   const SETS = [];
   SETS.push((function () { // set 1
     return [
@@ -1380,12 +1366,6 @@
   // le même passage d'affilée), avec de temps en temps une zone tampon ou une situation spéciale.
   function choisirPassage(m, d, envers) {
     infosMotifs();
-    if (m.essai) { // essai : toujours la situation demandée (motif en essai, motif d'un set ou situation)
-      const motif = ESSAIS.concat(...SETS).find((mo) => mo.nom === m.essai);
-      if (motif) return { choix: null, motif };
-      const choix = MORCEAUX.find((c) => c.nom === m.essai);
-      if (choix) return { choix, motif: null };
-    }
     const a = m.alea, der = m.dernierPassage || {};
     const ok = (c) => c.min <= d && (!c.possible || c.possible(m.g)) && c.nom !== der.nom;
     const motifsDe = (s) => SETS[s].filter((mo) => mo.nom !== der.nom && m.g + mo.haut <= 7.6 && (!envers || mo.enversOk));
@@ -1941,8 +1921,7 @@
   }
 
   const API = { U, SOL, H, X_CUBE, G, SAUT, SAUT_V, SAUT_TREMPLIN, SAUT_COUPE, vitesseBase, creerCircuit, vitesseJoueur, vitesseCroisiere, yDe, mulberry32, creerMonde, etendre, nettoyer, nouveauJoueur, copier, reprise, placer, MIROIR, accrocher, tirer, etape, laser, finRayon, solSous, MORCEAUX, LISTES, reglerDouble: (dx, h) => { DX_DOUBLE = dx; H_DOUBLE = h; },
-    yTombant, yMobile, yScie, xScie, tPiege, SETS, TAMPONS, laserActif, laserHActif, etatSuiveur, posPendule, fragileTombe, porteOuverte,
-    aides, rectsDuMoment, marquerVolantes, ESSAIS }; // (aides, rectsDuMoment, marquerVolantes : pour les pages d'essai jouables)
+    yTombant, yMobile, yScie, xScie, tPiege, SETS, TAMPONS, laserActif, laserHActif, etatSuiveur, posPendule, fragileTombe, porteOuverte };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else racine.DashMoteur = API;
 })(typeof window !== "undefined" ? window : globalThis);
