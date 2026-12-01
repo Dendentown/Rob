@@ -2,11 +2,11 @@ const B = require("../motifs/banc.js"), M = B.M, U = M.U, fs = require("fs");
 // usage : node outils/neon-dash/schemas/motifs.js <dossier> [set]  → <dossier>/sK_N.svg (un schéma par motif) + liste.json
 const dir = process.argv[2] || "schemas-sets", seul = +process.argv[3] || 0; fs.mkdirSync(dir, { recursive: true });
 const liste = [];
-for (let k = 1; k <= 12; k++) { if (!fs.existsSync(`${__dirname}/../motifs/set${k}.js`)) continue; if (seul && k !== seul) continue;
+for (let k = 1; k <= 20; k++) { if (!fs.existsSync(`${__dirname}/../motifs/set${k}.js`)) continue; if (seul && k !== seul) continue;
   const set = require(`../motifs/set${k}.js`);
   set.forEach((mo, i) => {
     const { m, x0, x1 } = B.monde(mo);
-    const L0 = x0 - U, L1 = x1 + U, sc = 0.45, top = M.yDe(0) - (k === 9 ? 5 : k === 10 ? 7 : k === 11 ? 10 : k === 12 ? 8 : 11) * U, bot = M.yDe(k === 9 || k === 10 ? -3 : 0) + U;
+    const L0 = x0 - U, L1 = x1 + U, sc = 0.45, top = M.yDe(0) - (k === 9 ? 5 : k === 10 ? 7 : k === 11 ? 10 : k === 12 || k === 13 ? 8 : 11) * U, bot = M.yDe(k === 9 || k === 10 ? -3 : 0) + U;
     const W = Math.ceil((L1 - L0) * sc), H = Math.ceil((bot - top) * sc);
     const X = (x) => (x - L0) * sc, Y = (y) => (y - top) * sc, out = [];
     const rect = (x, y, w, h, st, fill) => { const y0 = Math.max(y, top - 10), y1 = Math.min(y + h, bot + 10); if (y1 <= y0) return; out.push(`<rect x="${X(x)}" y="${Y(y0)}" width="${w * sc}" height="${Math.max(2, (y1 - y0) * sc)}" fill="${fill || "#0c0424"}" stroke="${st}" stroke-width="1.5"/>`); };
@@ -34,5 +34,5 @@ for (let k = 1; k <= 12; k++) { if (!fs.existsSync(`${__dirname}/../motifs/set${
 fs.writeFileSync(`${dir}/liste.json`, JSON.stringify(liste));
 // une page par set (artefact « Néon Dash — set K »)
 const ecrirePage = require("./page.js");
-for (let k = 1; k <= 12; k++) { const c = liste.filter((l) => l[0] === k); if (!c.length) continue; const d = `${dir}/set${k}`; fs.mkdirSync(d, { recursive: true }); c.forEach(([, f]) => fs.copyFileSync(`${dir}/${f}`, `${d}/${f}`)); ecrirePage(d, `Néon Dash — set ${k}`, c.map(([, f, n]) => [f, n]), 5, 2); }
+for (let k = 1; k <= 20; k++) { const c = liste.filter((l) => l[0] === k); if (!c.length) continue; const d = `${dir}/set${k}`; fs.mkdirSync(d, { recursive: true }); c.forEach(([, f]) => fs.copyFileSync(`${dir}/${f}`, `${d}/${f}`)); ecrirePage(d, `Néon Dash — set ${k}`, c.map(([, f, n]) => [f, n]), 5, 2); }
 console.log(liste.length);
