@@ -89,11 +89,11 @@ module.exports = [
   { nom: "Grotte", f(h, x) { // dessous : grande chambre, stalactites et piques, objet ; dessus : plafond très bas, 2 tapis rapides
     // et un trou juste après l'objet : un bon petit saut fait passer d'un tapis à l'autre, sinon on tombe dans la grotte (après l'objet)
     S(h, x, 0, 4, 0);
-    boyau(h, x, [[4, 7.5, -2.5, null], [7.5, 15.5, -2.5, -0.3], [15.5, 17, -2.5, null], [17, 21, -2.5, -0.3], [21, 22.5, -2.5, null], [22.5, 24, -1.2, null]]);
-    PH(h, x, 10, -0.3); PH(h, x, 13.5, -0.3); P(h, x, 12, -2.5); P(h, x, 18.5, -2.5); PH(h, x, 20, -0.3);
+    boyau(h, x, [[4, 7.5, -2.5, null], [7.5, 15.5, -2.5, -0.3], [15.5, 19, -2.5, null], [19, 21, -2.5, -0.3], [21, 22.5, -2.5, null], [22.5, 24, -1.2, null]]);
+    PH(h, x, 10, -0.3); PH(h, x, 13.5, -0.3); P(h, x, 12, -2.5); P(h, x, 20, -2.5);
     h.objet(x + 14.5 * U, -2);
-    h.pilierHaut(x + 9 * U, 1.4, 12);                                  // plafond très bas au-dessus du chemin du haut
-    h.tapis(x + 9 * U, x + 15.5 * U, 0, 1); h.tapis(x + 17 * U, x + 21 * U, 0, 1);
+    h.pilierHaut(x + 15 * U, 1.9, 4.5);                                 // plafond bas juste au-dessus du trou : petit saut en longueur
+    h.tapis(x + 9 * U, x + 15.5 * U, 0, 1); h.tapis(x + 19 * U, x + 21 * U, 0, 1);
     S(h, x, 24, 28, 0);
     return { l: 28, g: 0 };
   } },
