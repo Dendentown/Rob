@@ -1,69 +1,100 @@
-// Set 9 — SOUTERRAIN (PROPOSITIONS, pas encore dans le jeu) : on passe VRAIMENT sous le sol (niveaux négatifs, jusqu'à -2,5),
-// par des trous, dans des boyaux étroits (plafond = le sol du dessus)
+// Set 9 — SOUTERRAIN (PROPOSITIONS, pas encore dans le jeu)
+// Deux chemins : DESSOUS, des boyaux étroits et fermés qui montent et descendent dans le sol (piques, bulles…) avec l'objet ;
+// DESSUS, un chemin plus simple, sans objet. Le sol du dessus est une « croûte » posée au-dessus du boyau.
 const U = 30;
-const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);                 // sol (jusqu'en bas)
-const C = (h, x, a, b, gBas) => h.pilier(x + a * U, gBas, -gBas, b - a);      // croûte : le sol du dessus (de gBas jusqu'au niveau 0)
+const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
+// boyau : liste de tronçons [a, b, fond, plafond] ; plafond null = trou ouvert (entrée / sortie)
+function boyau(h, x, tr) {
+  for (const [a, b, fd, pl] of tr) {
+    S(h, x, a, b, fd);
+    if (pl != null) h.pilier(x + a * U, pl, -pl, b - a); // croûte : du plafond du boyau jusqu'au niveau 0 (dessus = chemin du haut)
+  }
+}
+const P = (h, x, i, g) => h.pique(x + i * U, g), PH = (h, x, i, g) => h.piqueHaut(x + i * U, g);
 module.exports = [
-  { nom: "Souterrain", f(h, x) { // trou d'entrée, boyau sous un sol couvert de piques, objet dans le boyau, sortie par une marche
-    S(h, x, 0, 4, 0); S(h, x, 4, 20, -2); C(h, x, 6, 18, -0.7);
-    for (let i = 7; i <= 16; i++) if (i !== 11 && i !== 12) h.pique(x + i * U, 0);
-    h.pilier(x + 11 * U, 0, 2, 2); h.objet(x + 12 * U, -1.5);
-    S(h, x, 20, 22, -1); S(h, x, 22, 26, 0);
+  { nom: "Souterrain", f(h, x) {
+    S(h, x, 0, 4, 0);
+    boyau(h, x, [[4, 6, -2.4, null], [6, 10, -2.4, -1.2], [10, 13, -1.6, -0.4], [13, 18, -2.4, -1.2], [18, 20, -2.4, null], [20, 21.5, -1.2, null]]);
+    P(h, x, 8, -2.4); P(h, x, 15, -2.4); h.objet(x + 11.5 * U, -1.1);
+    P(h, x, 8, 0); P(h, x, 9, 0); P(h, x, 15, 0); h.pilier(x + 12 * U, 0, 2, 1);
+    S(h, x, 21.5, 26, 0);
     return { l: 26, g: 0 };
   } },
-  { nom: "Terrier", f(h, x) { // on tombe dans un trou, boyau étroit, on ressort par un puits avec une bulle
-    S(h, x, 0, 5, 0); S(h, x, 5, 21, -2.2); C(h, x, 7, 19, -1);
-    h.pilier(x + 7 * U, 0, 3, 1); h.bulle(x + 20 * U, -1.2); h.objet(x + 13 * U, -1.7);
-    S(h, x, 21, 26, 0);
-    return { l: 26, g: 0 };
+  { nom: "Lacets", f(h, x) { // le boyau monte et descend sans arrêt
+    S(h, x, 0, 4, 0);
+    boyau(h, x, [[4, 5.5, -2.4, null], [5.5, 8.5, -2.4, -1.2], [8.5, 11.5, -1.4, -0.2], [11.5, 14.5, -2.4, -1.2], [14.5, 17.5, -1.4, -0.2], [17.5, 20.5, -2.4, -1.2], [20.5, 22, -2.4, null], [22, 23.5, -1.2, null]]);
+    h.objet(x + 16 * U, -0.9);
+    h.pique(x + 10 * U, 0); h.pique(x + 16 * U, 0);
+    S(h, x, 23.5, 28, 0);
+    return { l: 28, g: 0 };
   } },
-  { nom: "Boyau", f(h, x) { // boyau très bas avec un tapis rapide : on file sous le sol
-    S(h, x, 0, 4, 0); S(h, x, 4, 24, -2.3); C(h, x, 6, 22, -1.1);
-    h.tapis(x + 7 * U, x + 21 * U, -2.3, 1); h.pique(x + 10 * U, 0); h.pique(x + 15 * U, 0); h.pique(x + 18 * U, 0);
-    h.objet(x + 14 * U, -1.8); S(h, x, 24, 25.5, -1); S(h, x, 25.5, 30, 0);
+  { nom: "Bulle du fond", f(h, x) { // on descend tout au fond, une bulle fait remonter dans la chambre du haut (objet)
+    S(h, x, 0, 4, 0);
+    boyau(h, x, [[4, 6, -2.4, null], [6, 12, -2.4, -1.3], [12, 14, -2.4, -0.2], [14, 19, -1.0, -0.1], [19, 21, -2.4, -1.2], [21, 23, -2.4, null], [23, 24.5, -1.2, null]]);
+    h.bulle(x + 12.8 * U, -1.6); P(h, x, 9, -2.4); h.objet(x + 17 * U, -0.6); P(h, x, 20, -2.4);
+    h.bulle(x + 13 * U, 1.2); P(h, x, 15, 0); P(h, x, 16, 0);
+    S(h, x, 24.5, 29, 0);
+    return { l: 29, g: 0 };
+  } },
+  { nom: "Dents", f(h, x) { // piques en bas et en haut du boyau, en alternance
+    S(h, x, 0, 4, 0);
+    boyau(h, x, [[4, 6, -2.4, null], [6, 20, -2.4, -0.6], [20, 22, -2.4, null], [22, 23.5, -1.2, null]]);
+    for (const i of [8, 12, 16]) P(h, x, i, -2.4);
+    for (const i of [10, 14, 18]) PH(h, x, i, -0.6);
+    h.objet(x + 14 * U, -1.9);
+    h.pilier(x + 9 * U, 0, 1, 1); h.pilier(x + 15 * U, 0, 1, 1);
+    S(h, x, 23.5, 28, 0);
+    return { l: 28, g: 0 };
+  } },
+  { nom: "Escalier enterré", f(h, x) { // marches qui descendent puis remontent sous terre
+    S(h, x, 0, 4, 0);
+    boyau(h, x, [[4, 6, -1.0, null], [6, 8, -1.6, -0.2], [8, 10, -2.2, -0.8], [10, 14, -2.5, -1.2], [14, 16, -2.2, -0.8], [16, 18, -1.6, -0.2], [18, 20, -1.0, null]]);
+    P(h, x, 12, -2.5); h.objet(x + 13 * U, -1.9);
+    P(h, x, 9, 0); P(h, x, 15, 0); h.scie(x + 12 * U, 1.5, 0.8, 1.6);
+    S(h, x, 20, 24, 0);
+    return { l: 24, g: 0 };
+  } },
+  { nom: "Deux terriers", f(h, x) { // deux petites chambres : on ressort entre les deux puis on replonge
+    S(h, x, 0, 4, 0);
+    boyau(h, x, [[4, 6, -2.4, null], [6, 11, -2.4, -1.1], [11, 12.5, -2.4, null], [12.5, 14, -1.2, null]]);
+    S(h, x, 14, 16, 0);
+    boyau(h, x, [[16, 18, -2.4, null], [18, 23, -2.4, -1.1], [23, 25, -2.4, null], [25, 26.5, -1.2, null]]);
+    P(h, x, 8.5, -2.4); P(h, x, 20.5, -2.4); h.objet(x + 21 * U, -1.6);
+    P(h, x, 8, 0); P(h, x, 9, 0); P(h, x, 20, 0); P(h, x, 21, 0);
+    S(h, x, 26.5, 30, 0);
     return { l: 30, g: 0 };
   } },
-  { nom: "Puits", f(h, x) { // une rangée de petits trous : au fond de l'un d'eux, l'objet ; on ressort par une marche
-    S(h, x, 0, 5, 0); S(h, x, 5, 6.5, -2.4); S(h, x, 6.5, 9, 0); S(h, x, 9, 10.5, -2.4); S(h, x, 10.5, 13, 0);
-    S(h, x, 13, 15.5, -2.4); h.objet(x + 14 * U, -1.9); S(h, x, 15.5, 16.5, -1.2); S(h, x, 16.5, 19, 0);
-    S(h, x, 19, 20.5, -2.4); S(h, x, 20.5, 25, 0);
-    return { l: 25, g: 0 };
+  { nom: "Tapis du dessous", f(h, x) { // dessous, un tapis rapide entre les piques ; dessus, un tapis lent
+    S(h, x, 0, 4, 0);
+    boyau(h, x, [[4, 6, -2.4, null], [6, 21, -2.4, -1.1], [21, 23, -2.4, null], [23, 24.5, -1.2, null]]);
+    h.tapis(x + 7 * U, x + 20 * U, -2.4, 1); P(h, x, 11, -2.4); P(h, x, 16, -2.4); h.objet(x + 18 * U, -1.9);
+    h.tapis(x + 7 * U, x + 20 * U, 0, -1); P(h, x, 13, 0);
+    S(h, x, 24.5, 29, 0);
+    return { l: 29, g: 0 };
   } },
-  { nom: "Taupe", f(h, x) { // dessus, des piliers bloquent : on doit passer dans deux petits tunnels l'un après l'autre
-    S(h, x, 0, 4, 0); S(h, x, 4, 12, -2); C(h, x, 6, 10, -0.8); h.pilier(x + 6 * U, 0, 4, 1);
-    S(h, x, 12, 15, 0); S(h, x, 15, 23, -2); C(h, x, 17, 21, -0.8); h.pilier(x + 17 * U, 0, 4, 1);
-    h.objet(x + 19 * U, -1.5); S(h, x, 23, 27, 0);
+  { nom: "Fente", f(h, x) { // entrée cachée : une fente d'un bloc entre deux piliers mène à une petite chambre fermée
+    S(h, x, 0, 8, 0); h.pilier(x + 7 * U, 0, 2, 1);
+    boyau(h, x, [[8, 9.3, -2.4, null], [9.3, 16, -2.4, -1.1], [16, 17.3, -2.4, null], [17.3, 18.5, -1.2, null]]);
+    h.pilier(x + 9.3 * U, 0, 2, 1); P(h, x, 12, -2.4); h.objet(x + 14 * U, -1.9);
+    P(h, x, 12, 0);
+    S(h, x, 18.5, 23, 0);
+    return { l: 23, g: 0 };
+  } },
+  { nom: "Grotte", f(h, x) { // chambre un peu plus grande, stalactites au plafond, sortie par une bulle
+    S(h, x, 0, 4, 0);
+    boyau(h, x, [[4, 6, -2.5, null], [6, 20, -2.5, -0.3], [20, 22, -2.5, null]]);
+    PH(h, x, 9, -0.3); PH(h, x, 13, -0.3); PH(h, x, 17, -0.3); P(h, x, 11, -2.5); P(h, x, 15, -2.5);
+    h.objet(x + 13 * U, -2); h.bulle(x + 21 * U, -1.8);
+    h.pilier(x + 12 * U, 0, 2, 2);
+    S(h, x, 22, 27, 0);
     return { l: 27, g: 0 };
   } },
-  { nom: "Galerie à piques", f(h, x) { // galerie basse sous le sol, piques au fond : tout petits sauts
-    S(h, x, 0, 4, 0); S(h, x, 4, 24, -2.4); C(h, x, 6, 22, -0.4); h.pilier(x + 6 * U, 0, 4, 1);
-    h.pique(x + 9 * U, -2.4); h.pique(x + 13 * U, -2.4); h.pique(x + 17 * U, -2.4); h.objet(x + 15 * U, -1.9);
-    S(h, x, 24, 25.5, -1.2); S(h, x, 25.5, 30, 0);
-    return { l: 30, g: 0 };
-  } },
-  { nom: "Cachette", f(h, x) { // dessus c'est facile ; un trou caché sous une avancée mène à l'objet
-    S(h, x, 0, 9, 0); S(h, x, 9, 10.3, -2.4); S(h, x, 10.3, 14, -2.4); C(h, x, 10.3, 16, -1.1);
-    h.objet(x + 13 * U, -1.9); h.bulle(x + 15 * U, -1.6); S(h, x, 14, 16, -2.4);
-    S(h, x, 16, 26, 0); h.pique(x + 12 * U, 0); h.pique(x + 20 * U, 0);
-    return { l: 26, g: 0 };
-  } },
-  { nom: "Siphon", f(h, x) { // on descend, on remonte, on redescend : deux cuvettes sous le sol
-    S(h, x, 0, 4, 0); S(h, x, 4, 10, -2); C(h, x, 5, 9, -0.9);
-    S(h, x, 10, 13, -0.8); S(h, x, 13, 19, -2.2); C(h, x, 13, 18, -1); h.objet(x + 16 * U, -1.7);
-    S(h, x, 19, 21, -1); S(h, x, 21, 25, 0); h.pique(x + 11 * U, -0.8);
-    return { l: 25, g: 0 };
-  } },
-  { nom: "Grotte", f(h, x) { // grande cavité sous le sol, stalactites au plafond, sortie par une bulle
-    S(h, x, 0, 4, 0); S(h, x, 4, 22, -2.5); C(h, x, 6, 21, -0.3);
-    h.piqueHaut(x + 9 * U, -0.3); h.piqueHaut(x + 13 * U, -0.3); h.piqueHaut(x + 17 * U, -0.3);
-    h.pique(x + 11 * U, -2.5); h.pique(x + 15 * U, -2.5); h.objet(x + 13 * U, -2);
-    h.bulle(x + 21.5 * U, -1.8); S(h, x, 22, 27, 0);
-    return { l: 27, g: 0 };
-  } },
-  { nom: "Égout", f(h, x) { // tunnel étroit sous le sol, une scie va et vient : passer au bon moment
-    S(h, x, 0, 4, 0); S(h, x, 4, 24, -2.2); C(h, x, 6, 22, -0.8);
-    h.scieH(x + 14 * U, -1.6, 2, 1.8, 0, 9); h.objet(x + 18 * U, -1.7);
-    S(h, x, 24, 25.5, -1); S(h, x, 25.5, 30, 0);
+  { nom: "Égout", f(h, x) { // boyau étroit, une scie va et vient : passer au bon moment
+    S(h, x, 0, 4, 0);
+    boyau(h, x, [[4, 6, -2.4, null], [6, 22, -2.4, -0.9], [22, 24, -2.4, null], [24, 25.5, -1.2, null]]);
+    h.scieH(x + 14 * U, -1.7, 2, 1.8, 0, 9); h.objet(x + 18 * U, -1.9);
+    P(h, x, 11, 0); P(h, x, 17, 0);
+    S(h, x, 25.5, 30, 0);
     return { l: 30, g: 0 };
   } },
 ];
