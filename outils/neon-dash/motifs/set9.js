@@ -19,7 +19,8 @@ module.exports = [
     S(h, x, 0, 4, 0);
     boyau(h, x, [[4, 7.5, -2.4, null], [7.5, 10, -2.4, BAS], [10, 14, -2.4, HAUT], [14, 18, -2.4, BAS], [18, 20.5, -2.4, null], [20.5, 22, -1.2, null]]);
     P(h, x, 11.5, -2.4); h.objet(x + 16 * U, -1.9);
-    P(h, x, 9, 0); P(h, x, 16, 0); h.pilier(x + 12.5 * U, 0, 1, 1); // dessus : facile
+    P(h, x, 9, 0); P(h, x, 16, 0); h.pilier(x + 12.5 * U, 0, 1, 1);
+    h.traverse(x + 3.5 * U, x + 22.5 * U, 1.6); // dessus : une passerelle (traversable par le bas) au-dessus des trous et des piques
     S(h, x, 22, 26, 0);
     return { l: 26, g: 0 };
   } },
