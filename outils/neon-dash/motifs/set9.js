@@ -31,13 +31,13 @@ module.exports = [
     S(h, x, 25.5, 30, 0);
     return { l: 30, g: 0 };
   } },
-  { nom: "Bulle du fond", f(h, x) { // tout au fond, une bulle fait remonter dans la chambre du haut (objet)
+  { nom: "Chambre haute", f(h, x) { // dessous : on remonte dans une petite chambre (objet) puis on redescend ; dessus : piques + bulle
     S(h, x, 0, 4, 0);
-    boyau(h, x, [[4, 7.5, -2.4, null], [7.5, 12, -2.4, BAS], [12, 14.5, -2.4, HAUT], [14.5, 19, -1.4, HAUT], [19, 21, -2.4, BAS], [21, 23.5, -2.4, null], [23.5, 25, -1.2, null]]);
-    h.bulle(x + 13 * U, -1.7); h.objet(x + 17 * U, -0.9);
-    P(h, x, 15, 0); P(h, x, 16, 0); h.bulle(x + 14.5 * U, 1.0);
-    S(h, x, 25, 29, 0);
-    return { l: 29, g: 0 };
+    boyau(h, x, [[4, 7.5, -2.4, null], [7.5, 12, -2.4, BAS], [12, 14.5, -2.4, HAUT], [14.5, 19, -1.4, HAUT], [19, 21.5, -2.4, HAUT], [21.5, 24, -2.4, null], [24, 25.5, -1.2, null]]);
+    h.objet(x + 17 * U, -0.9);
+    h.bulle(x + 12.5 * U, 2.6); for (let i = 14; i <= 20; i++) P(h, x, i, 0);
+    S(h, x, 25.5, 30, 0);
+    return { l: 30, g: 0 };
   } },
   { nom: "Dents", f(h, x) { // piques en bas et en haut du boyau, en alternance
     S(h, x, 0, 4, 0);
