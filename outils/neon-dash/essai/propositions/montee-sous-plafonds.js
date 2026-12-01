@@ -1,7 +1,7 @@
 // Proposition (set 6) : à la place de « Montée en bulles » — 2 fois le même passage :
 // saut → bulle sous le plafond → petite marche → petit saut sur le pilier suivant (+2,2)
 ({ nom: "Montée sous plafonds", f(h, x) {
-  const P = (a, b, g) => h.pilier(x + a * U, 0, g, b - a); // pilier posé au sol, dessus au niveau g
+  const P = (a, b, g) => h.sol(x + a * U, x + b * U, g); // pilier comme le sol (jusqu'en bas), dessus au niveau g
   h.sol(x, x + 7 * U, 0);
   let a = 7, g = 0;                       // a : fin du pilier de départ, g : son niveau
   for (let k = 0; k < 2; k++) {
