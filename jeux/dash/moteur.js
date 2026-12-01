@@ -1719,7 +1719,7 @@
   const yMobile = (o, t) => o.yc + o.amp * Math.sin((2 * Math.PI * t) / o.P + o.ph);
   const yScie = (o, t) => o.yc + o.amp * Math.sin((2 * Math.PI * t) / o.P + o.ph);
   const xScie = (o, t) => (o.ax ? o.x + o.ax * Math.sin((2 * Math.PI * t) / o.P + o.ph) : o.x); // scie horizontale (ax ≠ 0)
-  const laserHActif = (o, t) => o.toujours || Math.sin((2 * Math.PI * t) / o.P + o.ph) > -0.2;
+  const laserHActif = (o, t) => o.toujours || Math.sin((2 * Math.PI * t) / o.P + o.ph) > (o.seuil != null ? o.seuil : -0.2); // seuil : part du temps allumé (0 = moitié)
   // laser qui suit (vaisseau) : charge 1,2 s (suit la hauteur du joueur) · bloqué 0,35 s · tir 0,6 s · pause 0,05 s
   const SUIT = { charge: 1.0, verrou: 1.35, feu: 1.95, P: 2.0 };
   function etatSuiveur(o, j) {

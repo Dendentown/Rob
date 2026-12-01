@@ -25,14 +25,15 @@ module.exports = [
     LH(h, x, 4, 22, 1, 1.8, 0, { suit: true }); h.objet(x + 16 * U, 2.8);
     return { l: 26, g: 0 };
   } },
-  { nom: "Piano laser", f(h, x) { // « piano » de lasers : des cases au sol séparées par des cases sûres ; toutes s'allument ensemble, en rythme :
-    // on court quand c'est éteint, on saute par-dessus quand ça s'allume. En bas ça s'arrête ; par l'escalier (une case par marche) ça continue jusqu'à l'objet
-    const P = 1.6, cas = (a, g) => LH(h, x, a, a + 1.5, g + 0.15, P, 0);
+  { nom: "Sol clignotant", f(h, x) { // tout le sol est un laser qui clignote au rythme du saut (allumé 0,43 s, éteint 0,67 s) :
+    // sauter quand il s'allume, retomber quand il s'éteint. En bas, il s'arrête au pied de l'escalier ; par l'escalier (marches
+    // clignotantes elles aussi, même rythme), il continue jusqu'à l'objet
+    const R = { seuil: 0.35 }, sol = (a, b, g) => LH(h, x, a, b, g + 0.15, 1.1, 0, R);
     S(h, x, 0, 31, 0);
-    [4, 7, 10].forEach((a) => cas(a, 0));                                   // en bas
-    D(h, x, 14, 17, 1.4); cas(15, 1.4); D(h, x, 17, 20, 2.6); cas(18, 2.6);  // escalier, une case par marche
-    D(h, x, 20, 29, 3.8); cas(22, 3.8); cas(25, 3.8);                       // en haut
-    h.objet(x + 28 * U, 4.4);
+    sol(3, 14, 0);                                                          // sol clignotant
+    D(h, x, 14, 17, 1.4); sol(14, 17, 1.4); D(h, x, 17, 20, 2.6); sol(17, 20, 2.6);  // escalier clignotant
+    D(h, x, 20, 29, 3.8); sol(20, 28, 3.8);                                 // en haut
+    h.objet(x + 28.5 * U, 4.4);
     return { l: 31, g: 0 };
   } },
   { nom: "Cascade", f(h, x) { // trois portes laser décalées dans le temps : trouver le rythme
