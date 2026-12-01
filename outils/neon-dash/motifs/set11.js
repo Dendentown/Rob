@@ -25,13 +25,13 @@ module.exports = [
     LH(h, x, 4, 22, 1, 1.8, 0, { suit: true }); h.objet(x + 16 * U, 2.8);
     return { l: 26, g: 0 };
   } },
-  { nom: "Sol clignotant", f(h, x) { // tout le sol est un laser qui clignote (éteint 1,5 s, allumé 0,2 s) : sauter au bon moment,
+  { nom: "Sol clignotant", f(h, x) { // tout le sol est un laser qui clignote (éteint 1 s, allumé 0,2 s) : sauter au bon moment,
     // dans un long tunnel ; l'objet est dans une petite cavité du plafond (petit saut en cloche)
-    const R = { seuil: 0.9325 }, sol = (a, b, g) => LH(h, x, a, b, g + 0.15, 1.7, 0, R);
+    const R = { seuil: 0.866 }, sol = (a, b, g) => LH(h, x, a, b, g + 0.15, 1.2, 0, R);
     S(h, x, 0, 38, 0);
     sol(3, 34, 0);
-    h.pilierHaut(x + 3 * U, 3.2, 12); h.pilierHaut(x + 15 * U, 4.3, 2); h.pilierHaut(x + 17 * U, 3.2, 17); // tunnel, cavité (15 → 17)
-    h.objet(x + 16 * U, 3.7);
+    h.pilierHaut(x + 3 * U, 3.2, 10.5); h.pilierHaut(x + 13.5 * U, 4.6, 5); h.pilierHaut(x + 18.5 * U, 3.2, 15.5); // tunnel, grande cavité (13,5 → 18,5)
+    h.objet(x + 16 * U, 3.9);
     return { l: 38, g: 0 };
   } },
   { nom: "Cascade", f(h, x) { // trois portes laser décalées dans le temps : trouver le rythme
