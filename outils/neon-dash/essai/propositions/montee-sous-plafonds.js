@@ -7,9 +7,9 @@
   for (let k = 0; k < 3; k++) {
     h.pilierHaut(x + (a + 0.5) * U, g + 2.6, 5); // plafond au-dessus de la bulle et de la marche
     h.bulle(x + (a + 2.5) * U, g + 0.4);
-    D(a + 4, a + 6, g + 0.6);                   // petite marche
-    g += 2.2; D(a + 7, a + 11, g);              // plateforme suivante, après la fin du plafond
-    a += 11;
+    D(a + 4, a + 7.5, g + 0.6);                 // petite marche (longue)
+    g += 2.2; D(a + 8.5, a + 12.5, g);              // plateforme suivante, après la fin du plafond
+    a += 12.5;
   }
   h.objet(x + (a - 1) * U, g + 0.5);
   h.sol(x + (a + 2) * U, x + (a + 6) * U, 0);
