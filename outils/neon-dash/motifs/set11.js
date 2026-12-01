@@ -25,10 +25,10 @@ module.exports = [
     LH(h, x, 4, 22, 1, 1.8, 0, { suit: true }); h.objet(x + 16 * U, 2.8);
     return { l: 26, g: 0 };
   } },
-  { nom: "Sol clignotant", f(h, x) { // tout le sol est un laser qui clignote au rythme du saut (allumé 0,43 s, éteint 0,67 s) :
+  { nom: "Sol clignotant", f(h, x) { // tout le sol est un laser qui clignote au rythme du saut (allumé 0,5 s, un peu moins qu'un saut max de 0,59 s ; éteint 0,6 s) :
     // sauter quand il s'allume, retomber quand il s'éteint. En bas, il s'arrête au pied de l'escalier ; par l'escalier (marches
     // clignotantes elles aussi, même rythme), il continue jusqu'à l'objet
-    const R = { seuil: 0.35 }, sol = (a, b, g) => LH(h, x, a, b, g + 0.15, 1.1, 0, R);
+    const R = { seuil: 0.14 }, sol = (a, b, g) => LH(h, x, a, b, g + 0.15, 1.1, 0, R);
     S(h, x, 0, 31, 0);
     sol(3, 14, 0);                                                          // sol clignotant
     D(h, x, 14, 17, 1.4); sol(14, 17, 1.4); D(h, x, 17, 20, 2.6); sol(17, 20, 2.6);  // escalier clignotant
