@@ -35,6 +35,12 @@ function aides(m) {
     // laser horizontal au niveau g de x1 à x2 : clignote (P, ph), ou toujours allumé (o.toujours), ou suit la hauteur du joueur (o.suit)
     laserH: (x1, x2, g, P, ph, o) => m.lasersH.push(Object.assign({ id: id(), x: x1, w: x2 - x1, y: yDe(g), P: P || 1.8, ph: ph || 0 }, o || {})),
     chasse: (x1, x2, g1, g2, k, recul) => m.chasses.push({ id: id(), x: x1, x2, y1: yDe(g2), y2: yDe(g1), k: k || 1.1, recul: (recul || 3.5) * U }), // lasers poursuivants
+    // bloc qui se détache du plafond (dessous au niveau gHaut) juste avant le joueur et tombe jusqu'au niveau gFin (w × h blocs)
+    tombant: (x, gHaut, gFin, w, h) => m.tombants.push({ id: id(), x, y0: yDe(gHaut), yFin: yDe(gFin) - (h || 1) * U, w: (w || 1) * U, h: (h || 1) * U }),
+    // dalle fragile (s'effondre quand on marche dessus) au niveau g, w blocs
+    fragile: (x, g, w) => { for (let i = 0; i < (w || 1); i++) m.fragiles.push({ id: id(), x: x + i * U, y: yDe(g), w: U, h: 0.4 * U }); },
+    // plateforme mobile (monte et descend) centrée au niveau g, amplitude amp blocs
+    mobile: (x, g, w, amp, P, ph) => m.mobiles.push({ id: id(), x, w: (w || 3) * U, h: 0.5 * U, yc: yDe(g), amp: (amp || 1.5) * U, P: P || 2.2, ph: ph || 0 }),
     sombre: (x1, x2) => m.sombres.push({ id: id(), x: x1, w: x2 - x1 }), // zone sombre (seul un halo autour du cube éclaire)
     porteVerte: (x, gHaut) => m.vertes.push({ id: id(), x, y: yDe(gHaut), w: 0.6 * U, h: yDe(0) - yDe(gHaut), fermee: false }),
   };
