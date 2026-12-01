@@ -42,7 +42,7 @@
     options = options || {};
     const m = {
       rects: [], piques: [], tremplins: [], anneaux: [], boites: [], flaques: [], reperes: [],
-      tombants: [], mobiles: [], fragiles: [], portails: [], tapis: [], lasers: [], pendules: [], portes: [], vertes: [], boutons: [], bulles: [], sombres: [], scies: [], courants: [], anneauxV: [], lasersH: [],
+      tombants: [], mobiles: [], fragiles: [], portails: [], tapis: [], lasers: [], pendules: [], portes: [], vertes: [], boutons: [], bulles: [], sombres: [], scies: [], courants: [], anneauxV: [], lasersH: [], chasses: [],
       fin: options.longueur ? options.longueur * U : Infinity, circuit: !!options.circuit,
       alea: mulberry32(graine >>> 0), xGen: 0, g: 0, id: 0, course: !!options.course,
     };
@@ -653,6 +653,9 @@
       },
       bulle: (x, g) => m.bulles.push({ id: id(), x: X(x), y: Y(g) }),
       sombre: (x1, x2) => m.sombres.push({ id: id(), x: X(x1), w: W(x2 - x1) }), // zone sombre (set 10)
+      // lasers poursuivants (set 11) : quand le cube passe x1, deux lasers verticaux (niveaux g1 → g2) s'allument « recul » blocs
+      // derrière lui et avancent k fois plus vite que la vitesse normale ; ils s'arrêtent en x2
+      chasse: (x1, x2, g1, g2, k, recul) => m.chasses.push({ id: id(), x: X(x1), x2: X(x2), y1: Y(g2), y2: Y(g1), k: k || 1.1, recul: (recul || 3.5) * U }),
       objet: (x, g) => m.boites.push({ id: id(), x: X(x), y: Y(g) }),
       scie: (x, g, amp, P, ph) => m.scies.push({ id: id(), x: X(x), yc: Y(g), amp: (amp || 0) * U, P: P || 2, ph: ph || 0, r: 14 }),
       // scie qui va et vient horizontalement (amplitude ax blocs), synchronisée : démarre quand on arrive à dist blocs
@@ -1664,7 +1667,7 @@
     }
   }
 
-  const LISTES = ["rects", "piques", "tremplins", "anneaux", "boites", "flaques", "tombants", "mobiles", "fragiles", "portails", "tapis", "lasers", "pendules", "portes", "vertes", "boutons", "bulles", "sombres", "scies", "courants", "anneauxV", "lasersH"];
+  const LISTES = ["rects", "piques", "tremplins", "anneaux", "boites", "flaques", "tombants", "mobiles", "fragiles", "portails", "tapis", "lasers", "pendules", "portes", "vertes", "boutons", "bulles", "sombres", "scies", "courants", "anneauxV", "lasersH", "chasses"];
 
   // Oublie ce qui est loin derrière (le mode infini ne grossit pas sans fin)
   function nettoyer(m, xMin) {
@@ -1719,6 +1722,7 @@
   const yMobile = (o, t) => o.yc + o.amp * Math.sin((2 * Math.PI * t) / o.P + o.ph);
   const yScie = (o, t) => o.yc + o.amp * Math.sin((2 * Math.PI * t) / o.P + o.ph);
   const xScie = (o, t) => (o.ax ? o.x + o.ax * Math.sin((2 * Math.PI * t) / o.P + o.ph) : o.x); // scie horizontale (ax ≠ 0)
+  const posChasse = (o, j) => { const t0 = j["chT" + o.id]; if (t0 == null) return null; const x = j["chX" + o.id] + (j.t - t0) * vitesseLieu(j) * o.k; return x >= o.x2 ? null : x; };
   const laserHActif = (o, t) => o.toujours || Math.sin((2 * Math.PI * t) / o.P + o.ph) > (o.seuil != null ? o.seuil : -0.2); // seuil : part du temps allumé (0 = moitié)
   // laser qui suit (vaisseau) : charge 1,2 s (suit la hauteur du joueur) · bloqué 0,35 s · tir 0,6 s · pause 0,05 s
   const SUIT = { charge: 1.0, verrou: 1.35, feu: 1.95, P: 2.0 };
@@ -1931,6 +1935,12 @@
         j.vites.push(o.id); j.elanV = Math.max(j.elanV || 0, 1.5 * vitesseCroisiere(j)); j.elanT = 1.2; j.v = Math.max(j.v, j.elanV); ev.push("vitesse");
       }
     }
+    for (const o of m.chasses) { // lasers poursuivants : position propre à chaque joueur (départ quand il entre)
+      const k0 = "chT" + o.id;
+      if (j[k0] == null) { if (j.x > o.x && j.x < o.x2) { j[k0] = j.t; j["chX" + o.id] = j.x - o.recul; } else continue; }
+      const xl = Math.min(o.x2, j["chX" + o.id] + (j.t - j[k0]) * vitesseLieu(j) * o.k);
+      if (xl < o.x2 && xl > j.x && xl < j.x + U && j.y + U > o.y1 && j.y < o.y2) aie(o, false, true);
+    }
     for (const o of m.lasersH) { // laser horizontal allumé : choc
       if (o.suit) {
         // il démarre 0,6 s AVANT d'entrer dans la zone (quelle que soit la vitesse), il tire donc vers le milieu ; pendant la charge, il suit la hauteur du joueur
@@ -2114,7 +2124,7 @@
   }
 
   const API = { U, SOL, H, X_CUBE, G, SAUT, SAUT_V, SAUT_TREMPLIN, SAUT_COUPE, vitesseBase, creerCircuit, vitesseJoueur, vitesseCroisiere, yDe, mulberry32, creerMonde, etendre, nettoyer, nouveauJoueur, copier, reprise, placer, MIROIR, accrocher, tirer, etape, laser, finRayon, solSous, MORCEAUX, LISTES, reglerDouble: (dx, h) => { DX_DOUBLE = dx; H_DOUBLE = h; },
-    yTombant, yMobile, yScie, xScie, tPiege, SETS, TAMPONS, laserActif, laserHActif, etatSuiveur, posPendule, fragileTombe, porteOuverte };
+    yTombant, yMobile, yScie, xScie, tPiege, SETS, TAMPONS, laserActif, laserHActif, etatSuiveur, posPendule, posChasse, fragileTombe, porteOuverte };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else racine.DashMoteur = API;
 })(typeof window !== "undefined" ? window : globalThis);

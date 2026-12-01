@@ -42,16 +42,17 @@ module.exports = [
   } },
   { nom: "Balayage", f(h, x) { // escalier sous un laser horizontal qui clignote à mi-hauteur
     S(h, x, 0, 4, 0); S(h, x, 4, 8, 1); S(h, x, 8, 12, 2); S(h, x, 12, 16, 3); S(h, x, 16, 20, 2); S(h, x, 20, 24, 1); S(h, x, 24, 27, 0);
-    LH(h, x, 11, 17, 4.4, 1.6, 0); h.bulle(x + 14 * U, 5.2); h.objet(x + 15 * U, 7.6); // laser au-dessus de la marche du haut ; bulle au-dessus du laser, alignée sur le sommet ; objet encore plus haut
+    LH(h, x, 11, 17, 4.4, 1.6, 0); h.bulle(x + 14 * U, 5.8); h.objet(x + 15 * U, 8.4); // laser au-dessus de la marche du haut ; bulle au-dessus du laser, alignée sur le sommet ; objet encore plus haut
     return { l: 27, g: 0 };
   } },
-  { nom: "Course contre le laser", f(h, x) { // un laser te suit dès le début : monter de plateforme en plateforme, de plus en plus haut,
-    // pour lui échapper ; l'objet est au milieu du parcours : il faut le bon chemin (≈ 0,1 s près) pour le prendre sans se faire toucher
-    S(h, x, 0, 30, 0);
-    LH(h, x, 2, 26, 1, 1.8, 0, { suit: true });
-    D(h, x, 6, 9, 1.2); D(h, x, 11, 14, 2.4); D(h, x, 16, 19, 3.6); D(h, x, 21, 25, 4.8);
-    h.objet(x + 15.5 * U, 3.45);
-    return { l: 30, g: 0 };
+  { nom: "Tunnel poursuite", f(h, x) { // dès qu'on entre dans le tunnel, deux lasers s'allument derrière et avancent un peu plus vite que le cube :
+    // passer les obstacles (en haut et en bas) sans se cogner, sinon ils rattrapent ; l'objet au milieu ; les lasers s'arrêtent à la sortie
+    S(h, x, 0, 34, 0); h.pilierHaut(x + 4 * U, 3.0, 26);
+    h.chasse(x + 5 * U, x + 30 * U, 0, 3, 1.1, 3.5);
+    h.pilier(x + 9 * U, 0, 1, 1); h.piqueHaut(x + 13 * U, 3.0); P(h, x, 16, 0);
+    h.pilier(x + 21 * U, 0, 1, 1); h.piqueHaut(x + 24 * U, 3.0); P(h, x, 27, 0);
+    h.objet(x + 18.5 * U, 1.6);
+    return { l: 34, g: 0 };
   } },
   { nom: "Montée laser", f(h, x) { // deux chemins : en haut, on monte de bulle en bulle entre des lasers fixes jusqu'à l'objet ;
     // en bas, le sol continue avec deux scies horizontales qui font des va-et-vient
