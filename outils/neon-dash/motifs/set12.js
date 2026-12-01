@@ -4,26 +4,29 @@ const U = 30;
 const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
 const D = (h, x, a, b, g) => h.dalle(x + a * U, x + b * U, g);
 const P = (h, x, i, g) => h.pique(x + i * U, g);
-const T = (h, x, i, gHaut, gFin, w, ht) => h.tombant(x + i * U, gHaut, gFin, w, ht);          // bloc qui tombe
+const T = (h, x, i, gHaut, gFin, w, ht, o) => h.tombant(x + i * U, gHaut, gFin, w, ht, o);          // bloc qui tombe
 const PL = (h, x, a, b, gBas) => h.pilierHaut(x + a * U, gBas, b - a);                    // plafond
+const FENTES = (h, x, a, b, fentes) => { let c = a; for (const [f1, f2] of fentes) { if (f1 > c) S(h, x, c, f1, 0); c = f2; } S(h, x, c, b, 0); }; // sol percé de fentes
+const VIDE = -9; // les blocs tombent jusque-là : hors de l'écran
+const LENT = { delai: 0.7, grav: 0.12, porteur: true }; // se décroche un peu plus tard, tombe lentement, on peut monter dessus pendant la chute
 module.exports = [
   { nom: "Éboulement", f(h, x) { // (hors set) des cubes se détachent du plafond juste avant qu'on arrive : on saute par-dessus
     S(h, x, 0, 18, 0); PL(h, x, 2, 16, 5);
     [5, 10, 14].forEach((i) => T(h, x, i, 5, 0));
     return { l: 18, g: 0 };
   } },
-  { nom: "Pyramides qui tombent", f(h, x) { // au-dessus d'une fosse à piques, des blocs tombent et forment deux pyramides de boîtes :
-    // une petite puis une grande ; l'objet est au sommet de la grande
-    S(h, x, 0, 5, 0); S(h, x, 5, 24, -1); S(h, x, 24, 29, 0); PL(h, x, 4, 25, 6);
-    [5.5, 11, 19.5, 22.5].forEach((i) => P(h, x, i, -1));
-    [[7, 2], [8, 3], [9, 2]].forEach(([i, n]) => T(h, x, i, 6, -1, 1, n));                       // petite pyramide
-    [[13, 2], [14, 3], [15, 4], [16, 3], [17, 2]].forEach(([i, n]) => T(h, x, i, 6, -1, 1, n));   // grande pyramide
-    h.objet(x + 15.5 * U, 3.7);
-    return { l: 29, g: 0 };
+  { nom: "Pyramides qui tombent", f(h, x) { // deux pyramides de boîtes se décrochent du plafond et tombent dans le vide par des fentes du sol :
+    // sauter dessus pendant leur chute pour atteindre la plateforme du haut et l'objet ; sinon on continue en bas
+    const col = [[7, 2], [8, 3], [9, 2], [13, 2], [14, 3], [15, 4], [16, 3]];
+    FENTES(h, x, 0, 30, [[7, 10], [13, 17]]); PL(h, x, 1, 18, 6);
+    col.forEach(([i, n]) => T(h, x, i, 6, VIDE, 1, n, LENT));
+    D(h, x, 18, 25, 4); h.objet(x + 23.5 * U, 4.6);
+    return { l: 30, g: 0 };
   } },
-  { nom: "Pont qui s'effondre", f(h, x) { // un pont fragile au-dessus d'un trou, des rochers tombent dessus : ne pas traîner
-    S(h, x, 0, 4, 0); h.fragile(x + 4 * U, 0, 12); S(h, x, 16, 22, 0); PL(h, x, 3, 17, 5);
-    [7, 12].forEach((i) => T(h, x, i, 5, 0));
+  { nom: "Pont qui s'effondre", f(h, x) { // un pont fragile au-dessus du vide : il s'effondre juste derrière le joueur, au fur et à mesure ;
+    // un rocher tombe dessus, puis un petit pilier à sauter : ne pas traîner
+    S(h, x, 0, 4, 0); h.fragile(x + 4 * U, 0, 12); S(h, x, 16, 22, 0); PL(h, x, 3, 10, 5);
+    T(h, x, 7, 5, 0); h.pilier(x + 12 * U, 0, 1, 1);
     h.objet(x + 10 * U, 1.8);
     return { l: 22, g: 0 };
   } },
@@ -38,10 +41,11 @@ module.exports = [
     h.objet(x + 13 * U, 1.6);
     return { l: 24, g: 0 };
   } },
-  { nom: "Gros bloc", f(h, x) { // un gros bloc (2 × 2) tombe : on monte dessus pour atteindre une plateforme haute avec l'objet
-    S(h, x, 0, 26, 0); PL(h, x, 3, 12, 6);
-    T(h, x, 8, 6, 0, 2, 2); D(h, x, 12, 17, 3.6); h.objet(x + 16 * U, 4.2);
-    return { l: 26, g: 0 };
+  { nom: "Gros bloc", f(h, x) { // un gros bloc (2 × 2) tombe dans le vide par une fente : sauter dessus au bon moment pour atteindre
+    // la plateforme haute avec l'objet ; sinon on saute la fente et on continue en bas
+    FENTES(h, x, 0, 28, [[10, 12]]); PL(h, x, 1, 12, 5.2);
+    T(h, x, 10, 5.2, VIDE, 2, 2, LENT); D(h, x, 13, 20, 3.6); h.objet(x + 18.5 * U, 4.2);
+    return { l: 28, g: 0 };
   } },
   { nom: "Pont de rochers", f(h, x) { // un trou : les rochers tombent dedans et forment un pont pour traverser
     S(h, x, 0, 6, 0); S(h, x, 6, 16, -1); S(h, x, 16, 22, 0); PL(h, x, 4, 18, 5);
@@ -49,10 +53,11 @@ module.exports = [
     P(h, x, 8.5, -1); P(h, x, 11.5, -1); P(h, x, 14.5, -1);
     return { l: 22, g: 0 };
   } },
-  { nom: "Escalier qui tombe", f(h, x) { // des blocs tombent les uns après les autres et forment un escalier pour monter
-    S(h, x, 0, 28, 0); PL(h, x, 3, 18, 6.5);
-    T(h, x, 7, 6.5, 0); T(h, x, 9, 6.5, 0, 1, 2); T(h, x, 11, 6.5, 0, 1, 3);
-    D(h, x, 12, 18, 3); h.objet(x + 17 * U, 3.6); P(h, x, 14, 0); P(h, x, 16, 0);
+  { nom: "Escalier qui tombe", f(h, x) { // des blocs de plus en plus hauts tombent dans le vide par des fentes : monter dessus pendant leur
+    // chute pour atteindre la plateforme et l'objet ; sinon on continue en bas (piques)
+    FENTES(h, x, 0, 28, [[7, 8], [9, 10], [11, 12]]); PL(h, x, 1, 18, 6.5);
+    T(h, x, 7, 6.5, VIDE, 1, 1, LENT); T(h, x, 9, 6.5, VIDE, 1, 2, LENT); T(h, x, 11, 6.5, VIDE, 1, 3, LENT);
+    D(h, x, 12, 18, 3.4); h.objet(x + 17 * U, 4);
     return { l: 28, g: 0 };
   } },
   { nom: "Corniche", f(h, x) { // en haut, des dalles fragiles avec l'objet ; en bas, des rochers tombent

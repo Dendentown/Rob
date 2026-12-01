@@ -654,7 +654,7 @@
       bulle: (x, g) => m.bulles.push({ id: id(), x: X(x), y: Y(g) }),
       sombre: (x1, x2) => m.sombres.push({ id: id(), x: X(x1), w: W(x2 - x1) }), // zone sombre (set 10)
       // éboulement (set 12) : bloc qui tombe du plafond (dessous au niveau gHaut) jusqu'au niveau gFin ; dalles fragiles ; plateforme mobile
-      tombant: (x, gHaut, gFin, w, h) => m.tombants.push({ id: id(), x: X(x), y0: Y(gHaut), yFin: Y(gFin) - (h || 1) * U, w: (w || 1) * U, h: (h || 1) * U }),
+      tombant: (x, gHaut, gFin, w, h, o) => m.tombants.push(Object.assign({ id: id(), x: X(x), y0: Y(gHaut), yFin: Y(gFin) - (h || 1) * U, w: (w || 1) * U, h: (h || 1) * U }, o || {})),
       fragile: (x, g, w) => { for (let i = 0; i < (w || 1); i++) m.fragiles.push({ id: id(), x: X(x) + i * U, y: Y(g), w: U, h: 0.4 * U }); },
       mobile: (x, g, w, amp, P, ph) => m.mobiles.push({ id: id(), x: X(x), w: (w || 3) * U, h: 0.5 * U, yc: Y(g), amp: (amp || 1.5) * U, P: P || 2.2, ph: ph || 0 }),
       // porte laser verticale (niveaux g1 → g2) et laser horizontal (niveau g) : clignotent (P, ph), options o (toujours, suit, seuil, repousse)
@@ -1802,7 +1802,7 @@
     const t0 = j.trig[o.id];
     if (t0 == null) return o.y0;
     const tau = j.t - t0;
-    return Math.min(o.yFin, o.y0 + 0.5 * G * tau * tau);
+    return Math.min(o.yFin, o.y0 + 0.5 * G * (o.grav || 1) * tau * tau); // grav : chute plus lente (set 12)
   }
   const yMobile = (o, t) => o.yc + o.amp * Math.sin((2 * Math.PI * t) / o.P + o.ph);
   const yScie = (o, t) => o.yc + o.amp * Math.sin((2 * Math.PI * t) / o.P + o.ph);
@@ -1892,7 +1892,7 @@
     for (const o of m.pendules) if (o.sync && j.trig[o.id] == null && o.x - j.x < o.dist) j.trig[o.id] = j.t;
     // déclencheurs : cubes qui tombent quand on arrive
     for (const o of m.tombants) {
-      if (j.trig[o.id] == null && o.x > j.x && (o.x - j.x) / Math.max(j.v, 60) < CHUTE_DELAI) j.trig[o.id] = j.t;
+      if (j.trig[o.id] == null && o.x > j.x && (o.x - j.x) / Math.max(j.v, 60) < (o.delai != null ? o.delai : CHUTE_DELAI)) j.trig[o.id] = j.t; // delai : se décroche plus tard (set 12)
     }
     // vitesse horizontale : remonte vers la vitesse de croisière
     const cible = j.stun > 0 ? 0 : Math.max(vitesseCroisiere(j), j.elanT > 0 ? j.elanV : 0);
@@ -1928,12 +1928,12 @@
       const gx = j.x + 2, dx = j.x + U - 2;
       if (r.x > dx || r.x + r.w < gx) continue;
       if (j.y + U <= r.y || j.y >= r.y + r.h) continue;
-      if (r.type === "tombant" && r.y < r.src.yFin) { // cube en train de tomber : il nous assomme
+      if (r.type === "tombant" && r.y < r.src.yFin && !r.src.porteur) { // cube en train de tomber : il nous assomme (porteur : on peut s'y poser, set 12)
         if (j.inv <= 0 && !j.bouclier) { j.v *= 0.25; j.inv = 0.7; ev.push("choc"); }
         else if (j.bouclier && j.inv <= 0) { j.bouclier = false; r.src.detruit = true; ev.push("bouclier"); }
         continue;
       }
-      const dessus = ya + U <= r.y + 12 && j.vy >= (r.type === "mobile" ? -200 : 0);
+      const dessus = ya + U <= r.y + 12 && j.vy >= (r.type === "mobile" || r.type === "tombant" ? -200 : 0);
       if (r.traverse && !dessus) continue; // plateforme traversable par le bas : on ne s'y pose que par le dessus
       const dessous = ya >= r.y + r.h - 12 && j.vy <= 0;
       if (dessus && !(s < 0 && j.vy < 0)) { j.y = r.y - U; j.vy = 0; if (s > 0) j.sol = true; else ev.push("cogne"); }
