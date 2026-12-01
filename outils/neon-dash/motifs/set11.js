@@ -42,15 +42,16 @@ module.exports = [
   } },
   { nom: "Balayage", f(h, x) { // escalier sous un laser horizontal qui clignote à mi-hauteur
     S(h, x, 0, 4, 0); S(h, x, 4, 8, 1); S(h, x, 8, 12, 2); S(h, x, 12, 16, 3); S(h, x, 16, 20, 2); S(h, x, 20, 24, 1); S(h, x, 24, 27, 0);
-    LH(h, x, 11, 17, 4.4, 1.6, 0); h.objet(x + 14 * U, 5); // laser au-dessus de la marche du haut
+    LH(h, x, 11, 17, 4.4, 1.6, 0); h.bulle(x + 12.5 * U, 3.8); h.objet(x + 14.5 * U, 5.4); // laser au-dessus de la marche du haut ; petite bulle pour aller chercher l'objet au-dessus
     return { l: 27, g: 0 };
   } },
-  { nom: "Grille", f(h, x) { // portes du bas et du haut + laser horizontal qui clignote entre les deux
-    S(h, x, 0, 24, 0);
-    L(h, x, 5, 0, 1.6, 1.4, 0); L(h, x, 5, 2.2, 5, 1.4, Math.PI); LH(h, x, 5.3, 16, 3.6, 2.4, 1);
-    L(h, x, 16, 0, 1.6, 1.4, 1.7); L(h, x, 16, 2.2, 5, 1.4, 1.7 + Math.PI);
-    h.objet(x + 11.5 * U, 0.6);
-    return { l: 24, g: 0 };
+  { nom: "Course contre le laser", f(h, x) { // un laser te suit dès le début : monter de plateforme en plateforme, de plus en plus haut,
+    // pour lui échapper ; l'objet est au milieu du parcours : il faut le bon chemin (≈ 0,1 s près) pour le prendre sans se faire toucher
+    S(h, x, 0, 30, 0);
+    LH(h, x, 2, 26, 1, 1.8, 0, { suit: true });
+    D(h, x, 6, 9, 1.2); D(h, x, 11, 14, 2.4); D(h, x, 16, 19, 3.6); D(h, x, 21, 25, 4.8);
+    h.objet(x + 15.5 * U, 3.45);
+    return { l: 30, g: 0 };
   } },
   { nom: "Montée laser", f(h, x) { // deux chemins : en haut, on monte de bulle en bulle entre des lasers fixes jusqu'à l'objet ;
     // en bas, le sol continue avec deux scies horizontales qui font des va-et-vient
