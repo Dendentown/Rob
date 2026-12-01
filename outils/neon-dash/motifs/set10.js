@@ -28,13 +28,13 @@ module.exports = [
     S(h, x, 25, 27, -1.2); S(h, x, 27, 32, 0); P(h, x, 29.5, 0);
     return { l: 32, g: 0 };
   } },
-  { nom: "Escalier noir", f(h, x) { // marches dans le noir ; en redescendant, un trou vide : l'objet est dedans contre la paroi de droite, et juste en dessous une bulle
-    // qui permet de ressauter jusqu'au bord (sans elle, on ne ressort pas)
+  { nom: "Escalier noir", f(h, x) { // marches dans le noir, puis un trou vide : l'objet est dedans contre la paroi de droite, juste au-dessus
+    // d'une bulle qui fait ressauter jusqu'au bord ; à la sortie, un tapis rapide
     S(h, x, 0, 4, 0); N(h, x, 3, 25);
-    S(h, x, 4, 7, 1); S(h, x, 7, 10, 2); S(h, x, 10, 13, 3); S(h, x, 13, 16, 2);
-    S(h, x, 16, 16.5, 1); S(h, x, 19.5, 22, 1.6);   // trou vide (16,5 → 19,5) : S(h, x, 22, 26, 0); // bord de sortie plus haut : sans la bulle on ne ressort pas
-    P(h, x, 11.5, 3); h.objet(x + 19 * U, 0.6); h.bulle(x + 19 * U, -0.3); // objet et bulle collés à la paroi de droite
-    return { l: 26, g: 0 };
+    S(h, x, 4, 7, 1); S(h, x, 7, 10, 2); S(h, x, 10, 13, 3); S(h, x, 13, 16, 2);   // escalier
+    S(h, x, 19.5, 26, 2); h.tapis(x + 19.5 * U, x + 24 * U, 2, 1);                   // trou vide (16 → 19,5), sortie avec tapis rapide
+    P(h, x, 11.5, 3); h.objet(x + 19 * U, 0.6); h.bulle(x + 19 * U, -0.3);
+    return { l: 26, g: 2 };
   } },
   { nom: "Bulles dans le noir", f(h, x) { // un grand trou dans le noir : il faut les 3 bulles pour en sortir (la 3e plus loin)
     S(h, x, 0, 4, 0); N(h, x, 3, 24);
