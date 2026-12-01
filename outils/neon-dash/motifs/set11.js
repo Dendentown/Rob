@@ -25,16 +25,15 @@ module.exports = [
     LH(h, x, 4, 22, 1, 1.8, 0, { suit: true }); h.objet(x + 16 * U, 2.8);
     return { l: 26, g: 0 };
   } },
-  { nom: "Damier", f(h, x) { // un damier de lasers au sol : une case sur deux s'allume, puis l'autre (il faut prendre le rythme) ;
-    // ensuite, rester en bas (plus de damier) ou monter un petit escalier : en haut le damier continue, avec l'objet au bout
-    const C = 2.2; // largeur d'une case
-    const damier = (a, n, g) => { for (let k = 0; k < n; k++) LH(h, x, a + k * C, a + k * C + C, g, 1.6, k % 2 ? Math.PI : 0); };
-    S(h, x, 0, 38, 0);
-    damier(4, 5, 0.15);                                                     // damier du bas (4 → 15)
-    D(h, x, 17, 20, 1.4); D(h, x, 20, 23, 2.6); D(h, x, 23, 36, 3.8);       // petit escalier puis le haut
-    damier(25, 4, 3.95);                                                    // damier du haut (25 → 33,8)
-    h.objet(x + 35 * U, 4.4);
-    return { l: 38, g: 0 };
+  { nom: "Damier", f(h, x) { // damier de lasers : une case sur deux s'allume, puis l'autre (prendre le rythme) ; cases larges, bascule lente.
+    // En bas, le damier s'arrête ; par l'escalier (cases sur les marches aussi), il continue en haut jusqu'à l'objet
+    const C = 3, P = 2.4, cas = (a, g, k) => LH(h, x, a, a + C, g + 0.15, P, k % 2 ? Math.PI : 0);
+    S(h, x, 0, 31, 0);
+    cas(4, 0, 0); cas(7, 0, 1); cas(10, 0, 0);                              // damier du bas
+    D(h, x, 14, 17, 1.4); cas(14, 1.4, 1); D(h, x, 17, 20, 2.6); cas(17, 2.6, 0);   // escalier, une case par marche
+    D(h, x, 20, 29, 3.8); cas(21, 3.8, 1); cas(24, 3.8, 0);                 // en haut
+    h.objet(x + 28 * U, 4.4);
+    return { l: 31, g: 0 };
   } },
   { nom: "Cascade", f(h, x) { // trois portes laser décalées dans le temps : trouver le rythme
     S(h, x, 0, 24, 0);
