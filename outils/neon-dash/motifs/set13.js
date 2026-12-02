@@ -60,14 +60,13 @@ module.exports = [
     F(h, x, 11, 8, 4, G7(HAUT7)); h.objet(x + 17 * U, 4.8); S(h, x, 24, 28, 0);
     return { l: 28, g: 0 };
   } },
-  { nom: "Écrasement", f(h, x) { // le pont s'effondre derrière toi ; le plafond tombe doucement et comble les trous (on remarche dessus après une chute) ;
-    // l'objet du bout n'est accessible qu'au premier passage réussi : ensuite il est enfoui sous le plafond tombé
-    const GA = { garde: true };
+  { nom: "Écrasement", f(h, x) { // le pont s'effondre derrière toi (ralentisseurs à sauter) ; le plafond descend doucement et se range en escalier :
+    // si on tombe, on recommence en montant l'escalier, et l'objet est en haut (récompense de consolation)
     S(h, x, 0, 3, 0); h.pilierHaut(x + 3 * U, 7, 20); F(h, x, 3, 20, 0, { dt: 0.082, garde: true });
     h.tapis(x + 8 * U, x + 11 * U, 0, -1); h.tapis(x + 15 * U, x + 18 * U, 0, -1);
-    for (let a = 3; a < 21; a += 2) h.tombant(x + a * U, 7, -1, 2, 1, { delai: 0.02, vit: 2, porteur: true, garde: true });
-    h.tombant(x + 21 * U, 7, -1, 1, 2, { delai: 3.13, vit: 1.2, porteur: true, garde: true }); h.tombant(x + 22 * U, 7, -1, 1, 1, { delai: 0.02, vit: 2, porteur: true, garde: true });
-    h.objet(x + 21.5 * U, 0.5); S(h, x, 23, 27, 0);
+    [0, 0, 1, 1, 2, 2, 3, 3, 4, 4].forEach((top, i) => { const a = 3 + 2 * i; // tous partent quand le cube entre (2 blocs avant), à 1 bloc/s
+      h.tombant(x + a * U, 7, top - 1, 2, 1, { delai: (a + 2) / 11, vit: 1, porteur: true, garde: true }); });
+    h.objet(x + 22 * U, 5.4); S(h, x, 23, 27, 0);
     return { l: 27, g: 0 };
   } },
   { nom: "Bulles et pièges", f(h, x) { // de grands trous s'ouvrent devant toi : rebondir sur la bulle au-dessus pour les franchir
