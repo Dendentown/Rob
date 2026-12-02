@@ -37,8 +37,8 @@ module.exports = [
   { nom: "Course", f(h, x) { // en bas, un parcours de piliers et de piques ; en haut, une plateforme qui s'effondre à la vitesse du cube :
     // depuis le grand pilier, on peut sauter dessus et filer tout droit jusqu'à l'objet du bout
     S(h, x, 0, 29, 0); h.pilier(x + 5 * U, 0, 1, 1); h.pilier(x + 11 * U, 0, 2.5, 1); P(h, x, 15, 0); P(h, x, 18, 0); h.pilier(x + 21 * U, 0, 1, 1); P(h, x, 24, 0);
-    F(h, x, 3, 11, 5, { dt: 1 / 11, avance: 5.3 }); F(h, x, 14, 11, 5, { dt: 1 / 11, avance: AV4 }); h.objet(x + 24 * U, 5.8);
-    // plateforme continue : jusqu'au grand pilier elle s'effondre 2 blocs DEVANT le cube (on peut monter), ensuite juste derrière lui
+    F(h, x, 3, 22, 5, { dt: 0.2, avance: 17 }); h.objet(x + 24 * U, 5.8);
+    // une seule vague, un peu plus lente que le cube : elle part devant lui, et il la rattrape en sautant du grand pilier
     return { l: 29, g: 0 };
   } },
   { nom: "Éboulis", f(h, x) { // des rochers tombent sur le pont devant toi ; le pont s'effondre tout seul derrière, rochers compris (dans le vide)
@@ -70,7 +70,7 @@ module.exports = [
   { nom: "Deux étages", f(h, x) { // en haut : le pont s'effondre en vague ; dès qu'on monte sur le tapis, un grand trou s'ouvre devant :
     // réflexe, sauter sur la plateforme de l'objet ; en bas : le sol, une scie et un pique
     S(h, x, 0, 29, 0); P(h, x, 9, 0); h.scieH(x + 19 * U, 0.5, 2, 1.6, 0, 8); // scie qui va et vient (±2 blocs)
-    h.bulle(x + 2.5 * U, 1.5); F(h, x, 4, 10, HT10, { dt: 0.08 }); h.tapis(x + 9 * U, x + 13 * U, HT10, 1); F(h, x, 14, TROU10, HT10, { dt: 0.001, avance: 5 });
+    h.bulle(x + 1.5 * U, 2.2); F(h, x, 4, 10, HT10, { dt: 0.08 }); h.tapis(x + 9 * U, x + 13 * U, HT10, 1); F(h, x, 14, TROU10, HT10, { dt: 0.001, avance: 5 });
     F(h, x, 14 + TROU10, 24 - 14 - TROU10, HT10, { dt: 0.08 }); h.objet(x + 22.5 * U, HT10 + 1);
     return { l: 29, g: 0 };
   } },
