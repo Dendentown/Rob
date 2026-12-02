@@ -1,15 +1,14 @@
 // Set 2 — positions en blocs depuis le début du motif (x), sol au niveau 0
 const U = 30;
 module.exports = [
-  { nom: "Toits", f(h, x) { // 29/11 : 3 toits de 12 à hauteur 2, un pique au milieu de chaque toit, écarts de 2 avec piques au sol
-    h.sol(x, x + 47 * U, 0);
-    for (let k = 0; k < 3; k++) {
-      const c = 3 + k * 14;
-      h.pilier(x + c * U, 0, 2, 12); h.pique(x + (c + 6) * U, 2);
-      if (k < 2) { h.pique(x + (c + 12) * U, 0); h.pique(x + (c + 13) * U, 0); }
-    }
-    h.objet(x + 16 * U, 4); // au-dessus du 1er écart
-    return { l: 47, g: 0 };
+  { nom: "Toits", f(h, x) { // 02/12/2026 : les 3 toits, deux scies horizontales qui parcourent tout leur toit (au bout quand on arrive), un tapis accélérateur sur le 3e
+    const PH = Math.PI / 2 - (2 * Math.PI * (14 / 11)) / 2.4; // les scies partent quand le cube est à 20 blocs ; ≈ 1,27 s plus tard elles sont au bout du toit
+    h.sol(x, x + 49 * U, 0);
+    for (let k = 0; k < 3; k++) { const c = 3 + k * 14; h.pilier(x + c * U, 0, 2, 12); if (k < 2) { h.pique(x + (c + 12) * U, 0); h.pique(x + (c + 13) * U, 0); } }
+    h.scieH(x + 9 * U, 2.5, 5.5, 2.4, PH, 20); h.scieH(x + 23 * U, 2.5, 5.5, 2.4, PH, 20);
+    h.tapis(x + 35 * U, x + 43 * U, 2, 1); h.pique(x + 45 * U, 0); h.pique(x + 46 * U, 0);
+    h.objet(x + 30 * U, 4.4);
+    return { l: 49, g: 0 };
   } },
   { nom: "Rideau", f(h, x) {
     h.sol(x, x + 19 * U, 0);
