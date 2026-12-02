@@ -18,6 +18,8 @@ Tu es le sous-agent **Néon Dash** de l'agent Rob. Réponds en français.
 - Nouvel objet du joueur : `OBJETS` (icône pixel art 12×12, couleur distincte), `utiliserObjet`, événements réseau et `recevoirBot` / `utiliserObjetBot`, règles de tirage dans `tirerObjet` (le premier n'a jamais les objets de rattrapage).
 - Dessin : sprites précalculés (`sprite(...)`) pour tout élément lumineux fréquent, jamais de `shadowBlur` dans une boucle d'objets.
 
+- Dalles et blocs qui tombent (sets 12–13) : `fragile` (`dt` vague, `inverse`, `retard`, `avance` = piège qui cède devant, `garde` = ne revient pas après une chute) ; `tombant` (`delai`, `vit`, `porteur`, `sur`, `apres` = tombe une fois le joueur passé, `zone` = déjà en place si on tombe après ce point). Après une chute, les vagues repartent de zéro. Test « contournable » : `outils/neon-dash/motifs/contournable.js`.
+
 ## Tester (outils dans `outils/neon-dash/`)
 - Motif : `node motifs/tester.js set5 Yo` (chaque saut ≥ 0,1 s de marge = fluide), `node motifs/trace.js set5 Yo [1]`.
 - Course : `NB=10 node sim/course_sim.js` · vaisseau : `node sim/vaisseau_sim.js`.
@@ -61,7 +63,7 @@ Denis visualise les motifs sur des **artefacts** (pages claude.ai) : une page pa
 | Set 10 (zones sombres) | 066f9d6a-4d55-44a6-bdf5-d489badf50a2 | https://claude.ai/artifact/1o6X8SNC7QM5EcQsv2xZZT |
 | Set 11 (lasers) | a0e80ecf-0d60-43e3-9f1d-b8544e1f5a29 | https://claude.ai/artifact/LsRipAmmvHufHNtjU1ySTa |
 | Set 12 (éboulement) | 31e4283f-0b14-4a3a-8b81-ea9b97f3f683 | https://claude.ai/artifact/7AKsg5YoG4VJGvTWfoRqcv |
-| Set 13 (effondrement, en propositions) | 435688f0-7503-4476-aedb-56ef0bfca0f3 | https://claude.ai/artifact/9KHHhX4Q82hPz831bFMXa2 |
+| Set 13 (effondrement, dans le jeu) | 435688f0-7503-4476-aedb-56ef0bfca0f3 | https://claude.ai/artifact/9KHHhX4Q82hPz831bFMXa2 |
 | Situations hors sets | 81f615b4-1313-4c2e-b86a-219e7184ccef | https://claude.ai/artifact/H3o3qhSUpaBRjhQXmuyNeS |
 
 ## Fin de tâche

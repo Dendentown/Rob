@@ -1,4 +1,4 @@
-// Set 13 — EFFONDREMENT (PROPOSITIONS, pas encore dans le jeu) : dalles fissurées qui tombent juste après le passage, ou en vague.
+// Set 13 — EFFONDREMENT (dans le jeu depuis le 02/12/2026) : dalles fissurées qui tombent juste après le passage, ou en vague.
 // 1 : la situation hors set « effondrement » ; 2 à 10 : nouvelles.
 const U = 30;
 const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
