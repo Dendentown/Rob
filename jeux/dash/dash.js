@@ -915,12 +915,14 @@
         ctx.fillStyle = "#3dff7a";
         for (let y = r.y + r.h - 22; y > r.y; y -= 24) { ctx.beginPath(); ctx.moveTo(X + 4, y + 10); ctx.lineTo(X + 10, y); ctx.lineTo(X + 16, y + 10); ctx.lineTo(X + 13, y + 10); ctx.lineTo(X + 10, y + 5); ctx.lineTo(X + 7, y + 10); ctx.fill(); }
       } else if (r.traverse) { // plateforme traversable par le bas : dessus lumineux, dessous en pointillés
+        if (r.inv) { ctx.save(); ctx.translate(0, 2 * r.y + r.h); ctx.scale(1, -1); } // retournée (à l'envers)
         ctx.fillStyle = "rgba(61,123,255,0.08)"; ctx.fillRect(X, r.y, r.w, r.h);
         ctx.fillStyle = "#3d7bff"; ctx.shadowColor = "#3d7bff"; ctx.shadowBlur = 10; ctx.fillRect(X, r.y, r.w, 3); ctx.shadowBlur = 0;
         ctx.strokeStyle = "rgba(61,123,255,0.6)"; ctx.lineWidth = 1; ctx.setLineDash([4, 5]);
         ctx.beginPath(); ctx.moveTo(X, r.y + r.h); ctx.lineTo(X + r.w, r.y + r.h); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = "rgba(61,123,255,0.5)";
         for (let x = X + 10; x < X + r.w - 6; x += 24) { ctx.beginPath(); ctx.moveTo(x - 4, r.y + r.h - 2); ctx.lineTo(x, r.y + 6); ctx.lineTo(x + 4, r.y + r.h - 2); ctx.fill(); }
+        if (r.inv) ctx.restore();
       } else {
         const w = Math.round(r.w), h = Math.round(r.h);
         if (w * h > 60000) { // grand (sol) : fond + 4 bords lumineux précalculés, étirés

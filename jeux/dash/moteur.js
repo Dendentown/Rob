@@ -68,7 +68,7 @@
       const y = MIROIR - (r.y + r.h);
       if (r.type === "sol") m.rects.push(Object.assign({}, r, { y, haut: true }));
       else if (r.type === "plafond") m.rects.push(Object.assign({}, r, { y, h: H + 300 - y, type: "sol" }));
-      else m.rects.push(Object.assign({}, r, { y }));
+      else m.rects.push(Object.assign({}, r, { y }, r.traverse ? { inv: true } : {})); // plateforme traversable : retournée aussi (on la traverse par le haut, on se pose dessous)
     });
     tm.piques.forEach((p) => m.piques.push(Object.assign({}, p, { y: MIROIR - p.y, bas: !p.bas })));
     tm.boites.forEach((b) => m.boites.push(Object.assign({}, b, { y: MIROIR - b.y })));
@@ -1817,7 +1817,7 @@
       t.scies.forEach((o) => (haut = Math.max(haut, niv(o.yc - o.amp))));
       if (t.tremplins.length) haut = Math.max(haut, 8);
       mo.haut = haut; mo.set = s;
-      mo.enversOk = !["vertes", "portes", "boutons", "courants", "anneaux", "anneauxV", "flaques"].some((k) => t[k] && t[k].length) && !t.rects.some((r) => r.traverse) && !t.piques.some((p) => p.cache);
+      mo.enversOk = !["vertes", "portes", "boutons", "courants", "anneaux", "anneauxV", "flaques"].some((k) => t[k] && t[k].length) && !t.piques.some((p) => p.cache);
     }));
   }
   const deuxParmi = (n, a) => { const i = (a() * n) | 0, j = (i + 1 + ((a() * (n - 1)) | 0)) % n; return [i, j]; };
@@ -2121,8 +2121,8 @@
         continue;
       }
       const dessus = ya + U <= r.y + 12 && j.vy >= (r.type === "mobile" || r.type === "tombant" ? -200 : 0);
-      if (r.traverse && !dessus) continue; // plateforme traversable par le bas : on ne s'y pose que par le dessus
       const dessous = ya >= r.y + r.h - 12 && j.vy <= (r.type === "mobile" || r.type === "tombant" ? 200 : 0);
+      if (r.traverse && !(r.inv ? dessous : dessus)) continue; // plateforme traversable par le bas : on ne s'y pose que par le dessus
       if (dessus && !(s < 0 && j.vy < 0)) { j.y = r.y - U; j.vy = 0; if (s > 0) j.sol = true; else ev.push("cogne"); }
       else if (dessous) { j.y = r.y + r.h; j.vy = 0; if (s < 0) j.sol = true; }
       else if (r.type !== "sol" && r.type !== "plafond" && r.type !== "mobile" && r.type !== "fragile" && !r.fixe && j.boost > 0) {
