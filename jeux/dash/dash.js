@@ -990,9 +990,15 @@
       if (o.detruit || !visible(o)) return;
       const y = M.yTombant(o, j), pret = j.trig[o.id] == null && o.x - j.x < 9 * U;
       const X = versEcran(o.x) + (pret ? Math.sin(t / 25) * 2 : 0);
-      ctx.fillStyle = "#0c0424"; ctx.fillRect(X, y, U, U);
-      ctx.strokeStyle = "#ff8a1f"; ctx.lineWidth = 2; ctx.shadowColor = "#ff8a1f"; ctx.shadowBlur = 10; ctx.strokeRect(X + 1, y + 1, U - 2, U - 2); ctx.shadowBlur = 0;
-      ctx.fillStyle = "#ff8a1f"; ctx.fillRect(X + 8, y + 8, U - 16, U - 16);
+      const w = Math.round(o.w || U), h = Math.round(o.h || U); // même dessin que les blocs (contour bleu), à sa vraie taille
+      const sp = sprite("bloc" + w + "x" + h, w, h, 8, (c) => {
+        c.fillStyle = "#0c0424"; c.fillRect(0, 0, w, h);
+        c.strokeStyle = "#19f0ff"; c.lineWidth = 2; c.shadowColor = "#19f0ff"; c.shadowBlur = 8;
+        c.strokeRect(1, 1, w - 2, h - 2); c.shadowBlur = 0;
+        c.fillStyle = "rgba(25,240,255,0.25)";
+        for (let x = 0; x < w; x += U) c.fillRect(x + 8, 8, U - 16, h - 16);
+      });
+      ctx.drawImage(sp, X - sp.p, y - sp.p);
     });
     monde.mobiles.forEach((o) => {
       if (!visible(o)) return;
