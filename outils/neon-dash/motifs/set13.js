@@ -9,6 +9,7 @@ const F = (h, x, a, n, g, o) => h.fragile(x + a * U, g, n, o);   // n dalles fis
 // et les dalles tombent à leur rythme (vagues, pièges qui cèdent juste devant, rochers) : il faut sauter au bon moment.
 const PIEGE = { dt: 0.001, avance: 6 }; // piège : la case cède quand le cube est à 6 blocs, le trou s'ouvre ~3 blocs devant lui
 const T = (h, x, a, n, g) => F(h, x, a, n, g, PIEGE);
+let HAUT7 = { dt: +(process.env.DT7 || 0.04), avance: +(process.env.AV7 || 6) }, TROU10 = +(process.env.TROU10 || 5), AV4 = +(process.env.AV4 || 1.65);
 module.exports = [
   { nom: "Effondrement", f(h, x) { // (hors set) pont de dalles fissurées qui tombent juste après le passage, avec un trou au milieu
     S(h, x, 0, 2, 0); F(h, x, 2, 6, 0); F(h, x, 10, 6, 0); S(h, x, 16, 19, 0);
@@ -20,7 +21,8 @@ module.exports = [
     return { l: 29, g: 0 };
   } },
   { nom: "Vague rapide", f(h, x) { // au début, le choix : la bulle et l'objet (en l'air, on rate le tapis), ou le tapis accélérateur ;
-    // ensuite des petites plateformes qui s'écroulent un peu au hasard : lancé par le tapis, on les passe en deux grands sauts
+    // ensuite des petites plateformes qui s'écroulent un peu au hasard : lancé par le tapis, on les passe en deux grands sauts ;
+    // si on tombe : la crevasse (piques, rebord), plus lent mais passable
     S(h, x, 0, 9, 0); h.tapis(x + 3 * U, x + 9 * U, 0, 1); h.bulle(x + 4.5 * U, 1.6); h.objet(x + 8.5 * U, 4.2);
     const PL = [10, 14, 18, 22, 26], ALEA = [0.05, -0.2, 0.1, -0.05, -0.25, 0.05, 0, -0.15, 0.1, -0.1];
     let vg = null, i = 0;
@@ -28,13 +30,15 @@ module.exports = [
       if (vg == null) vg = f.vague; const pa = (f.x - x) / U;
       Object.assign(f, { vague: vg, debut: x, k: Math.max(0, Math.round(100 * (pa / 11 + 0.05 + ALEA[i++ % ALEA.length]))) });
     }));
+    S(h, x, 9, 30, -2); [14, 19, 24].forEach((a) => P(h, x, a, -2)); // en bas, une crevasse avec des petits piques ; au bout, un rebord à remonter
     S(h, x, 30, 34, 0);
     return { l: 34, g: 0 };
   } },
-  { nom: "Effondrement en face", f(h, x) { // le pont s'effondre depuis l'autre bout, vers toi : sauter les ralentisseurs pour arriver à temps
-    S(h, x, 0, 3, 0); F(h, x, 3, 20, 0, { dt: 0.1, inverse: true, retard: 1.95 }); h.tapis(x + 8 * U, x + 9.5 * U, 0, -1); h.tapis(x + 15 * U, x + 16.5 * U, 0, -1);
-    h.objet(x + 12.5 * U, 1.8); S(h, x, 23, 27, 0);
-    return { l: 27, g: 0 };
+  { nom: "Course", f(h, x) { // en bas, un parcours de piliers et de piques ; en haut, une plateforme qui s'effondre à la vitesse du cube :
+    // depuis le grand pilier, on peut sauter dessus et filer tout droit jusqu'à l'objet du bout
+    S(h, x, 0, 29, 0); h.pilier(x + 5 * U, 0, 1, 1); h.pilier(x + 11 * U, 0, 2.5, 1); P(h, x, 15, 0); P(h, x, 18, 0); h.pilier(x + 21 * U, 0, 1, 1); P(h, x, 24, 0);
+    F(h, x, 3, 7, 5, { dt: 1 / 11, avance: AV4 }); F(h, x, 15, 10, 5, { dt: 1 / 11, avance: AV4 }); h.objet(x + 24 * U, 5.8); // trou au-dessus du grand pilier pour monter
+    return { l: 29, g: 0 };
   } },
   { nom: "Éboulis", f(h, x) { // des rochers tombent sur le pont devant toi ; le pont s'effondre tout seul derrière, rochers compris (dans le vide)
     S(h, x, 0, 3, 0); const pont = F(h, x, 3, 18, 0, { dt: 0.09 }); h.pilierHaut(x + 2 * U, 5, 19);
@@ -46,9 +50,10 @@ module.exports = [
     P(h, x, 14, 0); T(h, x, 15, 3, 0); F(h, x, 18, 3, 0); h.objet(x + 16 * U, 3); S(h, x, 21, 25, 0);
     return { l: 25, g: 0 };
   } },
-  { nom: "Tremplin", f(h, x) { // en bas, des pièges ; un tremplin mène en haut, à l'objet
-    S(h, x, 0, 3, 0); F(h, x, 3, 3, 0); h.tremplin(x + 5 * U, 0); F(h, x, 6, 2, 0); T(h, x, 8, 2, 0); F(h, x, 10, 3, 0); T(h, x, 13, 3, 0); F(h, x, 16, 3, 0); T(h, x, 19, 2, 0); F(h, x, 21, 3, 0);
-    F(h, x, 11, 8, 4, { dt: 0.06 }); h.objet(x + 17 * U, 4.8); S(h, x, 24, 28, 0);
+  { nom: "Tremplin", f(h, x) { // un tapis accélérateur lance sur le tremplin ; en haut, la plateforme s'effondre très vite :
+    // il faut garder l'élan du tapis pour atteindre l'objet au bout ; en bas, des pièges
+    S(h, x, 0, 6, 0); h.tapis(x + 0.5 * U, x + 5 * U, 0, 1); h.tremplin(x + 5 * U, 0); T(h, x, 8, 2, 0); S(h, x, 10, 13, 0); T(h, x, 13, 3, 0); S(h, x, 16, 19, 0); T(h, x, 19, 2, 0); S(h, x, 21, 24, 0); // en bas : les pièges cèdent, les plateformes entre eux restent toujours
+    F(h, x, 11, 8, 4, HAUT7); h.objet(x + 17 * U, 4.8); S(h, x, 24, 28, 0);
     return { l: 28, g: 0 };
   } },
   { nom: "Plafond bas", f(h, x) { // plafond bas : petits sauts seulement ; le pont s'effondre derrière toi, des ralentisseurs à sauter
@@ -61,10 +66,11 @@ module.exports = [
     h.objet(x + 20 * U, 3.4); S(h, x, 25, 29, 0);
     return { l: 29, g: 0 };
   } },
-  { nom: "Deux étages", f(h, x) { // en haut, le pont s'effondre en vague rapide (objet au bout) ; en bas, des pièges
-    S(h, x, 0, 3, 0); F(h, x, 3, 3, 0); T(h, x, 6, 2, 0); F(h, x, 8, 4, 0); T(h, x, 12, 3, 0); F(h, x, 15, 4, 0); T(h, x, 19, 2, 0); F(h, x, 21, 4, 0);
-    D(h, x, 4, 6, 1.6); F(h, x, 6, 18, 3, { dt: 0.08 }); h.tapis(x + 9 * U, x + 13 * U, 3, 1); h.objet(x + 22.5 * U, 3.6);
-    S(h, x, 25, 29, 0);
+  { nom: "Deux étages", f(h, x) { // en haut : le pont s'effondre en vague ; dès qu'on monte sur le tapis, un grand trou s'ouvre devant :
+    // réflexe, sauter sur la plateforme de l'objet ; en bas : le sol, une scie et un pique
+    S(h, x, 0, 29, 0); P(h, x, 9, 0); h.scie(x + 16 * U, 0.5, 0, 2);
+    F(h, x, 4, 10, 3, { dt: 0.08 }); h.tapis(x + 9 * U, x + 13 * U, 3, 1); F(h, x, 14, TROU10, 3, { dt: 0.001, avance: 5 });
+    F(h, x, 14 + TROU10, 24 - 14 - TROU10, 3, { dt: 0.08 }); h.objet(x + 22.5 * U, 5.4);
     return { l: 29, g: 0 };
   } },
 ];
