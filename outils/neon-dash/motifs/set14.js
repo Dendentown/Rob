@@ -10,17 +10,17 @@ module.exports = [
     return { l: 20, g: 0 };
   } },
   { nom: "Descente au souterrain", f(h, x) { // entrée en hauteur : soit on se laisse descendre par l'ascenseur (on attend contre le mur),
-    // soit on saute la cage et le tapis accélérateur, après, nous lance plus loin ; en bas, un souterrain (bloc qui tombe, objet) ;
-    // au bout : on monte l'escalier, ou on continue tout droit dessous (tapis accélérateur) jusqu'à un ascenseur qui remonte tout en haut
+    // soit on saute la cage, le tapis accélérateur nous lance, un petit espace, puis deux grandes marches jusqu'en haut ;
+    // en bas, un souterrain (bloc qui tombe, objet) qui continue sous les marches (tapis accélérateur) jusqu'à un ascenseur qui remonte tout en haut
     S(h, x, 0, 3, 0); S(h, x, 3, 9, 2);                                                                // entrée haute
     A(h, x, 9, -0.25, 3, 2.25, 3, 0, { traverse: true }); S(h, x, 9, 12, -2.5);                       // cage : l'ascenseur va de 2 à -2,5
-    h.pilier(x + 12 * U, 0.5, 1.5, 10); h.tapis(x + 12 * U, x + 17 * U, 2, 1);                       // toit du souterrain (niveau 2) ; tapis après l'ascenseur
-    S(h, x, 12, 35, -2.5); h.tombant(x + 17.5 * U, 0.5, -2.5, 1, 1, { delai: 0.5 }); h.objet(x + 16.5 * U, -1.4);
-    [-0.5, 0.5, 1.5, 2.5, 3.5].forEach((g, i) => h.dalle(x + (22 + 2 * i) * U, x + (24 + 2 * i) * U, g)); // escalier (marches suspendues)
-    h.tapis(x + 23 * U, x + 31 * U, -2.5, 1);                                                          // dessous : tapis accélérateur
-    A(h, x, 32, 0.55, 3, 3.05, 3, 1, { traverse: true });                                             // ascenseur du bout : de -2,5 à 3,6
-    S(h, x, 35, 40, 3.5);
-    return { l: 40, g: 3.5 };
+    h.pilier(x + 12 * U, 0.5, 1.5, 5); h.tapis(x + 12 * U, x + 17 * U, 2, 1);                        // toit du souterrain (niveau 2) et son tapis
+    h.pilier(x + 19 * U, 0.5, 3, 7); h.pilier(x + 26 * U, 0.5, 4.5, 6);                               // deux grandes marches (3,5 puis 5)
+    S(h, x, 12, 35, -2.5); h.tombant(x + 15 * U, 0.5, -2.5, 1, 1, { delai: 0.5 }); h.objet(x + 17.5 * U, -1.4);
+    h.tapis(x + 21 * U, x + 31 * U, -2.5, 1);                                                          // sous les marches : tapis accélérateur
+    A(h, x, 32, 1.3, 3, 3.8, 3, 1, { traverse: true });                                               // ascenseur du bout : de -2,5 à 5,1
+    S(h, x, 35, 40, 5);
+    return { l: 40, g: 5 };
   } },
   { nom: "Montée en ascenseurs", f(h, x) { // des ascenseurs de plus en plus hauts : on monte jusqu'à un sol plus haut
     S(h, x, 0, 3, 0); A(h, x, 4, 0.8, 3, 1, 2.4, 0); A(h, x, 9, 2, 3, 1, 2.4, 2); A(h, x, 14, 3.2, 3, 1, 2.4, 4); S(h, x, 19, 23, 3);
