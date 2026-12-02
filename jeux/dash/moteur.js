@@ -73,6 +73,19 @@
     tm.piques.forEach((p) => m.piques.push(Object.assign({}, p, { y: MIROIR - p.y, bas: !p.bas })));
     tm.boites.forEach((b) => m.boites.push(Object.assign({}, b, { y: MIROIR - b.y })));
     tm.bulles.forEach((b) => m.bulles.push(Object.assign({}, b, { y: MIROIR - b.y })));
+    // éléments animés : retournés en miroir, et « inv » inverse leur sens (ce qui tombe tombe vers le haut, etc.)
+    const R = (k, f) => (tm[k] || []).forEach((o) => m[k].push(Object.assign({}, o, f(o), { inv: true })));
+    R("tombants", (o) => ({ y0: MIROIR - o.y0 - o.h, yFin: MIROIR - o.yFin - o.h }));
+    R("fragiles", (o) => ({ y: MIROIR - o.y - o.h }));
+    R("tapis", (o) => ({ y: MIROIR - o.y }));
+    R("tremplins", (o) => ({ y: MIROIR - o.y }));
+    R("scies", (o) => ({ yc: MIROIR - o.yc, ph: (o.ph || 0) + Math.PI }));
+    R("mobiles", (o) => ({ yc: MIROIR - o.yc - o.h, ph: (o.ph || 0) + Math.PI }));
+    R("pendules", (o) => ({ py: MIROIR - o.py }));
+    R("lasers", (o) => ({ y1: MIROIR - o.y2, y2: MIROIR - o.y1 }));
+    R("chasses", (o) => ({ y1: MIROIR - o.y2, y2: MIROIR - o.y1 }));
+    R("lasersH", (o) => ({ y: MIROIR - o.y }));
+    R("sombres", () => ({}));
   }
 
   function sol(m, x1, x2, g) { m.rects.push({ id: m.id++, x: x1, y: yDe(g), w: x2 - x1, h: H + 300 - yDe(g), type: "sol" }); }
@@ -1804,7 +1817,7 @@
       t.scies.forEach((o) => (haut = Math.max(haut, niv(o.yc - o.amp))));
       if (t.tremplins.length) haut = Math.max(haut, 8);
       mo.haut = haut; mo.set = s;
-      mo.enversOk = s !== 8 && s !== 9 && s !== 10 && s !== 11 && s !== 12 && !["tapis", "scies", "pendules", "tremplins", "mobiles", "lasers", "vertes"].some((k) => t[k].length) && !t.rects.some((r) => r.traverse) && !t.piques.some((p) => p.cache);
+      mo.enversOk = !["vertes", "portes", "boutons", "courants", "anneaux", "anneauxV", "flaques"].some((k) => t[k] && t[k].length) && !t.rects.some((r) => r.traverse) && !t.piques.some((p) => p.cache);
     }));
   }
   const deuxParmi = (n, a) => { const i = (a() * n) | 0, j = (i + 1 + ((a() * (n - 1)) | 0)) % n; return [i, j]; };
@@ -1970,13 +1983,13 @@
   function yTombant(o, j) { // haut du cube qui tombe
     const t0 = j.trig[o.id];
     if (t0 == null) return o.y0;
-    const tau = j.t - t0;
+    const tau = j.t - t0, sg = o.inv ? -1 : 1, borne = (y) => (o.inv ? Math.max(o.yFin, y) : Math.min(o.yFin, y)); // inv : tombe vers le haut (partie à l'envers)
     if (o.sur != null) { // posé sur une dalle fragile : quand elle s'effondre, le bloc tombe avec elle (set 12)
       const tf = j.trig[o.sur];
-      if (tf != null && j.t > tf + FRAGILE_DELAI) { const d = j.t - tf - FRAGILE_DELAI; return o.yFin + 0.5 * G * d * d; }
+      if (tf != null && j.t > tf + FRAGILE_DELAI) { const d = j.t - tf - FRAGILE_DELAI; return o.yFin + sg * 0.5 * G * d * d; }
     }
-    if (o.vit) return Math.min(o.yFin, o.y0 + o.vit * U * tau); // vit : descend à vitesse constante (blocs par seconde, set 12)
-    return Math.min(o.yFin, o.y0 + 0.5 * G * (o.grav || 1) * tau * tau); // grav : chute plus lente (set 12)
+    if (o.vit) return borne(o.y0 + sg * o.vit * U * tau); // vit : descend à vitesse constante (blocs par seconde, set 12)
+    return borne(o.y0 + sg * 0.5 * G * (o.grav || 1) * tau * tau); // grav : chute plus lente (set 12)
   }
   const yMobile = (o, t) => o.yc + o.amp * Math.sin((2 * Math.PI * t) / o.P + o.ph);
   const yScie = (o, t) => o.yc + o.amp * Math.sin((2 * Math.PI * t) / o.P + o.ph);
@@ -1996,7 +2009,7 @@
   function tPiege(o, j) { return o.sync ? (j.trig[o.id] == null ? 0 : j.t - j.trig[o.id]) : j.t; }
   function posPendule(o, t) {
     const th = o.amp * Math.sin((2 * Math.PI * t) / o.P + o.ph);
-    return { x: o.x + o.L * Math.sin(th), y: o.py + o.L * Math.cos(th) };
+    return { x: o.x + o.L * Math.sin(th), y: o.py + (o.inv ? -1 : 1) * o.L * Math.cos(th) };
   }
   const fragileTombe = (o, j) => j.trig[o.id] != null && j.t - j.trig[o.id] > FRAGILE_DELAI;
   const porteOuverte = (o, j) => j.trig[o.id] != null;
@@ -2102,14 +2115,14 @@
       const gx = j.x + 2, dx = j.x + U - 2;
       if (r.x > dx || r.x + r.w < gx) continue;
       if (j.y + U <= r.y || j.y >= r.y + r.h) continue;
-      if (r.type === "tombant" && r.y < r.src.yFin && !r.src.porteur) { // cube en train de tomber : il nous assomme (porteur : on peut s'y poser, set 12)
+      if (r.type === "tombant" && (r.src.inv ? r.y > r.src.yFin : r.y < r.src.yFin) && !r.src.porteur) { // cube en train de tomber : il nous assomme (porteur : on peut s'y poser, set 12)
         if (j.inv <= 0 && !j.bouclier) { j.v *= 0.25; j.inv = 0.7; ev.push("choc"); }
         else if (j.bouclier && j.inv <= 0) { j.bouclier = false; r.src.detruit = true; ev.push("bouclier"); }
         continue;
       }
       const dessus = ya + U <= r.y + 12 && j.vy >= (r.type === "mobile" || r.type === "tombant" ? -200 : 0);
       if (r.traverse && !dessus) continue; // plateforme traversable par le bas : on ne s'y pose que par le dessus
-      const dessous = ya >= r.y + r.h - 12 && j.vy <= 0;
+      const dessous = ya >= r.y + r.h - 12 && j.vy <= (r.type === "mobile" || r.type === "tombant" ? 200 : 0);
       if (dessus && !(s < 0 && j.vy < 0)) { j.y = r.y - U; j.vy = 0; if (s > 0) j.sol = true; else ev.push("cogne"); }
       else if (dessous) { j.y = r.y + r.h; j.vy = 0; if (s < 0) j.sol = true; }
       else if (r.type !== "sol" && r.type !== "plafond" && r.type !== "mobile" && r.type !== "fragile" && !r.fixe && j.boost > 0) {
@@ -2151,11 +2164,11 @@
         if (j[kv] == null && j.x + U > o.debut) j[kv] = j.t;
         if (j[kv] != null && j.t >= j[kv] + (o.retard || 0) + o.k * o.dt) j.trig[o.id] = j[kv] + (o.retard || 0) + o.k * o.dt; // retard : la vague ne part qu'après ce délai
       }
-      if (j.trig[o.id] == null && ((j.sol && Math.abs(j.y + U - o.y) < 2 && j.x + U - 2 > o.x && j.x + 2 < o.x + o.w) || (o.derriere && j.x > o.x + o.w))) j.trig[o.id] = j.t; // derriere : s'effondre dès que le joueur l'a dépassée
+      if (j.trig[o.id] == null && ((j.sol && Math.abs(o.inv ? j.y - o.y - o.h : j.y + U - o.y) < 2 && j.x + U - 2 > o.x && j.x + 2 < o.x + o.w) || (o.derriere && j.x > o.x + o.w))) j.trig[o.id] = j.t; // derriere : s'effondre dès que le joueur l'a dépassée
     }
     // tapis roulants
     j.tapis = 0;
-    if (j.sol) for (const o of m.tapis) if (Math.abs(j.y + U - o.y) < 3 && j.x + U / 2 > o.x && j.x + U / 2 < o.x + o.w) j.tapis = o.dir;
+    if (j.sol) for (const o of m.tapis) if (Math.abs(o.inv ? j.y - o.y : j.y + U - o.y) < 3 && j.x + U / 2 > o.x && j.x + U / 2 < o.x + o.w) j.tapis = o.dir;
 
     const touche = (hx1, hx2, hy1, hy2) => j.x + U - 6 > hx1 && j.x + 6 < hx2 && j.y + U - 4 > hy1 && j.y + 4 < hy2;
     function aie(src, bas, laser) {
@@ -2236,9 +2249,10 @@
       if (o.mode) { if (j.mode !== o.mode) { j.mode = o.mode; j.vy *= 0.3; j.tenu = false; ev.push("portail"); } }
       else if (j.grav !== o.grav) { j.grav = o.grav; j.sol = false; j.tenu = false; ev.push("portail"); }
     }
-    if (s > 0) for (const t of m.tremplins) {
-      if (t.x > j.x + U || t.x + U < j.x) continue;
-      if (j.y + U >= t.y - 8 && j.y + U <= t.y + 2 && j.vy >= 0) { j.vy = SAUT_TREMPLIN; j.sol = false; j.tenu = false; ev.push("tremplin"); }
+    for (const t of m.tremplins) {
+      if (t.x > j.x + U || t.x + U < j.x || !!t.inv !== s < 0) continue;
+      const bord = t.inv ? t.y - j.y : j.y + U - t.y; // distance au tremplin (à l'envers : on est dessous)
+      if (bord >= -8 && bord <= 2 && j.vy * s >= 0) { j.vy = SAUT_TREMPLIN * s; j.sol = false; j.tenu = false; ev.push("tremplin"); }
     }
     for (const a of m.anneaux) {
       if (!appui || j.anneaux.includes(a.id)) continue;
@@ -2388,7 +2402,7 @@
   }
 
   const API = { U, SOL, H, X_CUBE, G, SAUT, SAUT_V, SAUT_TREMPLIN, SAUT_COUPE, vitesseBase, creerCircuit, vitesseJoueur, vitesseCroisiere, yDe, mulberry32, creerMonde, etendre, nettoyer, nouveauJoueur, copier, reprise, placer, MIROIR, accrocher, tirer, etape, laser, finRayon, solSous, MORCEAUX, LISTES, reglerDouble: (dx, h) => { DX_DOUBLE = dx; H_DOUBLE = h; },
-    yTombant, yMobile, yScie, xScie, tPiege, SETS, TAMPONS, laserActif, laserHActif, etatSuiveur, posPendule, posChasse, fragileTombe, porteOuverte };
+    retourner, mondeTemp, yTombant, yMobile, yScie, xScie, tPiege, SETS, TAMPONS, laserActif, laserHActif, etatSuiveur, posPendule, posChasse, fragileTombe, porteOuverte };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else racine.DashMoteur = API;
 })(typeof window !== "undefined" ? window : globalThis);

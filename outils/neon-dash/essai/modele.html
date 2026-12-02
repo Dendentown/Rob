@@ -27,6 +27,7 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
   <header>
     <button class="icone" id="rejouer" aria-label="Recommencer" style="--c: var(--rose)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
     <h1>NÉON DASH</h1>
+    <button class="icone" id="envers" aria-label="À l'envers" style="--c: #ffe14d"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 3l-4 4h3v7h2V7h3zm10 18l4-4h-3v-7h-2v7h-3z"/></svg></button>
     <button class="icone" id="plein" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 3h7v2H5v5H3zm11 0h7v7h-2V5h-5zM3 14h2v5h5v2H3zm16 0h2v7h-7v-2h5z"/></svg></button>
   </header>
   <div class="cadre"><canvas id="ecran" width="800" height="450"></canvas></div>
@@ -81,13 +82,17 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
     M.marquerVolantes(m.rects, 1);
     const x1 = x0 + res.l * U;
     m.rects.push({ id: m.id++, x: x1, y: M.yDe(res.g), w: 40 * U, h: M.H + 300 - M.yDe(res.g), type: "sol" });
+    if (typeof ENVERS !== "undefined" && ENVERS) { // à l'envers : tout est retourné comme dans le jeu (M.retourner), gravité inversée
+      const tm = M.mondeTemp(m); M.LISTES.forEach((k) => { tm[k] = m[k] || []; m[k] = []; }); m.id = tm.id = m.id;
+      M.retourner(m, tm); m.reperes = [{ x: 0, g: 0, inv: true }];
+    }
     return { m, fin: x1 + 6 * U };
   }
   // FIN CONSTRUIRE
 
   const canvas = document.getElementById("ecran"), ctx = canvas.getContext("2d");
-  let monde, fin, j, appui = false, demande = false, attente = 0;
-  function nouvelle() { ({ m: monde, fin } = construire(M, P)); j = M.nouveauJoueur(); M.placer(j, { x: 0, g: 0 }); attente = 0.6; }
+  let monde, fin, j, appui = false, demande = false, attente = 0; var ENVERS = false;
+  function nouvelle() { ({ m: monde, fin } = construire(M, P)); j = M.nouveauJoueur(); M.placer(j, { x: 0, g: 0, inv: ENVERS }); attente = 0.6; }
   nouvelle();
   const presser = () => { appui = true; demande = true; }, lacher = () => { appui = false; };
   const cadre = document.querySelector(".cadre");
@@ -96,6 +101,7 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
   addEventListener("keydown", (e) => { if (["Space", "ArrowUp", "KeyW", "KeyZ"].includes(e.code)) { e.preventDefault(); if (!e.repeat) presser(); } if (e.code === "KeyR") nouvelle(); });
   addEventListener("keyup", (e) => { if (["Space", "ArrowUp", "KeyW", "KeyZ"].includes(e.code)) lacher(); });
   document.getElementById("rejouer").onclick = nouvelle;
+  const bEnv = document.getElementById("envers"); bEnv.onclick = () => { ENVERS = !ENVERS; bEnv.style.opacity = ENVERS ? 1 : 0.45; nouvelle(); }; bEnv.style.opacity = 0.45;
 
   // ---- dessin (repris du jeu) ----
   const SPRITES = new Map();
@@ -143,9 +149,10 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
       if (o.ax) { ctx.moveTo(X0 - o.ax, o.yc); ctx.lineTo(X0 + o.ax, o.yc); } else { ctx.moveTo(X0, o.yc - o.amp); ctx.lineTo(X0, o.yc + o.amp); }
       ctx.stroke(); ctx.setLineDash([]); dessinerScie(X, y, o.r, j.t * 6);
     });
-    monde.rects.forEach((r) => {
-      if (r.detruit || !visible(r)) return;
-      const X = versEcran(r.x);
+    monde.rects.forEach((r0) => {
+      if (r0.detruit || !visible(r0)) return;
+      let r = r0; const X = versEcran(r.x);
+      if (r.haut) { ctx.save(); ctx.translate(0, 2 * (r.y + r.h)); ctx.scale(1, -1); r = Object.assign({}, r0, { y: r0.y + r0.h }); } // sol du haut (à l'envers) : dessiné en miroir
       if (r.type === "sol") {
         ctx.fillStyle = "#05010f"; ctx.fillRect(X, r.y, r.w, H - r.y);
         ctx.fillStyle = "rgba(25, 240, 255, 0.12)";
@@ -164,6 +171,7 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
         ctx.fillStyle = "#3d7bff"; ctx.shadowColor = "#3d7bff"; ctx.shadowBlur = 10; ctx.fillRect(X, r.y, r.w, 3); ctx.shadowBlur = 0;
         ctx.strokeStyle = "rgba(61,123,255,0.6)"; ctx.lineWidth = 1; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(X, r.y + r.h); ctx.lineTo(X + r.w, r.y + r.h); ctx.stroke(); ctx.setLineDash([]);
       } else bloc(X, r.y, r.w, Math.min(r.h, H - r.y + 10));
+      if (r0.haut) ctx.restore();
     });
     // pièges animés (blocs qui tombent, mobiles, fragiles, portes)
     M.rectsDuMoment(monde, j).forEach((r) => { if (r.src && visible(r)) bloc(versEcran(r.x), r.y, r.w, r.h); });
@@ -175,7 +183,7 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
       const sp = sprite("pique" + s, U, U, 10, (c) => { c.fillStyle = "#ff2bd6"; c.shadowColor = "#ff2bd6"; c.shadowBlur = 10; c.beginPath(); c.moveTo(0, b); c.lineTo(U / 2, b + s * U); c.lineTo(U, b); c.closePath(); c.fill(); c.shadowBlur = 0; c.fillStyle = "#05010f"; c.beginPath(); c.moveTo(8, b); c.lineTo(U / 2, b + s * (U - 14)); c.lineTo(U - 8, b); c.closePath(); c.fill(); });
       ctx.drawImage(sp, X - sp.p, p.y - dy - b - sp.p);
     });
-    monde.tremplins.forEach((tr) => { if (!visible(tr)) return; const sp = sprite("tremplin", U - 6, 6, 14, (c) => { c.fillStyle = "#ffe14d"; c.shadowColor = "#ffe14d"; c.shadowBlur = 14; c.fillRect(0, 0, U - 6, 6); }); ctx.drawImage(sp, versEcran(tr.x) + 3 - sp.p, tr.y - 6 - sp.p); });
+    monde.tremplins.forEach((tr) => { const dess = () => { if (!visible(tr)) return; const sp = sprite("tremplin", U - 6, 6, 14, (c) => { c.fillStyle = "#ffe14d"; c.shadowColor = "#ffe14d"; c.shadowBlur = 14; c.fillRect(0, 0, U - 6, 6); }); ctx.drawImage(sp, versEcran(tr.x) + 3 - sp.p, tr.y - 6 - sp.p); }; if (tr.inv) { ctx.save(); ctx.translate(0, 2 * tr.y); ctx.scale(1, -1); dess(); ctx.restore(); } else dess(); });
     monde.boites.forEach((b) => {
       if (!visible(b) || j.boites.includes(b.id)) return;
       const X = versEcran(b.x), Y = b.y + Math.sin(t / 200 + b.x) * 3;
@@ -183,14 +191,14 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
       ctx.strokeStyle = "#ffe14d"; ctx.lineWidth = 2; ctx.shadowColor = "#ffe14d"; ctx.shadowBlur = (t / 150) % 2 < 1 ? 14 : 5; ctx.strokeRect(X - 11, Y - 11, 22, 22); ctx.shadowBlur = 0;
       ctx.fillStyle = "#ffe14d"; ctx.font = "bold 12px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("?", X + 1, Y + 1);
     });
-    monde.tapis.forEach((o) => {
+    monde.tapis.forEach((o) => { const dess = () => {
       if (!visible(o)) return;
       const X = versEcran(o.x), c = o.dir > 0 ? "#3dff7a" : "#ff3b3b", dec = ((t / 1000) * 60 * o.dir) % 20;
       ctx.fillStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 8; ctx.fillRect(X, o.y, o.w, 3); ctx.shadowBlur = 0;
       ctx.save(); ctx.beginPath(); ctx.rect(X, o.y + 4, o.w, 10); ctx.clip(); ctx.fillStyle = c;
       for (let x = -20 + dec; x < o.w + 20; x += 20) { const a = X + x; ctx.beginPath(); if (o.dir > 0) { ctx.moveTo(a, o.y + 5); ctx.lineTo(a + 6, o.y + 9); ctx.lineTo(a, o.y + 13); } else { ctx.moveTo(a + 6, o.y + 5); ctx.lineTo(a, o.y + 9); ctx.lineTo(a + 6, o.y + 13); } ctx.fill(); }
       ctx.restore();
-    });
+    }; if (o.inv) { ctx.save(); ctx.translate(0, 2 * o.y); ctx.scale(1, -1); dess(); ctx.restore(); } else dess(); });
     monde.portails.forEach((o) => {
       if (!visible(o)) return;
       const X = versEcran(o.x), c = o.mode === "vaisseau" ? "#3dff7a" : o.mode === "cube" ? "#ff2bd6" : o.grav < 0 ? "#ffe14d" : "#19f0ff";

@@ -959,11 +959,11 @@
       });
       ctx.drawImage(sp, X - sp.p, p.y - dy - b - sp.p);
     });
-    monde.tremplins.forEach((tr) => {
+    monde.tremplins.forEach((tr) => { const dess = () => {
       if (!visible(tr)) return;
       const sp = sprite("tremplin", U - 6, 6, 14, (c) => { c.fillStyle = "#ffe14d"; c.shadowColor = "#ffe14d"; c.shadowBlur = 14; c.fillRect(0, 0, U - 6, 6); });
       ctx.drawImage(sp, versEcran(tr.x) + 3 - sp.p, tr.y - 6 - sp.p);
-    });
+    }; if (tr.inv) { ctx.save(); ctx.translate(0, 2 * tr.y); ctx.scale(1, -1); dess(); ctx.restore(); } else dess(); });
     monde.anneaux.forEach((a) => {
       if (!visible(a)) return;
       const pris = j.anneaux.includes(a.id);
@@ -1008,7 +1008,7 @@
       ctx.fillStyle = "#b388ff"; ctx.shadowColor = "#b388ff"; ctx.shadowBlur = 12; ctx.fillRect(X, y, o.w, o.h); ctx.shadowBlur = 0;
       ctx.fillStyle = "#05010f"; for (let x = 6; x < o.w - 6; x += 12) ctx.fillRect(X + x, y + 4, 6, o.h - 8);
     });
-    monde.fragiles.forEach((o) => {
+    monde.fragiles.forEach((o) => { const dess = () => {
       if (!visible(o)) return;
       const t0 = j.trig[o.id], tau = t0 == null ? 0 : tj - t0;
       let X = versEcran(o.x), y = o.y;
@@ -1019,8 +1019,8 @@
       ctx.strokeStyle = "rgba(216,249,255,0.6)"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(X + 8, y); ctx.lineTo(X + 14, y + o.h / 2); ctx.lineTo(X + 10, y + o.h); ctx.moveTo(X + 14, y + o.h / 2); ctx.lineTo(X + 22, y + 3); ctx.stroke();
       ctx.globalAlpha = 1;
-    });
-    monde.tapis.forEach((o) => {
+    }; if (o.inv) { ctx.save(); ctx.translate(0, 2 * o.y + o.h); ctx.scale(1, -1); dess(); ctx.restore(); } else dess(); });
+    monde.tapis.forEach((o) => { const dess = () => {
       if (!visible(o)) return;
       const X = versEcran(o.x), c = o.dir > 0 ? "#3dff7a" : "#ff3b3b", dec = ((t / 1000) * 60 * o.dir) % 20;
       ctx.fillStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 8; ctx.fillRect(X, o.y, o.w, 3); ctx.shadowBlur = 0;
@@ -1034,7 +1034,7 @@
         ctx.fill();
       }
       ctx.restore();
-    });
+    }; if (o.inv) { ctx.save(); ctx.translate(0, 2 * o.y); ctx.scale(1, -1); dess(); ctx.restore(); } else dess(); });
     monde.portails.forEach((o) => {
       if (!visible(o)) return;
       const X = versEcran(o.x), c = o.mode === "vaisseau" ? "#3dff7a" : o.mode === "cube" ? "#ff2bd6" : o.grav < 0 ? "#ffe14d" : "#19f0ff";

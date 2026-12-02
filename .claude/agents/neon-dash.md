@@ -20,6 +20,8 @@ Tu es le sous-agent **Néon Dash** de l'agent Rob. Réponds en français.
 
 - Dalles et blocs qui tombent (sets 12–13) : `fragile` (`dt` vague, `inverse`, `retard`, `avance` = piège qui cède devant, `garde` = ne revient pas après une chute) ; `tombant` (`delai`, `vit`, `porteur`, `sur`, `apres` = tombe une fois le joueur passé, `zone` = déjà en place si on tombe après ce point). Après une chute, les vagues repartent de zéro. Test « contournable » : `outils/neon-dash/motifs/contournable.js`.
 
+- À l'envers (02/12/2026) : tous les sets y sortent. `retourner` met en miroir tous les éléments et marque `inv` ce qui bouge (blocs qui tombent vers le haut, dalles, tapis, tremplins, pendules, scies, mobiles, lasers). Restent exclus : portes vertes, portes, boutons, courants, anneaux, flaques, plateformes traversables, stalactites de course. Test : `motifs/envers.js`. Bouton ⇅ dans les essais.
+
 ## Tester (outils dans `outils/neon-dash/`)
 - Motif : `node motifs/tester.js set5 Yo` (chaque saut ≥ 0,1 s de marge = fluide), `node motifs/trace.js set5 Yo [1]`.
 - Course : `NB=10 node sim/course_sim.js` · vaisseau : `node sim/vaisseau_sim.js`.
