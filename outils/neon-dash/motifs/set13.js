@@ -9,7 +9,7 @@ const F = (h, x, a, n, g, o) => h.fragile(x + a * U, g, n, o);   // n dalles fis
 // et les dalles tombent à leur rythme (vagues, pièges qui cèdent juste devant, rochers) : il faut sauter au bon moment.
 const PIEGE = { dt: 0.001, avance: 6 }; // piège : la case cède quand le cube est à 6 blocs, le trou s'ouvre ~3 blocs devant lui
 const T = (h, x, a, n, g) => F(h, x, a, n, g, PIEGE);
-const HAUT7 = { dt: 0.04, avance: 6 }, TROU10 = 5, AV4 = 1.65;
+const HAUT7 = { dt: 0.04, avance: 6 }, TROU10 = 5, AV4 = 1.65, HT10 = 4.4; // 10 : en haut, trop haut pour y monter du sol (on y va par la bulle)
 module.exports = [
   { nom: "Effondrement", f(h, x) { // (hors set) pont de dalles fissurées qui tombent juste après le passage, avec un trou au milieu
     S(h, x, 0, 2, 0); F(h, x, 2, 6, 0); F(h, x, 10, 6, 0); S(h, x, 16, 19, 0);
@@ -70,8 +70,8 @@ module.exports = [
   { nom: "Deux étages", f(h, x) { // en haut : le pont s'effondre en vague ; dès qu'on monte sur le tapis, un grand trou s'ouvre devant :
     // réflexe, sauter sur la plateforme de l'objet ; en bas : le sol, une scie et un pique
     S(h, x, 0, 29, 0); P(h, x, 9, 0); h.scieH(x + 19 * U, 0.5, 2, 1.6, 0, 8); // scie qui va et vient (±2 blocs)
-    F(h, x, 4, 10, 3, { dt: 0.08 }); h.tapis(x + 9 * U, x + 13 * U, 3, 1); F(h, x, 14, TROU10, 3, { dt: 0.001, avance: 5 });
-    F(h, x, 14 + TROU10, 24 - 14 - TROU10, 3, { dt: 0.08 }); h.objet(x + 22.5 * U, 5.4);
+    h.bulle(x + 2.5 * U, 1.5); F(h, x, 4, 10, HT10, { dt: 0.08 }); h.tapis(x + 9 * U, x + 13 * U, HT10, 1); F(h, x, 14, TROU10, HT10, { dt: 0.001, avance: 5 });
+    F(h, x, 14 + TROU10, 24 - 14 - TROU10, HT10, { dt: 0.08 }); h.objet(x + 22.5 * U, HT10 + 1);
     return { l: 29, g: 0 };
   } },
 ];
