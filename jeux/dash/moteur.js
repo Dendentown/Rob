@@ -1863,7 +1863,7 @@
   function reprise(j, m, x) {
     const ref = x == null ? j.x - U : x;
     const r = m.reperes.filter((p) => p.x <= ref).pop() || m.reperes[0] || { x: 0, g: 0 };
-    const garde = m.fragiles.filter((o) => o.garde && j.trig[o.id] != null).map((o) => o.id); // garde : une dalle déjà tombée ne revient pas
+    const garde = [...m.fragiles, ...m.tombants].filter((o) => o.garde && j.trig[o.id] != null).map((o) => o.id); // garde : une dalle ou un bloc déjà tombé ne revient pas
     placer(j, r);
     for (const id of garde) j.trig[id] = -1e9;
   }

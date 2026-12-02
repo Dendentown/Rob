@@ -12,9 +12,11 @@ const T = (h, x, a, n, g) => F(h, x, a, n, g, PIEGE);
 const G7 = (o) => Object.assign({ garde: true }, o); // 7 : les dalles tombées ne reviennent pas après une chute
 const HAUT7 = { dt: 0.04, avance: 6 }, TROU10 = 5, AV4 = 1.65, HT10 = 4.4; // 10 : en haut, trop haut pour y monter du sol (on y va par la bulle)
 module.exports = [
-  { nom: "Effondrement", f(h, x) { // (hors set) pont de dalles fissurées qui tombent juste après le passage, avec un trou au milieu
-    S(h, x, 0, 2, 0); F(h, x, 2, 6, 0); F(h, x, 10, 6, 0); S(h, x, 16, 19, 0);
-    return { l: 19, g: 0 };
+  { nom: "Plafond qui descend", f(h, x) { // le pont s'effondre derrière toi, le plafond descend : des sauts de plus en plus petits par-dessus les ralentisseurs
+    S(h, x, 0, 3, 0); [4.4, 3.8, 3.2, 2.6, 2.1, 1.6].forEach((g, i) => h.pilierHaut(x + (3 + 4 * i) * U, g, 4)); F(h, x, 3, 24, 0, { dt: 0.082 });
+    h.tapis(x + 6 * U, x + 9 * U, 0, -1); h.tapis(x + 13 * U, x + 16 * U, 0, -1); h.tapis(x + 20 * U, x + 22 * U, 0, -1);
+    h.objet(x + 9 * U, 2.6); S(h, x, 27, 31, 0);
+    return { l: 31, g: 0 };
   } },
   { nom: "Pièges", f(h, x) { // pont fissuré au-dessus du vide : des trous s'ouvrent juste devant toi, à sauter
     S(h, x, 0, 3, 0); F(h, x, 3, 5, 0); T(h, x, 8, 2, 0); F(h, x, 10, 4, 0); T(h, x, 14, 3, 0); F(h, x, 17, 3, 0); T(h, x, 20, 2, 0); F(h, x, 22, 3, 0);
@@ -58,10 +60,15 @@ module.exports = [
     F(h, x, 11, 8, 4, G7(HAUT7)); h.objet(x + 17 * U, 4.8); S(h, x, 24, 28, 0);
     return { l: 28, g: 0 };
   } },
-  { nom: "Plafond bas", f(h, x) { // plafond bas : petits sauts seulement ; le pont s'effondre derrière toi, des ralentisseurs à sauter
-    S(h, x, 0, 3, 0); h.pilierHaut(x + 3 * U, 2.6, 21); F(h, x, 3, 21, 0, { dt: 0.08 }); h.tapis(x + 8 * U, x + 10 * U, 0, -1); h.tapis(x + 14 * U, x + 16 * U, 0, -1); h.tapis(x + 19 * U, x + 21 * U, 0, -1);
-    h.objet(x + 12 * U, 1.4); S(h, x, 24, 28, 0);
-    return { l: 28, g: 0 };
+  { nom: "Écrasement", f(h, x) { // le pont s'effondre derrière toi ; le plafond tombe doucement et comble les trous (on remarche dessus après une chute) ;
+    // l'objet du bout n'est accessible qu'au premier passage réussi : ensuite il est enfoui sous le plafond tombé
+    const GA = { garde: true };
+    S(h, x, 0, 3, 0); h.pilierHaut(x + 3 * U, 7, 20); F(h, x, 3, 20, 0, { dt: 0.082, garde: true });
+    h.tapis(x + 8 * U, x + 11 * U, 0, -1); h.tapis(x + 15 * U, x + 18 * U, 0, -1);
+    for (let a = 3; a < 21; a += 2) h.tombant(x + a * U, 7, -1, 2, 1, { delai: 0.02, vit: 2, porteur: true, garde: true });
+    h.tombant(x + 21 * U, 7, -1, 1, 2, { delai: 3.13, vit: 1.2, porteur: true, garde: true }); h.tombant(x + 22 * U, 7, -1, 1, 1, { delai: 0.02, vit: 2, porteur: true, garde: true });
+    h.objet(x + 21.5 * U, 0.5); S(h, x, 23, 27, 0);
+    return { l: 27, g: 0 };
   } },
   { nom: "Bulles et pièges", f(h, x) { // de grands trous s'ouvrent devant toi : rebondir sur la bulle au-dessus pour les franchir
     S(h, x, 0, 3, 0); F(h, x, 3, 4, 0); T(h, x, 7, 5, 0); h.bulle(x + 8.5 * U, 1.4); F(h, x, 12, 4, 0); T(h, x, 16, 6, 0); h.bulle(x + 17.5 * U, 1.4); F(h, x, 22, 3, 0);
