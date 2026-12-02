@@ -1004,7 +1004,7 @@
     });
     monde.mobiles.forEach((o) => {
       if (!visible(o)) return;
-      const X = versEcran(o.x), y = M.yMobile(o, tj);
+      const X = versEcran(o.x), y = M.yMobile(o, M.tPiege(o, j));
       ctx.strokeStyle = "rgba(179,136,255,0.25)"; ctx.setLineDash([4, 6]); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(X + o.w / 2, o.yc - o.amp); ctx.lineTo(X + o.w / 2, o.yc + o.amp + o.h); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = "#b388ff"; ctx.shadowColor = "#b388ff"; ctx.shadowBlur = 12; ctx.fillRect(X, y, o.w, o.h); ctx.shadowBlur = 0;

@@ -29,7 +29,7 @@ module.exports = [
   } },
   { nom: "Cage d'ascenseur", f(h, x) { // un mur barre le passage : l'ascenseur part du sol et nous monte dans un couloir ;
     // en haut, une scie à moitié dans le sol à sauter, puis un grand trou : on se laisse tomber sur une petite bulle, l'objet juste au-dessus, et on rebondit jusqu'en face
-    S(h, x, 0, 8, 0); A(h, x, 5, 2.55, 3, 2.55, 2.6, 0, { traverse: true });   // l'ascenseur va du sol (0) à 5,1
+    S(h, x, 0, 8, 0); A(h, x, 5, 2.55, 3, 2.55, 2.6, Math.PI / 2, { traverse: true, sync: true, dist: -1.5 * U });   // l'ascenseur attend en bas (sol) et monte quand on est dessus, jusqu'à 5,1
     h.pilier(x + 8 * U, -4, 9, 8); h.pilierHaut(x + 3 * U, 7.2, 13);             // mur du couloir jusqu'en bas (sol du couloir au niveau 5) et plafond
     h.scie(x + 12 * U, 5, 0, 2); h.m.scies[h.m.scies.length - 1].sous = true;    // scie à moitié enfoncée dans le sol
     h.bulle(x + 19.5 * U, 0.5); h.objet(x + 21 * U, 3.2);                        // grand trou (16 → 24) : bulle en bas, objet un peu plus haut

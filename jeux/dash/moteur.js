@@ -2017,7 +2017,7 @@
   function rectsDuMoment(m, j) {
     const l = m.rects.slice();
     m.tombants.forEach((o) => { if (!o.detruit) l.push({ x: o.x, y: yTombant(o, j), w: o.w, h: o.h, type: "tombant", src: o }); });
-    m.mobiles.forEach((o) => l.push({ x: o.x, y: yMobile(o, j.t), w: o.w, h: o.h, type: "mobile", src: o, traverse: o.traverse, inv: o.inv }));
+    m.mobiles.forEach((o) => l.push({ x: o.x, y: yMobile(o, tPiege(o, j)), w: o.w, h: o.h, type: "mobile", src: o, traverse: o.traverse, inv: o.inv }));
     m.fragiles.forEach((o) => { if (!fragileTombe(o, j)) l.push({ x: o.x, y: o.y, w: o.w, h: o.h, type: "fragile", src: o }); });
     m.portes.forEach((o) => { if (!o.detruit && !porteOuverte(o, j)) l.push({ x: o.x, y: o.y, w: o.w, h: o.h, type: "porte", src: o }); });
     m.vertes.forEach((o) => { if (o.fermee && !o.detruit && j.x + U <= o.x + 6) l.push({ x: o.x, y: o.y, w: o.w, h: o.h, type: "porte", src: o }); });
@@ -2076,6 +2076,7 @@
     // scies et pendules synchronisés : ils démarrent quand le joueur arrive à o.dist pixels
     for (const o of m.scies) if (o.sync && j.trig[o.id] == null && o.x - j.x < o.dist) j.trig[o.id] = j.t;
     for (const o of m.pendules) if (o.sync && j.trig[o.id] == null && o.x - j.x < o.dist) j.trig[o.id] = j.t;
+    for (const o of m.mobiles) if (o.sync && j.trig[o.id] == null && o.x - j.x < o.dist) j.trig[o.id] = j.t; // ascenseur synchronisé : part quand on arrive dessus
     // déclencheurs : cubes qui tombent quand on arrive
     for (const o of m.tombants) {
       if (j.trig[o.id] == null && (o.apres ? j.x > o.x + o.w : o.x > j.x && (o.x - j.x) / Math.max(j.v, 60) < (o.delai != null ? o.delai : CHUTE_DELAI))) j.trig[o.id] = j.t; // apres : tombe une fois le joueur passé dessous // delai : se décroche plus tard (set 12)
