@@ -37,7 +37,7 @@ module.exports = [
   { nom: "Course", f(h, x) { // en bas, un parcours de piliers et de piques ; en haut, une plateforme qui s'effondre à la vitesse du cube :
     // depuis le grand pilier, on peut sauter dessus et filer tout droit jusqu'à l'objet du bout
     S(h, x, 0, 29, 0); h.pilier(x + 5 * U, 0, 1, 1); h.pilier(x + 11 * U, 0, 2.5, 1); P(h, x, 15, 0); P(h, x, 18, 0); h.pilier(x + 21 * U, 0, 1, 1); P(h, x, 24, 0);
-    F(h, x, 3, 22, 5, { dt: 0.2, avance: 17 }); h.objet(x + 24 * U, 5.8);
+    F(h, x, 8, 17, 5, { dt: 0.25, avance: 15 }); h.objet(x + 24 * U, 5.8);
     // une seule vague, un peu plus lente que le cube : elle part devant lui, et il la rattrape en sautant du grand pilier
     return { l: 29, g: 0 };
   } },
