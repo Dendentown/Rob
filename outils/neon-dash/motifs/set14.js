@@ -10,10 +10,10 @@ module.exports = [
     return { l: 20, g: 0 };
   } },
   { nom: "Descente au souterrain", f(h, x) { // entrée en hauteur : soit on se laisse descendre par l'ascenseur (on attend contre le mur),
-    // soit le tapis accélérateur lance par-dessus la cage ; en bas, un souterrain (piques, bloc qui tombe, objet) puis un escalier qui remonte très haut
-    S(h, x, 0, 3, 0); S(h, x, 3, 9, 2); h.tapis(x + 5 * U, x + 9 * U, 2, 1);                       // entrée haute + tapis
+    // soit on saute la cage et le tapis accélérateur, après, nous lance plus loin ; en bas, un souterrain (piques, bloc qui tombe, objet) puis un escalier qui remonte très haut
+    S(h, x, 0, 3, 0); S(h, x, 3, 9, 2);                                                                  // entrée haute
     A(h, x, 9, -0.25, 3, 2.25, 3, 0, { traverse: true }); S(h, x, 9, 12, -2.5);                     // cage : l'ascenseur va de 2 à -2,5
-    h.pilier(x + 12 * U, 0.5, 1.5, 10);                                                                // toit du souterrain (dessus au niveau 2)
+    h.pilier(x + 12 * U, 0.5, 1.5, 10); h.tapis(x + 12 * U, x + 17 * U, 2, 1);           // toit du souterrain (dessus au niveau 2) ; après l'ascenseur, un tapis accélérateur
     S(h, x, 12, 22, -2.5); P(h, x, 14, -2.5); P(h, x, 21, -2.5); h.tombant(x + 17.5 * U, 0.5, -2.5, 1, 1, { delai: 0.5 }); h.objet(x + 16.5 * U, -1.4);
     [-1.5, -0.5, 0.5, 1.5, 2.5, 3.5].forEach((g, i) => S(h, x, 22 + 2 * i, 24 + 2 * i, g));         // escalier qui remonte
     S(h, x, 34, 38, 3.5);
@@ -28,7 +28,7 @@ module.exports = [
     // en haut, une petite scie à sauter, puis on se jette dans le vide pour attraper l'objet en tombant
     S(h, x, 0, 5, 0); S(h, x, 5, 8, -2.5); A(h, x, 5, 1.3, 3, 3.8, 3, 0, { traverse: true });   // cage : fond à -2,5, ascenseur de -2,5 à 5,1
     h.pilier(x + 8 * U, -2.5, 7.5, 8); h.pilierHaut(x + 3 * U, 7.2, 13);  // mur / sol du couloir (niveau 5) et plafond du couloir
-    h.scie(x + 12 * U, 5.45, 0, 2); h.objet(x + 18 * U, 3.6); S(h, x, 19, 25, 0);
+    h.scie(x + 12 * U, 5, 0, 2); h.m.scies[h.m.scies.length - 1].sous = true; // scie à moitié enfoncée dans le sol du couloir h.objet(x + 18 * U, 3.6); S(h, x, 19, 25, 0);
     return { l: 25, g: 0 };
   } },
   { nom: "Contretemps", f(h, x) { // deux ascenseurs côte à côte, l'un monte quand l'autre descend : passer de l'un à l'autre pour atteindre l'objet
