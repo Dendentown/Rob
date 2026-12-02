@@ -68,7 +68,7 @@ module.exports = [
   } },
   { nom: "Deux étages", f(h, x) { // en haut : le pont s'effondre en vague ; dès qu'on monte sur le tapis, un grand trou s'ouvre devant :
     // réflexe, sauter sur la plateforme de l'objet ; en bas : le sol, une scie et un pique
-    S(h, x, 0, 29, 0); P(h, x, 9, 0); h.scie(x + 16 * U, 0.5, 0, 2);
+    S(h, x, 0, 29, 0); P(h, x, 9, 0); h.scieH(x + 19 * U, 0.5, 2, 1.6, 0, 8); // scie qui va et vient (±2 blocs)
     F(h, x, 4, 10, 3, { dt: 0.08 }); h.tapis(x + 9 * U, x + 13 * U, 3, 1); F(h, x, 14, TROU10, 3, { dt: 0.001, avance: 5 });
     F(h, x, 14 + TROU10, 24 - 14 - TROU10, 3, { dt: 0.08 }); h.objet(x + 22.5 * U, 5.4);
     return { l: 29, g: 0 };
