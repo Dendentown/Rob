@@ -1863,7 +1863,9 @@
   function reprise(j, m, x) {
     const ref = x == null ? j.x - U : x;
     const r = m.reperes.filter((p) => p.x <= ref).pop() || m.reperes[0] || { x: 0, g: 0 };
+    const garde = m.fragiles.filter((o) => o.garde && j.trig[o.id] != null).map((o) => o.id); // garde : une dalle déjà tombée ne revient pas
     placer(j, r);
+    for (const id of garde) j.trig[id] = -1e9;
   }
   function placer(j, r) { // à l'arrêt sur un point de reprise (au plafond si on est dans une partie à l'envers)
     Object.assign(j, { x: r.x + 2, y: r.mode === "vaisseau" ? r.yv : r.inv ? MIROIR - yDe(r.g) : yDe(r.g) - U, mode: r.mode || "cube",
