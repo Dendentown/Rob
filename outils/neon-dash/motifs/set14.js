@@ -24,12 +24,13 @@ module.exports = [
     h.objet(x + 15.5 * U, 5.4);
     return { l: 23, g: 3 };
   } },
-  { nom: "Cage d'ascenseur", f(h, x) { // un mur barre le passage : on attend dans la cage, le grand ascenseur nous monte dans un couloir ;
-    // en haut, une petite scie à sauter, puis on se jette dans le vide pour attraper l'objet en tombant
-    S(h, x, 0, 5, 0); S(h, x, 5, 8, -2.5); A(h, x, 5, 1.3, 3, 3.8, 3, 0, { traverse: true });   // cage : fond à -2,5, ascenseur de -2,5 à 5,1
-    h.pilier(x + 8 * U, -2.5, 7.5, 8); h.pilierHaut(x + 3 * U, 7.2, 13);  // mur / sol du couloir (niveau 5) et plafond du couloir
-    h.scie(x + 12 * U, 5, 0, 2); h.m.scies[h.m.scies.length - 1].sous = true; // scie à moitié enfoncée dans le sol du couloir h.objet(x + 18 * U, 3.6); S(h, x, 19, 25, 0);
-    return { l: 25, g: 0 };
+  { nom: "Cage d'ascenseur", f(h, x) { // un mur barre le passage : l'ascenseur part du sol et nous monte dans un couloir ;
+    // en haut, une scie à moitié dans le sol à sauter, puis un petit trou avec un objet au-dessus, à attraper en sautant
+    S(h, x, 0, 8, 0); A(h, x, 5, 2.55, 3, 2.55, 2.6, 0, { traverse: true });   // l'ascenseur va du sol (0) à 5,1
+    h.pilier(x + 8 * U, 0, 5, 8); h.pilierHaut(x + 3 * U, 7.2, 13);              // mur / sol du couloir (niveau 5) et plafond du couloir
+    h.scie(x + 12 * U, 5, 0, 2); h.m.scies[h.m.scies.length - 1].sous = true;    // scie à moitié enfoncée dans le sol
+    h.objet(x + 17 * U, 6.6); S(h, x, 18, 24, 3.5);                               // petit trou (2 blocs), objet au-dessus
+    return { l: 24, g: 3.5 };
   } },
   { nom: "Contretemps", f(h, x) { // deux ascenseurs côte à côte, l'un monte quand l'autre descend : passer de l'un à l'autre pour atteindre l'objet
     S(h, x, 0, 3, 0); A(h, x, 4, 1.5, 3, 1.5, 2.6, 0); A(h, x, 8, 1.5, 3, 1.5, 2.6, Math.PI); A(h, x, 12, 1.5, 3, 1.5, 2.6, 0); h.objet(x + 13.5 * U, 4.6); S(h, x, 17, 20, 0);
