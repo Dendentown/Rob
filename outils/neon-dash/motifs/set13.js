@@ -19,18 +19,25 @@ module.exports = [
     h.objet(x + 15.5 * U, 2.6); S(h, x, 25, 29, 0);
     return { l: 29, g: 0 };
   } },
-  { nom: "Vague rapide", f(h, x) { // le pont s'effondre derrière toi plus vite que tu n'avances : se poser sur les tapis accélérateurs, sauter les ralentisseurs
-    S(h, x, 0, 3, 0); F(h, x, 3, 26, 0, { dt: 0.075 }); h.tapis(x + 6 * U, x + 10 * U, 0, 1); h.tapis(x + 14 * U, x + 16 * U, 0, -1); h.tapis(x + 19 * U, x + 23 * U, 0, 1);
-    h.objet(x + 15 * U, 2.6); S(h, x, 29, 33, 0);
-    return { l: 33, g: 0 };
+  { nom: "Vague rapide", f(h, x) { // au début, le choix : la bulle et l'objet (en l'air, on rate le tapis), ou le tapis accélérateur ;
+    // ensuite des petites plateformes qui s'écroulent un peu au hasard : lancé par le tapis, on les passe en deux grands sauts
+    S(h, x, 0, 9, 0); h.tapis(x + 3 * U, x + 9 * U, 0, 1); h.bulle(x + 4.5 * U, 1.6); h.objet(x + 8.5 * U, 4.2);
+    const PL = [10, 14, 18, 22, 26], ALEA = [0.05, -0.2, 0.1, -0.05, -0.25, 0.05, 0, -0.15, 0.1, -0.1];
+    let vg = null, i = 0;
+    PL.forEach((a) => F(h, x, a, 2, 0, { dt: 0.01 }).forEach((f) => { // une seule vague, partie quand le cube entre dans la situation
+      if (vg == null) vg = f.vague; const pa = (f.x - x) / U;
+      Object.assign(f, { vague: vg, debut: x, k: Math.max(0, Math.round(100 * (pa / 11 + 0.05 + ALEA[i++ % ALEA.length]))) });
+    }));
+    S(h, x, 30, 34, 0);
+    return { l: 34, g: 0 };
   } },
   { nom: "Effondrement en face", f(h, x) { // le pont s'effondre depuis l'autre bout, vers toi : sauter les ralentisseurs pour arriver à temps
     S(h, x, 0, 3, 0); F(h, x, 3, 20, 0, { dt: 0.1, inverse: true, retard: 1.95 }); h.tapis(x + 8 * U, x + 9.5 * U, 0, -1); h.tapis(x + 15 * U, x + 16.5 * U, 0, -1);
     h.objet(x + 12.5 * U, 1.8); S(h, x, 23, 27, 0);
     return { l: 27, g: 0 };
   } },
-  { nom: "Éboulis", f(h, x) { // des rochers tombent du plafond et crèvent le pont devant toi
-    S(h, x, 0, 3, 0); const pont = F(h, x, 3, 18, 0); h.pilierHaut(x + 2 * U, 5, 19);
+  { nom: "Éboulis", f(h, x) { // des rochers tombent sur le pont devant toi ; le pont s'effondre tout seul derrière, rochers compris (dans le vide)
+    S(h, x, 0, 3, 0); const pont = F(h, x, 3, 18, 0, { dt: 0.09 }); h.pilierHaut(x + 2 * U, 5, 19);
     [7, 12, 17].forEach((a) => h.tombant(x + a * U, 5, 0, 1, 1, { sur: pont[a - 3].id })); h.objet(x + 9.5 * U, 2.2); S(h, x, 21, 25, 0);
     return { l: 25, g: 0 };
   } },
