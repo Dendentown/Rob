@@ -52,14 +52,14 @@ module.exports = [
     S(h, x, 0, 3, 0); A(h, x, 4, 1, 4, 1.4, 2.6, 0); h.scieH(x + 6 * U, 3.6, 2, 1.8, 0, 10); A(h, x, 10, 1, 3, 1, 2.2, 2); h.objet(x + 6 * U, 4.6); S(h, x, 15, 19, 0);
     return { l: 19, g: 0 };
   } },
-  { nom: "Deux tunnels", f(h, x) { // le choix : tout droit en bas, une scie qui va et vient ; ou sauter sur un petit ascenseur qui monte dans un tunnel
+  { nom: "Deux tunnels", f(h, x) { // le choix : tout droit en bas, une scie qui va et vient ; ou une petite bulle mène à un ascenseur qui monte dans un tunnel
     // jusqu'à l'objet du haut, puis un autre ascenseur redescend par un second tunnel : on a évité la scie
     S(h, x, 0, 30, 0); h.scieH(x + 14 * U, 0.5, 4, 2, 0, 60);                                              // en bas : la scie
-    h.pilierHaut(x + 4 * U, 3.5, 1);                                                                          // paroi gauche du 1er tunnel
-    A(h, x, 5, 4.25, 3, 2.25, 2.4, Math.PI / 2, { traverse: true, sync: true, dist: -1.5 * U });            // 1er ascenseur : attend à 2, monte à 6,5
+    h.bulle(x + 3.5 * U, 1.8);                                                                                // petite bulle pour atteindre l'ascenseur
+    A(h, x, 5, 4.75, 3, 1.75, 2.4, Math.PI / 2, { traverse: true, sync: true, dist: -1.5 * U });            // 1er ascenseur : attend à 3, monte à 6,5
     h.pilier(x + 8 * U, 3, 3.5, 12); h.objet(x + 14 * U, 7.4);                                               // le haut (niveau 6,5) et l'objet
     A(h, x, 20, 4.25, 3, 2.25, 2.4, -Math.PI / 2, { traverse: true, sync: true, dist: -1.5 * U });          // 2e ascenseur : attend en haut, redescend à 2
-    h.pilier(x + 23 * U, 3.2, 4.8, 2);                                                                        // paroi droite du 2e tunnel
+    h.pilierHaut(x + 23 * U, 3.2, 2);                                                                         // paroi droite du 2e tunnel, jusqu'en haut
     return { l: 30, g: 0 };
   } },
   { nom: "Deux étages", f(h, x) { // en bas, le sol avec des piques ; en haut, une file d'ascenseurs qui mène à l'objet
