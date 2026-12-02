@@ -1863,7 +1863,7 @@
   function reprise(j, m, x) {
     const ref = x == null ? j.x - U : x;
     const r = m.reperes.filter((p) => p.x <= ref).pop() || m.reperes[0] || { x: 0, g: 0 };
-    const garde = [...m.fragiles, ...m.tombants].filter((o) => o.garde && j.trig[o.id] != null).map((o) => o.id); // garde : une dalle ou un bloc déjà tombé ne revient pas
+    const garde = [...m.fragiles, ...m.tombants].filter((o) => o.garde && (j.trig[o.id] != null || (o.zone != null && j.x > o.zone))).map((o) => o.id); // zone : si on tombe après ce point, le bloc est déjà en place // garde : une dalle ou un bloc déjà tombé ne revient pas
     placer(j, r);
     for (const id of garde) j.trig[id] = -1e9;
   }
@@ -1980,7 +1980,7 @@
     for (const o of m.pendules) if (o.sync && j.trig[o.id] == null && o.x - j.x < o.dist) j.trig[o.id] = j.t;
     // déclencheurs : cubes qui tombent quand on arrive
     for (const o of m.tombants) {
-      if (j.trig[o.id] == null && o.x > j.x && (o.x - j.x) / Math.max(j.v, 60) < (o.delai != null ? o.delai : CHUTE_DELAI)) j.trig[o.id] = j.t; // delai : se décroche plus tard (set 12)
+      if (j.trig[o.id] == null && (o.apres ? j.x > o.x + o.w : o.x > j.x && (o.x - j.x) / Math.max(j.v, 60) < (o.delai != null ? o.delai : CHUTE_DELAI))) j.trig[o.id] = j.t; // apres : tombe une fois le joueur passé dessous // delai : se décroche plus tard (set 12)
     }
     // vitesse horizontale : remonte vers la vitesse de croisière
     const cible = j.stun > 0 ? 0 : Math.max(vitesseCroisiere(j), j.elanT > 0 ? j.elanV : 0);
