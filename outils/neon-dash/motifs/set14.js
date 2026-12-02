@@ -14,8 +14,8 @@ module.exports = [
     // en bas, un souterrain (objet) qui continue sous les marches (tapis accélérateur) jusqu'à un ascenseur qui remonte tout en haut
     S(h, x, 0, 3, 0); S(h, x, 3, 9, 2);                                                                // entrée haute
     A(h, x, 9, -0.25, 3, 2.25, 3, 0, { traverse: true }); S(h, x, 9, 12, -2.5);                       // cage : l'ascenseur va de 2 à -2,5
-    h.pilier(x + 12 * U, 1, 1, 7); h.tapis(x + 12 * U, x + 17 * U, 2, 1);                        // toit du souterrain (niveau 2, sans trou) et son tapis
-    h.pilier(x + 19 * U, 1, 2.5, 7); h.pilier(x + 26 * U, 1, 4, 6);                               // deux grandes marches (3,5 puis 5)
+    h.pilier(x + 12 * U, 0.5, 1.5, 7); h.tapis(x + 12 * U, x + 17 * U, 2, 1);                        // toit du souterrain (niveau 2, sans trou) et son tapis
+    h.pilier(x + 19 * U, 0.5, 3, 7); h.pilier(x + 26 * U, 0.5, 4.5, 6);                               // deux grandes marches (3,5 puis 5)
     S(h, x, 12, 35, -2.5); h.objet(x + 17.5 * U, -1.4);
     h.tapis(x + 21 * U, x + 31 * U, -2.5, 1);                                                          // sous les marches : tapis accélérateur
     A(h, x, 32, 1.3, 3, 3.8, 3, 1, { traverse: true });                                               // ascenseur du bout : de -2,5 à 5,1
@@ -30,7 +30,7 @@ module.exports = [
   { nom: "Cage d'ascenseur", f(h, x) { // un mur barre le passage : l'ascenseur part du sol et nous monte dans un couloir ;
     // en haut, une scie à moitié dans le sol à sauter, puis un grand trou : on se laisse tomber sur une petite bulle, l'objet juste au-dessus, et on rebondit jusqu'en face
     S(h, x, 0, 8, 0); A(h, x, 5, 2.55, 3, 2.55, 2.6, Math.PI / 2, { traverse: true, sync: true, dist: -1.5 * U });   // l'ascenseur attend en bas (sol) et monte quand on est dessus, jusqu'à 5,1
-    h.pilier(x + 8 * U, -4, 9, 8); h.pilierHaut(x + 3 * U, 7.2, 13);             // mur du couloir jusqu'en bas (sol du couloir au niveau 5) et plafond
+    h.pilier(x + 8 * U, -4, 9, 8); h.pilierHaut(x + 3 * U, 7.8, 13);             // mur du couloir jusqu'en bas (sol du couloir au niveau 5) et plafond
     h.scie(x + 12 * U, 5, 0, 2); h.m.scies[h.m.scies.length - 1].sous = true;    // scie à moitié enfoncée dans le sol
     h.bulle(x + 19.5 * U, 0.5); h.objet(x + 21 * U, 3.2);                        // grand trou (16 → 24) : bulle en bas, objet un peu plus haut
     S(h, x, 24, 32, 0);
