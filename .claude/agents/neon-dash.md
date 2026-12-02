@@ -43,6 +43,7 @@ Denis visualise les motifs sur des **artefacts** (pages claude.ai) : une page pa
 
 | Essai | Slug | Lien |
 |---|---|---|
+| Set 6 | 87e61d22-a7be-49b3-9612-9f2357d65c3e | https://claude.ai/artifact/HnKYK7vLSv9u4gAwXaiKC1 |
 | Set 9 | 8759105f-21b4-493d-b081-c37387f99b62 | https://claude.ai/artifact/HiNfWC45ZCnZT6SmGjgqPF |
 | Set 10 | 0148a2ac-ecea-49fc-b3a4-25b939b2cad1 | https://claude.ai/artifact/1ACGJCAkLa4RaXwZJiVGEt |
 | Set 11 | f5b49fab-b25c-430a-b602-82f93bacb0c3 | https://claude.ai/artifact/XLmMMpBnEqzz5Xgvimz4nW |
