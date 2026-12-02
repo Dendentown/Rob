@@ -32,7 +32,7 @@ module.exports = [
     S(h, x, 0, 8, 0); A(h, x, 5, 2.55, 3, 2.55, 2.6, 0, { traverse: true });   // l'ascenseur va du sol (0) à 5,1
     h.pilier(x + 8 * U, -4, 9, 8); h.pilierHaut(x + 3 * U, 7.2, 13);             // mur du couloir jusqu'en bas (sol du couloir au niveau 5) et plafond
     h.scie(x + 12 * U, 5, 0, 2); h.m.scies[h.m.scies.length - 1].sous = true;    // scie à moitié enfoncée dans le sol
-    h.bulle(x + 19 * U, 1.5); h.objet(x + 20.5 * U, 4.2);                        // grand trou (16 → 24) : bulle en bas, objet un peu plus haut
+    h.bulle(x + 19.5 * U, 0.5); h.objet(x + 21 * U, 3.2);                        // grand trou (16 → 24) : bulle en bas, objet un peu plus haut
     S(h, x, 24, 32, 0);
     return { l: 32, g: 0 };
   } },
