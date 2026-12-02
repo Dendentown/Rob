@@ -1869,6 +1869,7 @@
     Object.assign(j, { x: r.x + 2, y: r.mode === "vaisseau" ? r.yv : r.inv ? MIROIR - yDe(r.g) : yDe(r.g) - U, mode: r.mode || "cube",
       vy: 0, v: 0, sol: r.mode !== "vaisseau", rot: 0, tenu: false, croc: null, recul: 0, elanT: 0, tirage: null, grav: r.inv ? -1 : 1,
       charge: false, rebonds: 0, tapis: 0, trig: {}, attente: {}, bulles: [], vites: [], lazY: {} });
+    for (const k in j) if (/^vg\d/.test(k)) delete j[k]; // les vagues d'effondrement repartent de zéro : les dalles se reconstruisent après une chute
   }
 
   // circuit en plusieurs tours : la vitesse dépend de la position DANS le tour (chaque tour se joue pareil)
