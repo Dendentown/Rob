@@ -3,25 +3,33 @@
 const U = 30;
 const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
 const P = (h, x, i, g) => h.pique(x + i * U, g);
-const A = (h, x, a, g, w, amp, per, ph) => h.mobile(x + a * U, g, w, amp, per, ph); // ascenseur : centre au niveau g, monte et descend de ±amp
+const A = (h, x, a, g, w, amp, per, ph, o) => h.mobile(x + a * U, g, w, amp, per, ph, o); // ascenseur : centre au niveau g, monte et descend de ±amp
 module.exports = [
   { nom: "Ascenseurs", f(h, x) { // (hors set) trois plateformes qui montent et descendent au-dessus du vide
     S(h, x, 0, 2, 0); A(h, x, 3.5, 0.5, 3, 1.5, 2.4, 0); A(h, x, 8, 0.5, 3, 1.5, 2.6, 2); A(h, x, 12.5, 0.5, 3, 1.5, 2.2, 4); S(h, x, 17, 20, 0);
     return { l: 20, g: 0 };
   } },
-  { nom: "Monte-charge", f(h, x) { // un grand ascenseur monte jusqu'à une corniche avec l'objet ; sinon on reste en bas, avec des piques
-    S(h, x, 0, 26, 0); A(h, x, 4, 1.8, 3, 1.6, 3, 0); h.dalle(x + 8 * U, x + 16 * U, 4.2); h.objet(x + 13 * U, 5); [10, 14, 18].forEach((i) => P(h, x, i, 0));
-    return { l: 26, g: 0 };
+  { nom: "Descente au souterrain", f(h, x) { // entrée en hauteur : soit on se laisse descendre par l'ascenseur (on attend contre le mur),
+    // soit le tapis accélérateur lance par-dessus la cage ; en bas, un souterrain (piques, bloc qui tombe, objet) puis un escalier qui remonte très haut
+    S(h, x, 0, 3, 0); S(h, x, 3, 9, 2); h.tapis(x + 5 * U, x + 9 * U, 2, 1);                       // entrée haute + tapis
+    A(h, x, 9, -0.25, 3, 2.25, 3, 0, { traverse: true }); S(h, x, 9, 12, -2.5);                     // cage : l'ascenseur va de 2 à -2,5
+    h.pilier(x + 12 * U, 0.5, 1.5, 10);                                                                // toit du souterrain (dessus au niveau 2)
+    S(h, x, 12, 22, -2.5); P(h, x, 14, -2.5); P(h, x, 21, -2.5); h.tombant(x + 17.5 * U, 0.5, -2.5, 1, 1, { delai: 0.5 }); h.objet(x + 16.5 * U, -1.4);
+    [-1.5, -0.5, 0.5, 1.5, 2.5, 3.5].forEach((g, i) => S(h, x, 22 + 2 * i, 24 + 2 * i, g));         // escalier qui remonte
+    S(h, x, 34, 38, 3.5);
+    return { l: 38, g: 3.5 };
   } },
   { nom: "Montée en ascenseurs", f(h, x) { // des ascenseurs de plus en plus hauts : on monte jusqu'à un sol plus haut
     S(h, x, 0, 3, 0); A(h, x, 4, 0.8, 3, 1, 2.4, 0); A(h, x, 9, 2, 3, 1, 2.4, 2); A(h, x, 14, 3.2, 3, 1, 2.4, 4); S(h, x, 19, 23, 3);
     h.objet(x + 15.5 * U, 5.4);
     return { l: 23, g: 3 };
   } },
-  { nom: "Plafond à piques", f(h, x) { // un plafond hérissé de piques au-dessus des ascenseurs : sauter avant d'y être écrasé
-    S(h, x, 0, 2, 0); h.pilierHaut(x + 2 * U, 4.2, 16); for (let i = 3; i < 17; i += 2) h.piqueHaut(x + i * U, 4.2);
-    A(h, x, 3, 1, 3, 1.4, 2.4, 0); A(h, x, 8, 1, 3, 1.4, 2.4, 2.1); A(h, x, 13, 1, 3, 1.4, 2.4, 4.2); S(h, x, 18, 21, 0);
-    return { l: 21, g: 0 };
+  { nom: "Cage d'ascenseur", f(h, x) { // un mur barre le passage : on attend dans la cage, le grand ascenseur nous monte dans un couloir ;
+    // en haut, une petite scie à sauter, puis on se jette dans le vide pour attraper l'objet en tombant
+    S(h, x, 0, 5, 0); S(h, x, 5, 8, -2.5); A(h, x, 5, 1.3, 3, 3.8, 3, 0, { traverse: true });   // cage : fond à -2,5, ascenseur de -2,5 à 5,1
+    h.pilier(x + 8 * U, -2.5, 7.5, 8); h.pilierHaut(x + 3 * U, 7.2, 13);  // mur / sol du couloir (niveau 5) et plafond du couloir
+    h.scie(x + 12 * U, 5.45, 0, 2); h.objet(x + 18 * U, 3.6); S(h, x, 19, 25, 0);
+    return { l: 25, g: 0 };
   } },
   { nom: "Contretemps", f(h, x) { // deux ascenseurs côte à côte, l'un monte quand l'autre descend : passer de l'un à l'autre pour atteindre l'objet
     S(h, x, 0, 3, 0); A(h, x, 4, 1.5, 3, 1.5, 2.6, 0); A(h, x, 8, 1.5, 3, 1.5, 2.6, Math.PI); A(h, x, 12, 1.5, 3, 1.5, 2.6, 0); h.objet(x + 13.5 * U, 4.6); S(h, x, 17, 20, 0);

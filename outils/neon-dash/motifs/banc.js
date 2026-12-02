@@ -40,7 +40,7 @@ function aides(m) {
     // dalle fragile (s'effondre quand on marche dessus) au niveau g, w blocs
     fragile: (x, g, w, o) => { const l = [], vg = o && o.dt ? id() : null; for (let i = 0; i < (w || 1); i++) { const f = Object.assign({ id: id(), x: x + i * U, y: yDe(g), w: U, h: 0.4 * U }, o || {}); if (vg != null) Object.assign(f, { vague: vg, k: o.inverse ? (w || 1) - 1 - i : i, debut: x - (o.avance || 0) * U }); m.fragiles.push(f); l.push(f); } return l; },
     // plateforme mobile (monte et descend) centrée au niveau g, amplitude amp blocs
-    mobile: (x, g, w, amp, P, ph) => m.mobiles.push({ id: id(), x, w: (w || 3) * U, h: 0.5 * U, yc: yDe(g), amp: (amp || 1.5) * U, P: P || 2.2, ph: ph || 0 }),
+    mobile: (x, g, w, amp, P, ph, o) => m.mobiles.push(Object.assign({ id: id(), x, w: (w || 3) * U, h: 0.5 * U, yc: yDe(g), amp: (amp || 1.5) * U, P: P || 2.2, ph: ph || 0 }, o || {})),
     sombre: (x1, x2) => m.sombres.push({ id: id(), x: x1, w: x2 - x1 }), // zone sombre (seul un halo autour du cube éclaire)
     porteVerte: (x, gHaut) => m.vertes.push({ id: id(), x, y: yDe(gHaut), w: 0.6 * U, h: yDe(0) - yDe(gHaut), fermee: false }),
   };
