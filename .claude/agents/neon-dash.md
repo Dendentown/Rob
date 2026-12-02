@@ -69,7 +69,7 @@ Denis visualise les motifs sur des **artefacts** (pages claude.ai) : une page pa
 | Set 11 (lasers) | a0e80ecf-0d60-43e3-9f1d-b8544e1f5a29 | https://claude.ai/artifact/LsRipAmmvHufHNtjU1ySTa |
 | Set 12 (éboulement) | 31e4283f-0b14-4a3a-8b81-ea9b97f3f683 | https://claude.ai/artifact/7AKsg5YoG4VJGvTWfoRqcv |
 | Set 13 (effondrement, dans le jeu) | 435688f0-7503-4476-aedb-56ef0bfca0f3 | https://claude.ai/artifact/9KHHhX4Q82hPz831bFMXa2 |
-| Set 14 (ascenseurs, en propositions) | 0bf86e67-bf35-4b48-8a41-5789b8005811 | https://claude.ai/artifact/2UjXpAJGbKMF7BxfWKuNfa |
+| Set 14 (ascenseurs, dans le jeu) | 0bf86e67-bf35-4b48-8a41-5789b8005811 | https://claude.ai/artifact/2UjXpAJGbKMF7BxfWKuNfa |
 | Situations hors sets | 81f615b4-1313-4c2e-b86a-219e7184ccef | https://claude.ai/artifact/H3o3qhSUpaBRjhQXmuyNeS |
 
 ## Fin de tâche

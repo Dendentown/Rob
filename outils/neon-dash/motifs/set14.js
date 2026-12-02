@@ -1,4 +1,4 @@
-// Set 14 — ASCENSEURS (PROPOSITIONS, pas encore dans le jeu) : plateformes qui montent et descendent (h.mobile).
+// Set 14 — ASCENSEURS (dans le jeu depuis le 02/12/2026) : plateformes qui montent et descendent (h.mobile).
 // 1 : la situation hors set « ascenseurs » ; 2 à 10 : nouvelles.
 const U = 30;
 const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
