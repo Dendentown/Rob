@@ -56,11 +56,10 @@ module.exports = [
     h.objet(x + 24.5 * U, 1.1); S(h, x, 31, 36, 0);
     return { l: 36, g: 0 };
   } },
-  { nom: "Deux chemins", f(h, x) { // un mur suspendu qui avance ; en haut, grimper dessus et rejoindre un chemin fixe (deux piques) ;
-    // en bas, lâcher sur des dalles qui s'écroulent, l'objet au bout, et un mur pour remonter sur le chemin du haut
-    S(h, x, 0, 3, 0); RA(h, x, 8, 6, 4.5, 1.5, 3.5, 8, 1.2);
-    h.dalle(x + 17.5 * U, x + 21 * U, 6); h.fragile(x + 11 * U, 0, 5); h.fragile(x + 17 * U, 0, 5); h.objet(x + 19.5 * U, 0.6); // en bas : loin du bord, on n'y arrive qu'en lâchant le mur
-    R(h, x, 22, 0, 6.5, 1.5); S(h, x, 23.5, 32, 6.5); P(h, x, 26, 6.5); P(h, x, 29, 6.5);
+  { nom: "Deux chemins", f(h, x) { // un mur qui avance ; une fois dessus : sauter vers le grand mur et le chemin fixe (deux piques),
+    // ou se laisser tomber contre le grand mur, glisser jusqu'à l'objet tout en bas, puis le remonter
+    S(h, x, 0, 3, 0); RA(h, x, 8, 6, 4.5, 1.5, 3.5, 4, 1.2);
+    R(h, x, 16, -3, 9.5, 1.5); h.objet(x + 15.5 * U, -1.8); S(h, x, 17.5, 32, 6.5); P(h, x, 24, 6.5); P(h, x, 28, 6.5);
     return { l: 32, g: 6.5 };
   } },
 ];
