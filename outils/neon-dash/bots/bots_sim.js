@@ -10,10 +10,10 @@ const NIVEAUX = { facile: { vit: 0.86, err: 0.03, budget: 1500 }, moyen: { vit: 
 const nv = NIVEAUX[process.env.NIV || "difficile"], tours = +(process.env.TOURS || 1), MS = +(process.env.MS || 0);
 const graines = (process.env.GS || "7,11,23").split(",").map(Number);
 for (const g of graines) {
-  const monde = M.creerCircuit(g, { longueur: Math.round(1000 / tours), tours, course: true });
+  const monde = M.creerCircuit(g, { longueur: Math.round(1000 / tours), tours, course: true, debut: tours > 1 ? 1000 - Math.round(1000 / tours) * tours : 0 });
   M.etendre(monde, monde.fin + 3000);
   const cerveau = creerCerveau(M, () => monde);
-  const q = M.nouveauJoueur(); q.handi = nv.vit; q.tourL = monde.tourL || 0;
+  const q = M.nouveauJoueur(); q.handi = nv.vit; q.tourL = monde.tourL || 0; q.tourD = monde.tourD || 0;
   let plan = [], tick = 0, a = false, t = 0, chutes = 0, fini = false, tk = 0; const passages = [];
   for (let i = 0; i < 60 * 240; i++) {
     if (i % 2 === 0) { // une commande toutes les 1/30 s, comme dans le jeu
@@ -28,7 +28,7 @@ for (const g of graines) {
     }
     const ev = M.etape(q, monde, 1 / 60, a); t += 1 / 60;
     if (ev.includes("chute")) chutes++;
-    if (monde.tourL) { const k = Math.floor(q.x / monde.tourL); if (k > tk) { passages.push(t.toFixed(1)); tk = k; } }
+    if (monde.tourL) { const k = Math.floor((q.x - (monde.tourD || 0)) / monde.tourL); if (k > tk) { passages.push(t.toFixed(1)); tk = k; } }
     if (ev.includes("fini")) { fini = true; break; }
   }
   console.log(`graine ${g}, ${tours} tour(s) : ${fini ? "fini en " + t.toFixed(1) + " s" : "bloqué au bloc " + Math.round(q.x / M.U)}, chutes ${chutes}` + (passages.length ? ", tours à " + passages.join(" / ") + " s" : ""));

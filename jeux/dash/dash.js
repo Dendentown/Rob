@@ -96,14 +96,15 @@
   // ---------- Solo ----------
   // monde d'une course : 1, 2 ou 3 tours d'un même circuit (≈ 1000 blocs en tout)
   const longueurTour = (n) => Math.round(LONGUEUR_COURSE / n);
+  const debutTours = (n) => (n > 1 ? LONGUEUR_COURSE - longueurTour(n) * n : 0); // 3 tours de 333 : 1 bloc de plus au début → 1000
   function nouveauMonde(graine, n, enCourse) {
-    return M.creerCircuit(graine, { longueur: longueurTour(n), tours: n, course: enCourse });
+    return M.creerCircuit(graine, { longueur: longueurTour(n), tours: n, course: enCourse, debut: debutTours(n) });
   }
-  function initTours() { tourCourant = 0; debutTour = 0; tempsTours = []; annonce = null; j.tourL = monde.tourL || 0; }
+  function initTours() { tourCourant = 0; debutTour = 0; tempsTours = []; annonce = null; j.tourL = monde.tourL || 0; j.tourD = monde.tourD || 0; }
   function nouvellePartie() {
     mode = "solo"; jeuType = "solo"; bots = []; arreterOuvrier();
     if (coupe && coupe.n == null) coupe = null;
-    course = { id: 0, longueur: longueurTour(tours) * tours, tours };
+    course = { id: 0, longueur: LONGUEUR_COURSE, tours };
     monde = nouveauMonde((Math.random() * 2 ** 31) | 0, tours, false);
     j = M.nouveauJoueur(); initTours();
     sac = []; particules = []; slowmo = 0; slowmoCompte = 0; slowmoPris = 0; vertesAttente = {}; charges = []; monLaser = null; rayons = []; liens = []; chaines = []; autres = {}; temps = 0;
@@ -307,7 +308,7 @@
   function creerBots() {
     const libres = [0, 1, 2, 3, 4, 5, 6, 7].filter((c) => c !== maCouleur);
     bots = NOMS_BOTS.map((nom, i) => {
-      const q = M.nouveauJoueur(); q.handi = NIVEAUX[niveau].vit * (0.97 + 0.06 * Math.random()); q.tourL = monde.tourL || 0;
+      const q = M.nouveauJoueur(); q.handi = NIVEAUX[niveau].vit * (0.97 + 0.06 * Math.random()); q.tourL = monde.tourL || 0; q.tourD = monde.tourD || 0;
       return { id: "bot" + (i + 1), nom: "BOT " + nom, c: libres[i * 2], j: q, appui: false, etat: "jeu", tps: null, sac: null, tObjet: 0, slowmo: 0, tCroc: 0, tour: i, tk: 0, tDeb: 0, mt: null, tick: i, horloge: i / 90 }; // décalés : ils ne réfléchissent pas sur la même image
     });
     majAutresBots();
@@ -338,7 +339,7 @@
         else { const reste = d.p.slice(-avant); if (reste.length) b.plan = reste; } // réponse en retard : on saute les pas déjà joués
       };
       ouvrier.onerror = () => { arreterOuvrier(); bots.forEach((b) => (b.attente = false)); }; // secours : calcul local
-      ouvrier.postMessage({ type: "init", graine: course.graine, longueur: longueurTour(tours), tours });
+      ouvrier.postMessage({ type: "init", graine: course.graine, longueur: longueurTour(tours), tours, debut: debutTours(tours) });
       detruitsEnvoyes = 0; fermeesEnvoyees = 0; stalEnvoyees = 0;
     } catch (e) { ouvrier = null; }
   }
@@ -430,7 +431,7 @@
         const r = M.laser(q, monde, W - X_CUBE, b.laser.y); b.laser = null;
         diffuser({ course: course.id, de: b.id, type: "laserTir", x1: r.x1, x2: r.x2, y: r.y });
       }
-      if (monde.tourL) { const k = Math.min(tours, Math.floor(q.x / monde.tourL)); if (k > b.tk) { const d = maintenant - b.tDeb; b.mt = b.mt == null ? d : Math.min(b.mt, d); b.tk = k; b.tDeb = maintenant; } }
+      if (monde.tourL) { const k = Math.min(tours, Math.max(0, Math.floor((q.x - (monde.tourD || 0)) / monde.tourL))); if (k > b.tk) { const d = maintenant - b.tDeb; b.mt = b.mt == null ? d : Math.min(b.mt, d); b.tk = k; b.tDeb = maintenant; } }
       if (ev.includes("fini")) { b.etat = "arrive"; b.tps = maintenant; }
     });
     majAutresBots();
@@ -517,7 +518,7 @@
     if (j.sol && Math.random() < 36 * dt) particules.push({ x: X_CUBE, y: j.grav < 0 ? j.y : j.y + U - 2, vx: -150, vy: -Math.random() * 60, t: 0.3, c: j.boost > 0 ? "#ff8a1f" : j.mini > 0 ? "#ffe14d" : COULEURS[maCouleur] });
     temps = (performance.now() - depart) / 1000;
     if (monde.tourL) { // passage de la ligne d'un tour
-      const k = Math.min(tours, Math.floor(j.x / monde.tourL));
+      const k = Math.min(tours, Math.max(0, Math.floor((j.x - (monde.tourD || 0)) / monde.tourL)));
       if (k > tourCourant) {
         tempsTours.push(temps - debutTour); debutTour = temps; tourCourant = k;
         const mt = Math.min(...tempsTours);
@@ -581,7 +582,7 @@
 
   function lancerCourse(cp) {
     if (!base) return;
-    const c = { id: Date.now(), graine: (Math.random() * 2 ** 31) | 0, longueur: longueurTour(tours) * tours, tours, coupe: cp || null };
+    const c = { id: Date.now(), graine: (Math.random() * 2 ** 31) | 0, longueur: LONGUEUR_COURSE, tours, coupe: cp || null };
     base.child("joueurs").remove().catch(() => {});
     base.child("evts").remove().catch(() => {});
     base.child("course").set(Reseau.enc(c)).catch(() => {});
@@ -706,7 +707,7 @@
     const fin = coupe.n >= 3;
     if (jeuType === "bots") {
       if (fin) afficherPodium(total);
-      else commencerCourse({ id: Date.now(), graine: (Math.random() * 2 ** 31) | 0, longueur: longueurTour(tours) * tours, tours, coupe: { n: coupe.n + 1, total } });
+      else commencerCourse({ id: Date.now(), graine: (Math.random() * 2 ** 31) | 0, longueur: LONGUEUR_COURSE, tours, coupe: { n: coupe.n + 1, total } });
     } else if (base) {
       if (fin) base.child("course").set(Reseau.enc({ id: Date.now(), podium: true, coupe: { total } })).catch(() => {});
       else lancerCourse({ n: coupe.n + 1, total });
@@ -791,7 +792,7 @@
     if (t === "solo") { coupe = estCoupe ? { n: 1, temps: 0 } : null; nouvellePartie(); return; }
     const cp = estCoupe ? { n: 1, total: {} } : null;
     if (t === "multi") { lancerCourse(cp); return; }
-    commencerCourse({ id: Date.now(), graine: (Math.random() * 2 ** 31) | 0, longueur: longueurTour(tours) * tours, tours, coupe: cp });
+    commencerCourse({ id: Date.now(), graine: (Math.random() * 2 ** 31) | 0, longueur: LONGUEUR_COURSE, tours, coupe: cp });
   }
 
   // ---------- Dessin ----------
@@ -1228,7 +1229,7 @@
     });
     // lignes de passage des tours (damier plus fin)
     if (monde.tourL) for (let k = 1; k < tours; k++) {
-      const X = versEcran(k * monde.tourL);
+      const X = versEcran((monde.tourD || 0) + k * monde.tourL);
       if (X > -20 && X < W + 20) for (let y = 0; y < H; y += 8) { ctx.fillStyle = (y / 8) % 2 ? "#ffe14d" : "#05010f"; ctx.fillRect(X, y, 4, 8); ctx.fillStyle = (y / 8) % 2 ? "#05010f" : "#ffe14d"; ctx.fillRect(X + 4, y, 4, 8); }
     }
     // ligne d'arrivée
@@ -1343,7 +1344,7 @@
       const L = course.longueur * U, x1 = 60, x2 = W - 60;
       ctx.fillStyle = "rgba(216,249,255,0.3)"; ctx.fillRect(x1, 18, x2 - x1, 2);
       ctx.fillStyle = "#ffffff"; ctx.fillRect(x2, 10, 3, 18);
-      if (monde.tourL) { ctx.fillStyle = "#ffe14d"; for (let k = 1; k < tours; k++) ctx.fillRect(x1 + (x2 - x1) * (k * monde.tourL) / L - 1, 12, 2, 14); }
+      if (monde.tourL) { ctx.fillStyle = "#ffe14d"; for (let k = 1; k < tours; k++) ctx.fillRect(x1 + (x2 - x1) * ((monde.tourD || 0) + k * monde.tourL) / L - 1, 12, 2, 14); }
       Object.values(autres).forEach((o) => { ctx.fillStyle = COULEURS[o.c % COULEURS.length]; ctx.fillRect(x1 + (x2 - x1) * Math.min(1, o.d / L) - 4, 14, 8, 10); });
       ctx.fillStyle = COULEURS[maCouleur]; ctx.shadowColor = COULEURS[maCouleur]; ctx.shadowBlur = 10;
       ctx.fillRect(x1 + (x2 - x1) * Math.min(1, j.x / L) - 5, 12, 10, 14); ctx.shadowBlur = 0;

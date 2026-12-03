@@ -25,7 +25,7 @@ function etendre(x) {
 self.onmessage = (e) => {
   const d = e.data;
   if (d.type === "init") {
-    monde = M.creerCircuit(d.graine, { longueur: d.longueur, tours: d.tours, course: true });
+    monde = M.creerCircuit(d.graine, { longueur: d.longueur, tours: d.tours, course: true, debut: d.debut || 0 });
     detruits = new Set(); fermees = new Set(); plantes = new Set();
     etendre(3000);
   } else if (!monde) return;

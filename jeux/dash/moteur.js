@@ -2258,7 +2258,7 @@
   }
 
   // circuit en plusieurs tours : la vitesse dépend de la position DANS le tour (chaque tour se joue pareil)
-  const vitesseLieu = (j) => vitesseBase(j.tourL ? j.x % j.tourL : j.x);
+  const vitesseLieu = (j) => vitesseBase(j.tourL ? Math.max(0, j.x - (j.tourD || 0)) % j.tourL : j.x);
   const vitesseCroisiere = (j) => vitesseLieu(j) * (j.boost > 0 || j.fronde > 0 ? 1.5 : j.mini > 0 ? 1.3 : 1) * (j.lent > 0 ? 0.6 : j.lentG > 0 ? 0.7 : 1) * (j.petit > 0 ? 0.7 : 1) * (j.handi || 1) * (j.tapis > 0 ? 1.6 : j.tapis < 0 ? 0.5 : 1);
   const vitesseJoueur = (j) => j.v;
 
@@ -2678,11 +2678,12 @@
     if (tours <= 1) return creerMonde(graine, options);
     const t = creerMonde(graine, Object.assign({}, options, { circuit: true }));
     const L = t.fin; etendre(t, t.fin + 60 * U);
-    const m = creerMonde(graine, Object.assign({}, options, { longueur: (L / U) * tours }));
+    const D = (options.debut || 0) * U; // quelques blocs de plus au tout début (3 tours de 333 → 1000 blocs)
+    const m = creerMonde(graine, Object.assign({}, options, { longueur: (L / U) * tours + (options.debut || 0) }));
     LISTES.forEach((k) => (m[k] = [])); m.reperes = [];
     let id = 1;
     for (let k = 0; k < tours; k++) {
-      const dx = k * L, dernier = k === tours - 1, ids = {}, groupes = {}, copies = [];
+      const dx = D + k * L, dernier = k === tours - 1, ids = {}, groupes = {}, copies = [];
       const garde = (o) => dernier || o.x < L;
       const groupe = (g) => (groupes[g] != null ? groupes[g] : (groupes[g] = id++)); // vagues, dalles qui se créent : un groupe neuf par tour
       LISTES.forEach((nom) => t[nom].forEach((o) => {
@@ -2703,7 +2704,8 @@
       });
       t.reperes.forEach((r) => { if (garde(r)) m.reperes.push(Object.assign({}, r, { x: r.x + dx })); });
     }
-    m.id = id; m.xGen = t.xGen + (tours - 1) * L; m.tourL = L; m.tours = tours;
+    m.id = id; m.xGen = t.xGen + D + (tours - 1) * L; m.tourL = L; m.tourD = D; m.tours = tours;
+    if (D) { sol(m, 0, D, 0); m.reperes.unshift({ x: 0, g: 0 }); } // le bloc ajouté au début
     return m;
   }
 
