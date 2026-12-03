@@ -28,9 +28,10 @@ module.exports = [
     const p = PO(h, x, 16, 0, 5.5, 4, null, { verrous: 2, attente: 2 }); BT(h, x, 10, -1, p); h.objet(x + 6 * U, 5.4);
     return { l: 20, g: 0 };
   } },
-  { nom: "Dalle piège", f(h, x) { // la porte est ouverte, mais la dalle rouge la ferme : la sauter (l'objet au-dessus est tentant…)
-    S(h, x, 0, 16, 0); const p = PO(h, x, 12, 0, null, null, null, { inverse: true, attente: 2 }); BT(h, x, 5, 0, p); BT(h, x, 6, 0, p); BT(h, x, 7, 0, p); h.objet(x + 6.5 * U, 1.6);
-    return { l: 16, g: 0 };
+  { nom: "Dalle piège", f(h, x) { // la porte est ouverte, mais les dalles rouges la ferment : 3 zones à sauter, un petit espace pour se reposer entre elles (l'objet au-dessus de celle du milieu)
+    S(h, x, 0, 24, 0); const p = PO(h, x, 20, 0, null, null, null, { inverse: true, attente: 2 });
+    [4, 5, 9, 10, 14, 15].forEach((a) => BT(h, x, a, 0, p)); h.objet(x + 10 * U, 1.6);   // 3 zones rouges de 2, un petit espace sûr entre elles
+    return { l: 24, g: 0 };
   } },
   { nom: "Tremplin et coup de tête", f(h, x) { // le bouton est très haut sous une plateforme : seul le tremplin y envoie d'un coup de tête
     S(h, x, 0, 20, 0); h.tremplin(x + 4 * U, 0); h.dalle(x + 4.5 * U, x + 8.5 * U, 6.7); PO(h, x, 15, 0, 5, 6.2, null, { dessous: true, attente: 1.5 }); h.objet(x + 10 * U, 4.2);
