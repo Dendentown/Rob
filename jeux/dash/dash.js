@@ -468,7 +468,7 @@
   function mettreAJour(dt) {
     M.etendre(monde, j.x + 2 * W);
     for (const k in vertesAttente) { appliquerVertesAttente(); break; }
-    if (mode === "solo" && Math.random() < 0.01) M.nettoyer(monde, j.x - 2000);
+    if (mode === "solo" && Math.random() < 0.6 * dt) M.nettoyer(monde, j.x - 2000);
     if (slowmoCompte > 0) { // compte à rebours avant le SLOW-MO
       const avant = Math.ceil(slowmoCompte); slowmoCompte -= dt;
       if (Math.ceil(slowmoCompte) !== avant && slowmoCompte > 0) eclat(X_CUBE + U / 2, j.y - 20, "#9dff5c", 6);
@@ -488,14 +488,14 @@
     const glisse = avancerGlissade(j, dt);
     const ev = glisse ? [] : M.etape(j, monde, slowmo > 0 ? dt / 2 : dt, appui || demande); demande = false;
     traiterVerte(j, ev, true);
-    if (glisse && j.anim && j.anim.t > j.anim.attente && Math.random() < 0.8) // traînée de la fronde / étincelles du tiré
+    if (glisse && j.anim && j.anim.t > j.anim.attente && Math.random() < 48 * dt) // traînée de la fronde / étincelles du tiré
       particules.push({ x: X_CUBE + (j.anim.type === "fronde" ? 0 : U), y: j.y + Math.random() * U, vx: j.anim.type === "fronde" ? -260 : 200, vy: (Math.random() - 0.5) * 120, t: 0.35, c: "#ffe14d" });
     if (ev.includes("boite")) { donnerObjet(); eclat(X_CUBE + U / 2, j.y, "#ffe14d", 10); }
     if (ev.includes("bouclier")) eclat(X_CUBE + U / 2, j.y + U / 2, "#3dff7a", 16);
     if (ev.includes("casse")) eclat(X_CUBE + U, j.y + U / 2, "#ff8a1f", 10);
     if (ev.includes("glisse")) eclat(X_CUBE + U / 2, j.y + U, "#19f0ff", 12);
     if (ev.includes("choc")) { eclat(X_CUBE + U / 2, j.y + U / 2, "#ff2bd6", 12); secousse = 0.15; }
-    if (ev.includes("bloque") && Math.random() < 0.15) eclat(X_CUBE + U, j.y + U / 2, "#19f0ff", 2);
+    if (ev.includes("bloque") && Math.random() < 9 * dt) eclat(X_CUBE + U, j.y + U / 2, "#19f0ff", 2);
     if (ev.includes("vitesse")) { eclat(X_CUBE + U / 2, j.y + U / 2, "#3dff7a", 14); secousse = 0.08; }
     if (ev.includes("recul")) { eclat(X_CUBE + U / 2, j.y + U / 2, "#ff2bd6", 16); secousse = 0.25; }
     if (ev.includes("lache")) eclat(X_CUBE + U / 2, j.y + U / 2, "#ffe14d", 12);
@@ -507,8 +507,8 @@
     if (ev.includes("chute")) { eclat(X_CUBE + U / 2, j.y + U / 2, COULEURS[maCouleur], 20); secousse = 0.25; }
     // vaisseau : petits jets de carrés derrière (plus nombreux quand on monte), comme le cube qui glisse au sol
     if (ev.includes("atterrit")) eclat(X_CUBE + U / 2, j.y + U / 2, "#ff8a1f", 18);
-    if ((j.mode === "vaisseau" || j.fusee !== 0) && Math.random() < (j.fusee !== 0 ? 1 : appui ? 0.9 : 0.35)) particules.push({ x: X_CUBE - 2, y: j.y + U / 2 - 2 + (Math.random() - 0.5) * 8, vx: -170 - Math.random() * 60, vy: (Math.random() - 0.5) * 50 + (appui ? 40 : -20) * j.grav, t: 0.3, c: j.boost > 0 || j.fusee !== 0 ? "#ff8a1f" : j.mini > 0 ? "#ffe14d" : COULEURS[maCouleur] });
-    if (j.sol && Math.random() < 0.6) particules.push({ x: X_CUBE, y: j.grav < 0 ? j.y : j.y + U - 2, vx: -150, vy: -Math.random() * 60, t: 0.3, c: j.boost > 0 ? "#ff8a1f" : j.mini > 0 ? "#ffe14d" : COULEURS[maCouleur] });
+    if ((j.mode === "vaisseau" || j.fusee !== 0) && Math.random() < (j.fusee !== 0 ? 1 : appui ? 0.9 : 0.35) * 60 * dt) particules.push({ x: X_CUBE - 2, y: j.y + U / 2 - 2 + (Math.random() - 0.5) * 8, vx: -170 - Math.random() * 60, vy: (Math.random() - 0.5) * 50 + (appui ? 40 : -20) * j.grav, t: 0.3, c: j.boost > 0 || j.fusee !== 0 ? "#ff8a1f" : j.mini > 0 ? "#ffe14d" : COULEURS[maCouleur] });
+    if (j.sol && Math.random() < 36 * dt) particules.push({ x: X_CUBE, y: j.grav < 0 ? j.y : j.y + U - 2, vx: -150, vy: -Math.random() * 60, t: 0.3, c: j.boost > 0 ? "#ff8a1f" : j.mini > 0 ? "#ffe14d" : COULEURS[maCouleur] });
     temps = (performance.now() - depart) / 1000;
     if (monde.tourL) { // passage de la ligne d'un tour
       const k = Math.min(tours, Math.floor(j.x / monde.tourL));
@@ -793,6 +793,20 @@
   // HALOS PRÉCALCULÉS : chaque élément lumineux est dessiné UNE fois (avec son halo) dans une petite image,
   // puis simplement recopié à chaque image : même rendu, beaucoup moins de calcul (surtout sur téléphone)
   const SPRITES = new Map();
+  // barre lumineuse (bord néon) : lueur précalculée une fois, puis étirée — au lieu d'un flou recalculé à chaque image
+  function barre(x, y, w, h, c) {
+    if (w <= 0 || h <= 0) return;
+    if (w >= h) { const e = Math.max(1, Math.round(h)), sp = sprite("barreH" + c + e, 64, e, 8, (k) => { k.fillStyle = c; k.shadowColor = c; k.shadowBlur = 8; k.fillRect(-40, 0, 144, e); });
+      ctx.drawImage(sp, sp.p, 0, 64, sp.height, x, y - sp.p, w, sp.height); }
+    else { const e = Math.max(1, Math.round(w)), sp = sprite("barreV" + c + e, e, 64, 8, (k) => { k.fillStyle = c; k.shadowColor = c; k.shadowBlur = 8; k.fillRect(0, -40, e, 144); });
+      ctx.drawImage(sp, 0, sp.p, sp.width, 64, x - sp.p, y, sp.width, h); }
+  }
+  // bords verticaux d'un sol : seulement s'il y a une marche ou un trou (calculé une fois par sol)
+  function bordsSol(r) {
+    if (!r._bords) { const meme = (o) => o !== r && o.type === "sol" && !!o.haut === !!r.haut && (r.haut ? o.y + o.h === r.y + r.h : o.y === r.y);
+      r._bords = [!monde.rects.some((o) => meme(o) && Math.abs(o.x + o.w - r.x) < 1), !monde.rects.some((o) => meme(o) && Math.abs(o.x - (r.x + r.w)) < 1)]; }
+    return r._bords;
+  }
   function sprite(cle, w, h, flou, dessin) {
     let c = SPRITES.get(cle);
     if (!c) {
@@ -855,15 +869,23 @@
     if (compte) texte(String(compte), X + U / 2 + 18, y - 20, 10, "#9dff5c", "left");
     else { ctx.fillStyle = "#2f6b00"; ctx.fillRect(X - 2, y - 7, U + 4, 4); ctx.fillStyle = "#9dff5c"; ctx.fillRect(X - 2, y - 7, (U + 4) * Math.min(1, reste / 6), 4); }
   }
+  // texte néon : dessiné lettre par lettre avec une image précalculée par lettre (police à chasse fixe) ; un texte qui change
+  // à chaque image (chrono, distance) ne crée plus de nouvelle image à chaque fois (c'était une cause de saccades)
+  const chasse = {};
   function texte(t, x, y, taille, c, align) {
+    t = String(t);
     const police = taille + "px 'Press Start 2P', monospace";
-    ctx.font = police; const w = Math.ceil(ctx.measureText(t).width) + 2;
-    const sp = sprite("t" + t + "|" + taille + c, w, taille + 4, 8, (k) => {
-      k.font = police; k.textAlign = "left"; k.textBaseline = "middle";
-      k.fillStyle = c; k.shadowColor = c; k.shadowBlur = 8; k.fillText(t, 1, (taille + 4) / 2);
-    });
-    const x0 = align === "left" ? x : align === "right" ? x - w : x - w / 2;
-    ctx.drawImage(sp, x0 - sp.p, y - (taille + 4) / 2 - sp.p);
+    const cw = chasse[taille] || (ctx.font = police, (chasse[taille] = ctx.measureText("0").width));
+    const w = t.length * cw + 2;
+    let x0 = align === "left" ? x : align === "right" ? x - w : x - w / 2;
+    for (const ch of t) {
+      if (ch !== " ") { const sp = sprite("l" + ch + "|" + taille + c, Math.ceil(cw) + 2, taille + 4, 8, (k) => {
+          k.font = police; k.textAlign = "left"; k.textBaseline = "middle";
+          k.fillStyle = c; k.shadowColor = c; k.shadowBlur = 8; k.fillText(ch, 1, (taille + 4) / 2);
+        });
+        ctx.drawImage(sp, x0 - sp.p, y - (taille + 4) / 2 - sp.p); }
+      x0 += cw;
+    }
   }
 
   function dessiner(t) {
@@ -892,38 +914,33 @@
         ctx.fillStyle = "#05010f"; ctx.fillRect(X, h0, r.w, b - h0);
         ctx.fillStyle = "rgba(255, 225, 77, 0.12)";
         for (let x = Math.ceil(r.x / U) * U; x < r.x + r.w; x += U) ctx.fillRect(versEcran(x), 0, 1, b - 3);
-        ctx.fillStyle = "#ffe14d"; ctx.shadowColor = "#ffe14d"; ctx.shadowBlur = 10;
-        ctx.fillRect(X, b - 3, r.w, 3); if (r.borne) ctx.fillRect(X, h0, r.w, 3);
-        const meme = (o) => o !== r && o.type === "sol" && o.haut && o.y + o.h === b;
-        if (!monde.rects.some((o) => meme(o) && Math.abs(o.x + o.w - r.x) < 1)) ctx.fillRect(X, h0, 2, b - h0);
-        if (!monde.rects.some((o) => meme(o) && Math.abs(o.x - (r.x + r.w)) < 1)) ctx.fillRect(X + r.w - 2, h0, 2, b - h0);
-        ctx.shadowBlur = 0;
+        barre(X, b - 3, r.w, 3, "#ffe14d"); if (r.borne) barre(X, h0, r.w, 3, "#ffe14d");
+        const [bg, bd] = bordsSol(r);
+        if (bg) barre(X, h0, 2, b - h0, "#ffe14d");
+        if (bd) barre(X + r.w - 2, h0, 2, b - h0, "#ffe14d");
       } else if (r.type === "sol") {
         const hb = r.borne ? r.h : H - r.y; // borne : escalier posé au-dessus d'un tunnel (set 16)
         ctx.fillStyle = "#05010f"; ctx.fillRect(X, r.y, r.w, hb);
         ctx.fillStyle = "rgba(25, 240, 255, 0.12)";
         for (let x = Math.ceil(r.x / U) * U; x < r.x + r.w; x += U) ctx.fillRect(versEcran(x), r.y + 3, 1, hb - 3);
-        ctx.fillStyle = "#19f0ff"; ctx.shadowColor = "#19f0ff"; ctx.shadowBlur = 10;
-        ctx.fillRect(X, r.y, r.w, 3); if (r.borne) ctx.fillRect(X, r.y + hb - 3, r.w, 3);
+        barre(X, r.y, r.w, 3, "#19f0ff"); if (r.borne) barre(X, r.y + hb - 3, r.w, 3, "#19f0ff");
         // bords verticaux seulement s'il y a une marche ou un trou (pas entre deux sols au même niveau)
-        const memeNiveau = (o) => o !== r && o.type === "sol" && !o.haut && o.y === r.y;
-        if (!monde.rects.some((o) => memeNiveau(o) && Math.abs(o.x + o.w - r.x) < 1)) ctx.fillRect(X, r.y, 2, hb);
-        if (!monde.rects.some((o) => memeNiveau(o) && Math.abs(o.x - (r.x + r.w)) < 1)) ctx.fillRect(X + r.w - 2, r.y, 2, hb);
-        ctx.shadowBlur = 0;
+        const [bg, bd] = bordsSol(r);
+        if (bg) barre(X, r.y, 2, hb, "#19f0ff");
+        if (bd) barre(X + r.w - 2, r.y, 2, hb, "#19f0ff");
       } else if (r.type === "plafond") {
         ctx.fillStyle = "#0c0424"; ctx.fillRect(X, 0, r.w, r.y + r.h);
         const cs = r.suspendu ? "#19f0ff" : "#ff2bd6"; // piliers suspendus des sets : bleu
-        ctx.fillStyle = cs; ctx.shadowColor = cs; ctx.shadowBlur = 10; ctx.fillRect(X, r.y + r.h - 3, r.w, 3); ctx.shadowBlur = 0;
+        barre(X, r.y + r.h - 3, r.w, 3, cs);
       } else if (r.type === "rebond") {
         ctx.fillStyle = "#0c0424"; ctx.fillRect(X, r.y, r.w, r.h);
-        ctx.strokeStyle = "#3dff7a"; ctx.lineWidth = 2; ctx.shadowColor = "#3dff7a"; ctx.shadowBlur = 10;
-        ctx.strokeRect(X + 1, r.y + 1, r.w - 2, r.h - 2); ctx.shadowBlur = 0;
+        barre(X, r.y, r.w, 2, "#3dff7a"); barre(X, r.y + r.h - 2, r.w, 2, "#3dff7a"); barre(X, r.y, 2, r.h, "#3dff7a"); barre(X + r.w - 2, r.y, 2, r.h, "#3dff7a");
         ctx.fillStyle = "#3dff7a";
         for (let y = r.y + r.h - 22; y > r.y; y -= 24) { ctx.beginPath(); ctx.moveTo(X + 4, y + 10); ctx.lineTo(X + 10, y); ctx.lineTo(X + 16, y + 10); ctx.lineTo(X + 13, y + 10); ctx.lineTo(X + 10, y + 5); ctx.lineTo(X + 7, y + 10); ctx.fill(); }
       } else if (r.traverse) { // plateforme traversable par le bas : dessus lumineux, dessous en pointillés
         if (r.inv) { ctx.save(); ctx.translate(0, 2 * r.y + r.h); ctx.scale(1, -1); } // retournée (à l'envers)
         ctx.fillStyle = "rgba(61,123,255,0.08)"; ctx.fillRect(X, r.y, r.w, r.h);
-        ctx.fillStyle = "#3d7bff"; ctx.shadowColor = "#3d7bff"; ctx.shadowBlur = 10; ctx.fillRect(X, r.y, r.w, 3); ctx.shadowBlur = 0;
+        barre(X, r.y, r.w, 3, "#3d7bff");
         ctx.strokeStyle = "rgba(61,123,255,0.6)"; ctx.lineWidth = 1; ctx.setLineDash([4, 5]);
         ctx.beginPath(); ctx.moveTo(X, r.y + r.h); ctx.lineTo(X + r.w, r.y + r.h); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = "rgba(61,123,255,0.5)";
@@ -1013,7 +1030,7 @@
       if (o.rebond) { // mur à rebond qui monte et descend ou qui avance (set 16)
         const t = M.tPiege(o, j), X = versEcran(o.x + (o.vx ? Math.min(o.course, o.vx * t) : 0)), y = M.yMobile(o, t);
         ctx.fillStyle = "#0c0424"; ctx.fillRect(X, y, o.w, o.h);
-        ctx.strokeStyle = "#3dff7a"; ctx.lineWidth = 2; ctx.shadowColor = "#3dff7a"; ctx.shadowBlur = 10; ctx.strokeRect(X + 1, y + 1, o.w - 2, o.h - 2); ctx.shadowBlur = 0;
+        barre(X, y, o.w, 2, "#3dff7a"); barre(X, y + o.h - 2, o.w, 2, "#3dff7a"); barre(X, y, 2, o.h, "#3dff7a"); barre(X + o.w - 2, y, 2, o.h, "#3dff7a");
         ctx.fillStyle = "#3dff7a";
         for (let yy = y + o.h - 22; yy > y; yy -= 24) { ctx.beginPath(); ctx.moveTo(X + 4, yy + 10); ctx.lineTo(X + 10, yy); ctx.lineTo(X + 16, yy + 10); ctx.lineTo(X + 13, yy + 10); ctx.lineTo(X + 10, yy + 5); ctx.lineTo(X + 7, yy + 10); ctx.fill(); }
         return;
@@ -1334,9 +1351,11 @@
   // ---------- Boucle ----------
   let avant = performance.now();
   let rangImage = 0, rafraich = 0;
-  function boucle(t) {
-    const brut = (t - avant) / 1000, dt = Math.min(0.025, brut); avant = t;
-    if (!leger && etat === "jeu" && brut < 0.5) { lentCumul = Math.max(0, lentCumul + (brut > 1 / 45 ? brut : -brut / 2)); if (lentCumul > 1.5) leger = true; } // ~1,5 s d'images lentes (moins de 45 par seconde) : mode léger
+  // PAS FIXE (04/12/2026) : le jeu avance toujours par pas de 1/120 s, autant de pas qu'il faut pour rattraper le temps
+  // réellement écoulé (au plus 0,1 s) ; l'affichage montre le résultat. Mouvement régulier même si les images arrivent irrégulièrement.
+  const PAS = 1 / 120; let reste = 0;
+  const garder = (l, ok) => { let n = 0; for (let i = 0; i < l.length; i++) if (ok(l[i])) l[n++] = l[i]; l.length = n; return l; }; // filtre sur place (pas de nouveau tableau)
+  function simuler(dt) {
     if (etat === "compte") {
       compte -= dt;
       if (compte <= 0) { etat = "jeu"; depart = performance.now(); }
@@ -1346,16 +1365,23 @@
       M.etendre(monde, j.x + 2 * W);
       M.etape(j, monde, dt, false);
     }
+  }
+  function boucle(t) {
+    const brut = Math.max(0, (t - avant) / 1000); avant = t;
+    if (!leger && etat === "jeu" && brut < 0.5) { lentCumul = Math.max(0, lentCumul + (brut > 1 / 45 ? brut : -brut / 2)); if (lentCumul > 1.5) leger = true; } // ~1,5 s d'images lentes (moins de 45 par seconde) : mode léger
+    const dt = Math.min(0.1, brut);
+    reste = Math.min(reste + dt, 0.1);
+    while (reste >= PAS) { reste -= PAS; simuler(PAS); }
     if (mode === "course" && jeuType === "bots" && (etat === "jeu" || etat === "arrive")) {
-      majBots(dt, (rangImage = (rangImage + 1) % 2));
+      majBots(Math.min(0.025, dt), (rangImage = (rangImage + 1) % 2));
       if (etat === "arrive" && (rafraich -= dt) <= 0) { rafraich = 0.5; afficherResultats(); }
     }
     particules.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 900 * dt; p.t -= dt; });
-    particules = particules.filter((p) => p.t > 0);
-    rayons.forEach((r) => (r.t -= dt)); rayons = rayons.filter((r) => r.t > 0);
-    charges.forEach((c) => (c.t += dt)); charges = charges.filter((c) => c.t < LASER_CHARGE + 0.2);
-    liens.forEach((l) => (l.t -= dt)); liens = liens.filter((l) => l.t > 0);
-    chaines.forEach((c) => (c.t += dt)); chaines = chaines.filter((c) => c.t < 0.9);
+    garder(particules, (p) => p.t > 0);
+    rayons.forEach((r) => (r.t -= dt)); garder(rayons, (r) => r.t > 0);
+    charges.forEach((c) => (c.t += dt)); garder(charges, (c) => c.t < LASER_CHARGE + 0.2);
+    liens.forEach((l) => (l.t -= dt)); garder(liens, (l) => l.t > 0);
+    chaines.forEach((c) => (c.t += dt)); garder(chaines, (c) => c.t < 0.9);
     if (ramasse) ramasse.t -= dt;
     if (annonce) annonce.t -= dt;
     if (secousse > 0) secousse -= dt;
