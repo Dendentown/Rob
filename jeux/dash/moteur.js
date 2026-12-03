@@ -1229,10 +1229,9 @@
         h.sol(x + 19 * U, x + 23 * U, 0);   // trou de 9 blocs : impossible sans l'élan du tapis
         return { l: 23, g: 0 };
       } },
-      { nom: "Ralenti", f(h, x) {
-        h.sol(x, x + 20 * U, 0); tap(h, x, 3, 18, 0, -1);
-        h.pique(x + 8 * U, 0); h.pique(x + 14 * U, 0);
-        h.objet(x + 14.5 * U, 1.8);
+      { nom: "Deux voies", f(h, x) { // (hors set « deux-voies », dans le set 7 depuis le 03/12/2026, à la place de « Ralenti ») en haut : piques et objet ; en bas : tapis qui accélère
+        h.sol(x, x + 20 * U, 0); h.dalle(x + 3 * U, x + 17 * U, 2.8); h.pique(x + 7 * U, 2.8); h.pique(x + 13 * U, 2.8);
+        tap(h, x, 3, 17, 0, 1); h.objet(x + 12.5 * U, 4.8);
         return { l: 20, g: 0 };
       } },
       { nom: "Coup de frein", f(h, x) {
@@ -1871,7 +1870,7 @@
   })());
   // zones tampon (passages simples qui temporisent entre les motifs) et situations spéciales gardées
   const TAMPONS = ["montee", "descente", "multi-trous", "slalom"];
-  const SITUATIONS = ["mur-rebond", "pendules", "porte", "deux-voies", "anneau"]; // (souterrain → set 9, zones sombres → set 10, lasers et tremplin → set 11, éboulement → set 12, effondrement → set 13, ascenseurs → set 14)
+  const SITUATIONS = ["mur-rebond", "pendules", "porte", "anneau"]; // (souterrain → set 9, zones sombres → set 10, lasers et tremplin → set 11, éboulement → set 12, effondrement → set 13, ascenseurs → set 14, deux-voies → set 7)
   let infosFaites = false;
   function infosMotifs() { // hauteur de chaque motif, et s'il peut servir dans une partie à l'envers
     if (infosFaites) return; infosFaites = true;
