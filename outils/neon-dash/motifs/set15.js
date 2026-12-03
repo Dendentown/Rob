@@ -9,7 +9,7 @@ const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
 const P = (h, x, i, g) => h.pique(x + i * U, g);
 const PO = (h, x, a, g, xb, gb, gHaut, o) => h.porte(x + a * U, g, xb == null ? null : x + xb * U, gb, gHaut, o); // porte en a (de gHaut, sinon du haut, jusqu'au sol g) ; bouton en xb (niveau gb)
 const PLAF7 = 6.0, OBJ7 = 5.3; // 7 : plafond à plaques rouges (un petit saut passe dessous, un grand le touche), objet collé dessous
-const BUL9 = 2, HAUT9 = 5.6; // 9 : bulles et interrupteurs (trop hauts pour un saut simple : 4,1 au plus)
+const B9 = [9, 3.4, 13, 0.6], I9 = [0, 6.6, 0, 3.2], SOL9 = 16; // 9 : bulles (x, niveau) et interrupteurs au plafond (x, niveau), sol d'arrivée
 const DUREE3 = 1.5; // porte minutée du 3 : en sautant les 3 piques on arrive à temps ; se cogner à un pique fait arriver trop tard
 const BT = (h, x, a, g, p, o) => h.bouton(x + a * U, g, p, o);
 module.exports = [
@@ -56,14 +56,16 @@ module.exports = [
     h.objet(x + 12 * U, 4.6);
     return { l: 22, g: 0 };
   } },
-  { nom: "Interrupteurs en bulles", f(h, x) { // porte violette à 2 verrous : 2 interrupteurs très hauts au plafond, qu'on n'atteint qu'avec un double saut sur une bulle
-    S(h, x, 0, 23, 0);
-    const p = PO(h, x, 19, 0, null, null, null, { verrous: 2, attente: 2 });
-    [[3.5, 6], [12, 14.5]].forEach(([b, a]) => { h.bulle(x + b * U, BUL9); h.pilierHaut(x + a * U, HAUT9, 2); BT(h, x, a + 0.5, HAUT9, p, { dessous: true }); });
-    return { l: 23, g: 0 };
+  { nom: "Interrupteurs en bulles", f(h, x) { // départ en hauteur, puis le vide : sauter sur une bulle et taper le 1er interrupteur au plafond (double saut),
+    // retomber plus bas sur une 2e bulle, re-double saut pour le 2e interrupteur (plus bas), atterrir : la porte violette s'ouvre
+    S(h, x, 0, 2, 0); S(h, x, 2, 7, 2.5);                                                    // départ en hauteur
+    const p = PO(h, x, 25, 0, null, null, null, { verrous: 2, attente: 2 });
+    for (const k of [0, 2]) { const d0 = k ? 0.5 : -0.5; h.bulle(x + B9[k] * U, B9[k + 1]); h.pilierHaut(x + (B9[k] + d0) * U, I9[k + 1], 3); BT(h, x, B9[k] + d0 + 0.5, I9[k + 1], p, { dessous: true, w: 2 * U }); } // un plafond de 3 au-dessus de chaque bulle (le 2e un peu après), interrupteur large de 2
+    S(h, x, SOL9, 29, 0);                                                                     // atterrissage, puis la porte
+    return { l: 29, g: 0 };
   } },
-  { nom: "Coup de tête au-dessus des piques", f(h, x) { // le bouton est au plafond, juste au-dessus d'une rangée de piques : l'appuyer au sommet du saut
-    S(h, x, 0, 18, 0); h.dalle(x + 5 * U, x + 10 * U, 3.4); [6, 7, 8].forEach((i) => P(h, x, i, 0)); PO(h, x, 14, 0, 7, 2.9, null, { dessous: true, attente: 1.5 }); h.objet(x + 11.5 * U, 2.2);
+  { nom: "Coup de tête au-dessus de la scie", f(h, x) { // le bouton est au plafond, juste au-dessus d'une scie : l'appuyer au sommet du saut
+    S(h, x, 0, 18, 0); h.dalle(x + 5 * U, x + 10 * U, 3.4); h.scie(x + 7.5 * U, 0.5, 0, 2); PO(h, x, 14, 0, 7, 2.9, null, { dessous: true, attente: 1.5 }); h.objet(x + 11.5 * U, 2.2);
     return { l: 18, g: 0 };
   } },
 ];
