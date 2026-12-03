@@ -86,6 +86,8 @@
     R("chasses", (o) => ({ y1: MIROIR - o.y2, y2: MIROIR - o.y1 }));
     R("lasersH", (o) => ({ y: MIROIR - o.y }));
     R("sombres", () => ({}));
+    R("portes", (o) => ({ y: MIROIR - o.y - o.h })); // porte : du bas de l'écran jusqu'au plafond
+    R("boutons", (o) => ({ y: MIROIR - o.y }));     // plaque au plafond ; « dessous » : sous le sol, on la tape en sautant vers le bas
   }
 
   function sol(m, x1, x2, g) { m.rects.push({ id: m.id++, x: x1, y: yDe(g), w: x2 - x1, h: H + 300 - yDe(g), type: "sol" }); }
@@ -1948,7 +1950,7 @@
   })());
   // zones tampon (passages simples qui temporisent entre les motifs) et situations spéciales gardées
   const TAMPONS = ["montee", "descente", "multi-trous", "slalom"];
-  const SITUATIONS = ["mur-rebond", "anneau"]; // (portes → set 15, souterrain → set 9, zones sombres → set 10, lasers et tremplin → set 11, éboulement → set 12, effondrement → set 13, ascenseurs → set 14, deux-voies → set 7, pendules → set 1)
+  const SITUATIONS = ["mur-rebond"]; // (anneau retiré le 03/12/2026, portes → set 15, souterrain → set 9, zones sombres → set 10, lasers et tremplin → set 11, éboulement → set 12, effondrement → set 13, ascenseurs → set 14, deux-voies → set 7, pendules → set 1)
   let infosFaites = false;
   function infosMotifs() { // hauteur de chaque motif, et s'il peut servir dans une partie à l'envers
     if (infosFaites) return; infosFaites = true;
@@ -1961,7 +1963,7 @@
       t.scies.forEach((o) => (haut = Math.max(haut, niv(o.yc - o.amp))));
       if (t.tremplins.length) haut = Math.max(haut, 8);
       mo.haut = haut; mo.set = s;
-      mo.enversOk = !["vertes", "portes", "boutons", "courants", "anneaux", "anneauxV", "flaques"].some((k) => t[k] && t[k].length) && !t.piques.some((p) => p.cache);
+      mo.enversOk = !["vertes", "courants", "anneaux", "anneauxV", "flaques"].some((k) => t[k] && t[k].length) && !t.piques.some((p) => p.cache);
     }));
   }
   const deuxParmi = (n, a) => { const i = (a() * n) | 0, j = (i + 1 + ((a() * (n - 1)) | 0)) % n; return [i, j]; };
@@ -2416,7 +2418,7 @@
     }
     for (const o of m.boutons) {
       if (o.sur != null && j.trig[o.sur] != null && j.t - j.trig[o.sur] > FRAGILE_DELAI) continue; // bouton posé sur une dalle fissurée : il part avec elle
-      const touche = j.x + U > o.x && j.x < o.x + o.w && (o.dessous ? j.vy <= 0 && Math.abs(j.y - o.y) < 6 : j.y + U > o.y - 10 && j.y < o.y); // dessous : coup de tête
+      const touche = j.x + U > o.x && j.x < o.x + o.w && (o.inv ? (o.dessous ? j.vy >= 0 && Math.abs(j.y + U - o.y) < 6 : j.y < o.y + 10 && j.y + U > o.y) : (o.dessous ? j.vy <= 0 && Math.abs(j.y - o.y) < 6 : j.y + U > o.y - 10 && j.y < o.y)); // dessous : coup de tête (à l'envers : retourné)
       if (!touche) continue;
       const p = m.portes.find((q) => q.id === o.porte); if (!p) continue;
       if (p.inverse) { if (j.trig["f" + p.id] == null) { j.trig["f" + p.id] = j.t; ev.push("porteRouge"); } continue; } // dalle rouge : ferme la porte

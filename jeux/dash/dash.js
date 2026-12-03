@@ -1153,7 +1153,8 @@
       const att = o.fermee && !o.detruit ? (j.attente[o.id] || 0) : 0;
       if (att > 0) { ctx.fillStyle = "#3dff7a"; ctx.fillRect(X - 7, o.y + o.h - att * o.h, 3, att * o.h); } // jauge d'attente (1 s)
     });
-    monde.portes.forEach((o) => { // portes à bouton (set 15) : verte normale, cyan minutée, violette à verrous, rouge piège ; elles remontent quand elles s'ouvrent
+    const retourne = (o, f) => { if (!o.inv) return f(o); ctx.save(); ctx.translate(0, M.MIROIR); ctx.scale(1, -1); const c = Object.assign({}, o, { y: o.h != null ? M.MIROIR - o.y - o.h : M.MIROIR - o.y }); f(c); o._k = c._k; ctx.restore(); }; // porte, bouton à l'envers : dessinés retournés
+    monde.portes.forEach((o0) => retourne(o0, (o) => { // portes à bouton (set 15) : verte normale, cyan minutée, violette à verrous, rouge piège ; elles remontent quand elles s'ouvrent
       if (o.detruit || !visible(o)) return;
       const X = versEcran(o.x), ouv = M.porteOuverte(o, j) ? 1 : 0;
       o._k = o._k == null ? ouv : o._k + (ouv - o._k) * 0.25;
@@ -1169,15 +1170,15 @@
       if (o.duree && ouv && j.trig["a" + o.id] == null && j.trig[o.id] != null) { const r = Math.max(0, 1 - (j.t - j.trig[o.id]) / o.duree); ctx.fillStyle = c; ctx.fillRect(X - 7, o.y + o.h - r * 90, 3, r * 90); } // temps restant
       const att = j.attente[o.id] || 0, lim = o.attente != null ? o.attente : 0.25;
       if (!ouv && att > 0) { ctx.fillStyle = "#ffe14d"; ctx.fillRect(X - 6, o.y + o.h - 30 - (att / lim) * 120, 3, (att / lim) * 120); } // jauge d'attente
-    });
-    monde.boutons.forEach((o) => {
+    }));
+    monde.boutons.forEach((o0) => retourne(o0, (o) => {
       if (!visible(o) || (o.sur != null && j.trig[o.sur] != null && j.t - j.trig[o.sur] > 0.3)) return; // parti avec sa dalle
       const p = monde.portes.find((q) => q.id === o.porte) || {}, X = versEcran(o.x);
       const c = p.inverse ? "#ff3355" : p.duree ? "#19f0ff" : p.verrous ? "#b06bff" : "#3dff7a";
       const on = p.inverse ? j.trig["f" + p.id] != null : p.verrous ? j.trig["b" + o.id] != null : M.porteOuverte(p, j);
       ctx.fillStyle = on ? "#1a2a3a" : c; ctx.shadowColor = c; ctx.shadowBlur = on ? 0 : 12;
       const e = on ? 3 : 7; ctx.fillRect(X + 4, o.dessous ? o.y : o.y - e, o.w - 8, e); ctx.shadowBlur = 0;
-    });
+    }));
     monde.bulles.forEach((o) => {
       if (!visible(o) || j.bulles.includes(o.id)) return;
       const X = versEcran(o.x), r = 12 + Math.sin(t / 150 + o.x) * 1.5;
