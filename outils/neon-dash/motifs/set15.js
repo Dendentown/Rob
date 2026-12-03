@@ -45,7 +45,7 @@ module.exports = [
     S(h, x, 0, 27, 0); h.dalle(x + 5 * U, x + 23 * U, 2.6);                                   // plateforme du haut (dessus 2,6, dessous 2,1)
     const r = PO(h, x, 21, 2.6, null, null, null, { inverse: true, attente: 2 });           // porte rouge (en haut)
     BT(h, x, 7.5, 2.6, r); BT(h, x, 18.5, 2.6, r);                                          // plaques rouges au sol
-    h.pilierHaut(x + 10 * U, PLAF7, 7); for (let a = 10; a < 17; a++) BT(h, x, a, PLAF7, r, { dessous: true }); // long plafond couvert de plaques
+    h.pilierHaut(x + 11 * U, PLAF7, 5); for (let a = 11; a < 16; a++) BT(h, x, a, PLAF7, r, { dessous: true }); // long plafond couvert de plaques
     h.objet(x + 13.5 * U, OBJ7);                                                             // l'objet, au milieu, collé au plafond
     h.tapis(x + 6 * U, x + 18 * U, 0, 1); PO(h, x, 22, 0, 18.5, 2.1, 2.1, { dessous: true, attente: 1.5 }); // en bas : tapis, interrupteur au plafond, porte
     return { l: 27, g: 0 };
