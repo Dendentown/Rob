@@ -9,7 +9,7 @@ const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
 const P = (h, x, i, g) => h.pique(x + i * U, g);
 const PO = (h, x, a, g, xb, gb, gHaut, o) => h.porte(x + a * U, g, xb == null ? null : x + xb * U, gb, gHaut, o); // porte en a (de gHaut, sinon du haut, jusqu'au sol g) ; bouton en xb (niveau gb)
 const PLAF7 = 6.0, OBJ7 = 5.1; // 7 : plafond à plaques rouges (un petit saut passe dessous, un grand le touche), objet collé dessous
-const B9 = [9, 3.4, 12.8, 1.3], I9 = [0, 5.9, 0, 3.2], SOL9 = 16.5; // 9 : bulles (x, niveau) et interrupteurs au plafond (x, niveau), sol d'arrivée
+const B9 = [9, 3.4, 12.8, 1.3], I9 = [0, 6.3, 0, 3.6], SOL9 = 16.5; // 9 : bulles (x, niveau) et interrupteurs au plafond (x, niveau), sol d'arrivée
 const B8 = [3.3, 2.2], H8 = 5.2, BB8 = [12, 7.8]; // 8 : bulle vers la plateforme du haut, hauteur de la plateforme (l'objet est hors d'atteinte d'en bas)
 const DUREE10 = 1.88; // 10 : en bas (tapis) ~1,4 s ; en haut parfait ~1,85 s (passe) ; en haut en touchant un pique ~2,03 s (trop tard)
 const DUREE3 = 1.5; // porte minutée du 3 : en sautant les 3 piques on arrive à temps ; se cogner à un pique fait arriver trop tard
