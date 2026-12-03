@@ -261,10 +261,16 @@
     if (!g.parti) { // départ : on glisse de dx à la même hauteur (29/11 : plus de recherche d'atterrissage, plus de téléportation)
       M.etendre(monde, q.x + g.dx + 2 * W);
       Object.assign(g, { parti: true, x0: q.x, y0: q.y, x1: Math.max(0, q.x + g.dx), y1: q.y });
+      // tiré en arrière (04/12/2026) : on ne repasse jamais un portail à rebours (gravité, vaisseau) — on garde sa propre gravité,
+      // celle de l'endroit où l'on est, même si le lanceur est dans une zone à l'envers
+      if (g.type === "tire") for (const p of monde.portails) if (p.x - U / 2 < g.x0 && p.x - U / 2 >= g.x1) g.x1 = p.x - U / 2 + 1;
     }
     const f = Math.min(1, (g.t - g.attente) / g.d);
     const e = g.type === "fronde" ? f * f : 1 - (1 - f) * (1 - f); // fronde : accélère ; tiré : arraché d'un coup puis freine
+    const xAvant = q.x;
     q.x = g.x0 + (g.x1 - g.x0) * e;
+    // lancé en avant : un portail de gravité franchi pendant la glissade agit tout de suite (dès qu'on passe la ligne)
+    if (g.type === "fronde") for (const p of monde.portails) if (p.grav && xAvant + U / 2 < p.x && q.x + U / 2 >= p.x && q.grav !== p.grav) q.grav = p.grav;
     q.y = g.y0 + (g.y1 - g.y0) * e - (g.type === "fronde" ? Math.sin(f * Math.PI) * 1.2 * U : Math.sin(f * Math.PI) * 0.4 * U) * (q.grav || 1);
     q.vy = 0; q.croc = null; q.tirage = null;
     if (f >= 1) {
@@ -272,7 +278,7 @@
       Object.assign(q, { x: g.x1, y: g.y1, sol: false, vy: 0 }); // lâché là où il est : la physique normale reprend
       // la glissade a pu faire passer un portail (vaisseau, envers) sans que le moteur le voie : on reprend l'état du dernier portail passé
       let mode = null, grav = null;
-      for (const p of monde.portails) { if (p.x > q.x) continue; if (p.mode) mode = p.mode; if (p.grav) grav = p.grav; }
+      if (g.type === "fronde") for (const p of monde.portails) { if (p.x > q.x + U / 2) continue; if (p.mode) mode = p.mode; if (p.grav) grav = p.grav; } // tiré : rien ne change
       if (mode && q.mode !== mode && !(q.fusee > 0)) { q.mode = mode; q.vy = 0; }
       if (grav && q.grav !== grav) q.grav = grav;
       if (g.type === "fronde") { q.fronde = 1.2; q.v = Math.max(q.v, M.vitesseBase(q.x) * 1.5); }
