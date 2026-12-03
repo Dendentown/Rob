@@ -52,9 +52,12 @@ module.exports = [
     h.tapis(x + 6 * U, x + 18 * U, 0, 1); PO(h, x, 22, 0, 18.5, 2.1, 2.1, { dessous: true, attente: 1.5 }); // en bas : tapis, interrupteur au plafond, porte
     return { l: 27, g: 0 };
   } },
-  { nom: "Deux chemins, deux portes", f(h, x) { // en haut : porte minutée, bouton au début ; en bas : bouton sous la plateforme du haut, d'un coup de tête
-    S(h, x, 0, 22, 0); h.dalle(x + 3 * U, x + 19 * U, 3); PO(h, x, 16, 3, 4, 3, null, { duree: 1.4, attente: 1.5 }); PO(h, x, 16, 0, 9, 2.5, 2.5, { dessous: true, attente: 1.5 });
-    h.objet(x + 12 * U, 4.6);
+  { nom: "Deux chemins, deux portes", f(h, x) { // en haut : une plateforme fissurée qui s'effondre dès qu'on monte dessus, un grand trou puis l'objet, porte minutée (bouton au début) ;
+    // en bas : bouton sous la fin de la plateforme du haut, d'un coup de tête
+    S(h, x, 0, 22, 0);
+    h.fragile(x + 3 * U, 2.6, 6, { dt: 0.1 }); h.fragile(x + 12 * U, 2.6, 2, { dt: 0.1 }); h.dalle(x + 14 * U, x + 19 * U, 2.6); // plateforme fissurée (3 → 9), grand trou (9 → 12), fissurée (12 → 14), puis solide
+    PO(h, x, 16, 2.6, 4, 2.6, null, { duree: 1.4, attente: 1.5 }); PO(h, x, 16, 0, 14.5, 2.1, 2.1, { dessous: true, attente: 1.5 });
+    h.objet(x + 11.5 * U, 3.8);                                                                           // l'objet juste après le trou
     return { l: 22, g: 0 };
   } },
   { nom: "Interrupteurs en bulles", f(h, x) { // départ en hauteur, puis le vide : sauter sur une bulle et taper le 1er interrupteur au plafond (double saut),
