@@ -10,8 +10,8 @@ const P = (h, x, i, g) => h.pique(x + i * U, g);
 const PO = (h, x, a, g, xb, gb, gHaut, o) => h.porte(x + a * U, g, xb == null ? null : x + xb * U, gb, gHaut, o); // porte en a (de gHaut, sinon du haut, jusqu'au sol g) ; bouton en xb (niveau gb)
 const PLAF7 = 6.0, OBJ7 = 5.1; // 7 : plafond à plaques rouges (un petit saut passe dessous, un grand le touche), objet collé dessous
 const B9 = [9, 3.4, 12.8, 1.3], I9 = [0, 5.9, 0, 3.2], SOL9 = 16.5; // 9 : bulles (x, niveau) et interrupteurs au plafond (x, niveau), sol d'arrivée
-const B8 = [1.5, 3]; // 8 : bulle vers la plateforme du haut
-const DUREE10 = 1.7; // 10 : en bas (tapis) on arrive en ~1,4 s, en haut (objet) en ~1,85 s : il faut attendre
+const B8 = [3.3, 2.2], H8 = 5.2; // 8 : bulle vers la plateforme du haut, hauteur de la plateforme (l'objet est hors d'atteinte d'en bas)
+const DUREE10 = 2.0; // 10 : en bas (tapis) on arrive en ~1,4 s, en haut (objet) en ~1,85 s : il faut attendre
 const DUREE3 = 1.5; // porte minutée du 3 : en sautant les 3 piques on arrive à temps ; se cogner à un pique fait arriver trop tard
 const BT = (h, x, a, g, p, o) => h.bouton(x + a * U, g, p, o);
 module.exports = [
@@ -55,14 +55,14 @@ module.exports = [
   } },
   { nom: "Deux chemins, deux portes", f(h, x) { // en haut (par la bulle) : une plateforme fissurée qui s'effondre derrière toi ; un trou s'ouvre devant à mesure qu'on avance ;
     // bouton bleu (porte minutée du haut) ; dessous, au même endroit, le bouton vert (porte du bas) : il part avec la plateforme ;
-    // l'objet est juste sous le trou : on ne l'a qu'en tombant dedans, et alors il faut forcer la porte verte
-    S(h, x, 0, 23, 0); h.bulle(x + B8[0] * U, B8[1]);
-    h.dalle(x + 4 * U, x + 6 * U, 4.2); const pl = h.fragile(x + 6 * U, 4.2, 6, { dt: 0.1 });            // début solide, puis plateforme fissurée (6 → 12)
-    h.fragile(x + 12 * U, 4.2, 3, { dt: 0.001, avance: 6 }); h.fragile(x + 15 * U, 4.2, 1, { dt: 0.1 }); h.dalle(x + 16 * U, x + 20 * U, 4.2); // trou qui s'ouvre devant (12 → 15)
-    PO(h, x, 18, 4.2, 6.5, 4.2, null, { duree: 1.4, attente: 1.5 });                        // porte du haut (bleue / minutée), bouton à 6,5
-    const pv = PO(h, x, 18, 0, null, null, 3.7, { attente: 1.5 }); BT(h, x, 6.5, 3.7, pv, { dessous: true, sur: pl[0].id }); // porte verte, bouton dessous au même endroit
-    h.objet(x + 13.5 * U, 3.4);                                                              // l'objet juste sous le trou
-    return { l: 23, g: 0 };
+    // l'objet est juste sous le trou, hors d'atteinte d'en bas : on ne l'a qu'en tombant dedans, et alors il faut forcer la porte verte
+    S(h, x, 0, 25, 0); h.bulle(x + B8[0] * U, B8[1]); h.pilier(x + 6 * U, 0, 1.2, 1.5);    // bulle ; marche pour atteindre le bouton vert d'en bas
+    h.dalle(x + 6 * U, x + 8 * U, H8); const pl = h.fragile(x + 8 * U, H8, 6, { dt: 0.1 }); // début solide, puis plateforme fissurée (8 → 14)
+    h.fragile(x + 14 * U, H8, 3, { dt: 0.001, avance: 6 }); h.fragile(x + 17 * U, H8, 1, { dt: 0.1 }); h.dalle(x + 18 * U, x + 22 * U, H8); // trou qui s'ouvre devant (14 → 17)
+    PO(h, x, 20, H8, 8.5, H8, null, { duree: 1.4, attente: 1.5 });                          // porte du haut (bleue / minutée), bouton à 8,5
+    const pv = PO(h, x, 20, 0, null, null, H8 - 0.5, { attente: 1.5 }); BT(h, x, 8.5, H8 - 0.5, pv, { dessous: true, sur: pl[0].id }); // porte verte, bouton dessous au même endroit
+    h.objet(x + 15.5 * U, H8 - 0.6);                                                          // l'objet juste sous le trou
+    return { l: 25, g: 0 };
   } },
   { nom: "Interrupteurs en bulles", f(h, x) { // départ en hauteur, puis le vide : sauter sur une bulle et taper le 1er interrupteur au plafond (double saut),
     // retomber plus bas sur une 2e bulle, re-double saut pour le 2e interrupteur (plus bas), atterrir : la porte violette s'ouvre
