@@ -1,4 +1,4 @@
-// Set 15 — PORTES (PROPOSITIONS, pas encore dans le jeu) : portes fermées du haut jusqu'au sol, qu'un bouton ouvre ;
+// Set 15 — PORTES (dans le jeu depuis le 03/12/2026) : portes fermées du haut jusqu'au sol, qu'un bouton ouvre ;
 // sans bouton, on attend contre la porte (elle finit par s'ouvrir, mais on perd du temps).
 // Sortes de portes (options) : duree = minutée (ouverte n secondes après le bouton, puis se referme ; on peut rappuyer) ;
 // verrous = il faut appuyer sur tous ses boutons ; inverse = ouverte, mais son bouton (rouge) la ferme ; attente = secondes d'attente si fermée.
