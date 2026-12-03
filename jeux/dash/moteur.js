@@ -2081,7 +2081,7 @@
     if (j.trig["a" + o.id] != null) return true;
     if (o.inverse) return j.trig["f" + o.id] == null;
     if (j.trig[o.id] == null) return false;
-    return !o.duree || j.t - j.trig[o.id] < o.duree;
+    return !o.duree || j.t - j.trig[o.id] < o.duree || (j.x + U / 2 > o.x && j.x < o.x + o.w); // minutée : ne se referme pas sur le cube qui passe
   };
 
   // rectangles solides du moment pour ce joueur (pièges animés compris)
