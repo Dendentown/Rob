@@ -59,7 +59,7 @@ module.exports = [
   { nom: "Deux chemins", f(h, x) { // un mur qui avance jusqu'à une plateforme au niveau de son sommet (traversable par le bas, pas par le haut) ;
     // rester dessus jusqu'à la butée : on passe sur la plateforme puis le chemin du haut (deux piques) ;
     // ou, avant la butée, passer par-dessus et tomber dans l'ouverture jusqu'à l'objet en bas du grand mur, puis le remonter à travers la plateforme
-    S(h, x, 0, 3, 0); RA(h, x, 8, 6, 9, 1.5, 3.5, 4.5, 1.2);
+    S(h, x, 0, 1, 0); RA(h, x, 6, 6, 9, 1.5, 3.5, 6.5, 1.2); // départ plus à gauche : plus de temps pour monter et passer par-dessus
     h.traverse(x + 14 * U, x + 16.5 * U, 6); R(h, x, 16.5, -3, 10.5, 1.5); h.objet(x + 16 * U, -1.8); h.dalle(x + 14.5 * U, x + 16.5 * U, -2.5);
     S(h, x, 18, 33, 7.5); P(h, x, 25, 7.5); P(h, x, 29, 7.5);
     return { l: 33, g: 7.5 };
