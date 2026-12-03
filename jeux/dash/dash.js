@@ -1353,8 +1353,8 @@
   // ---------- Boucle ----------
   let avant = performance.now();
   let rangImage = 0, rafraich = 0;
-  // PAS FIXE (04/12/2026) : le jeu avance toujours par pas de 1/120 s, autant de pas qu'il faut pour rattraper le temps
-  // réellement écoulé (au plus 0,1 s) ; l'affichage montre le résultat. Mouvement régulier même si les images arrivent irrégulièrement.
+  // PAS FIXE (04/12/2026) : le jeu avance toujours par pas de 1/120 s (calcul régulier) ; le temps de jeu par image reste
+  // celui d'avant et des essais (au plus 25 ms par image), pour garder exactement la même vitesse.
   const PAS = 1 / 120; let reste = 0;
   const garder = (l, ok) => { let n = 0; for (let i = 0; i < l.length; i++) if (ok(l[i])) l[n++] = l[i]; l.length = n; return l; }; // filtre sur place (pas de nouveau tableau)
   function simuler(dt) {
@@ -1371,11 +1371,11 @@
   function boucle(t) {
     const brut = Math.max(0, (t - avant) / 1000); avant = t;
     if (!leger && etat === "jeu" && brut < 0.5) { lentCumul = Math.max(0, lentCumul + (brut > 1 / 45 ? brut : -brut / 2)); if (lentCumul > 1.5) leger = true; } // ~1,5 s d'images lentes (moins de 45 par seconde) : mode léger
-    const dt = Math.min(0.1, brut);
-    reste = Math.min(reste + dt, 0.1);
+    const dt = Math.min(0.025, brut); // comme avant (et comme dans les essais) : au plus 25 ms de jeu par image — c'est la vitesse sur laquelle les sets sont réglés
+    reste += dt;
     while (reste >= PAS) { reste -= PAS; simuler(PAS); }
     if (mode === "course" && jeuType === "bots" && (etat === "jeu" || etat === "arrive")) {
-      majBots(Math.min(0.025, dt), (rangImage = (rangImage + 1) % 2));
+      majBots(dt, (rangImage = (rangImage + 1) % 2));
       if (etat === "arrive" && (rafraich -= dt) <= 0) { rafraich = 0.5; afficherResultats(); }
     }
     particules.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 900 * dt; p.t -= dt; });
