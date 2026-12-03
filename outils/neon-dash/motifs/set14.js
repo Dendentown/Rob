@@ -18,7 +18,7 @@ module.exports = [
     h.pilier(x + 19 * U, 0.5, 3, 7); h.pilier(x + 26 * U, 0.5, 4.5, 6);                               // deux grandes marches (3,5 puis 5)
     S(h, x, 12, 35, -2.5); h.objet(x + 17.5 * U, -1.4);
     h.tapis(x + 21 * U, x + 31 * U, -2.5, 1);                                                          // sous les marches : tapis accélérateur
-    A(h, x, 32, 1.3, 3, 3.8, 3, 1, { traverse: true });                                               // ascenseur du bout : de -2,5 à 5,1
+    A(h, x, 32, 1.3, 3, 3.8, 3, Math.PI / 2, { traverse: true, sync: true, dist: -1.5 * U });     // ascenseur du bout : attend en bas (-2,5), monte à 5,1 dès qu'on est dessus
     S(h, x, 35, 40, 5);
     return { l: 40, g: 5 };
   } },
