@@ -21,8 +21,8 @@ module.exports = [
     return { l: 32, g: 3 };
   } },
   { nom: "Mur qui bouge", f(h, x) { // dans le vide, un mur monte et descend : s'y coller, grimper, sauter de son sommet vers la plateforme
-    S(h, x, 0, 3, 0); RM(h, x, 5.5, 2, 9, 2, 1.8, 2.6, 0); S(h, x, 11, 16, 3);
-    return { l: 16, g: 3 };
+    S(h, x, 0, 3, 0); RM(h, x, 8.5, 3, 10, 2, 1.8, 2.6, 0); S(h, x, 14, 19, 3); // bord loin : on arrive sur la paroi
+    return { l: 19, g: 3 };
   } },
   { nom: "Deux murs qui bougent", f(h, x) { // deux murs mobiles en décalé au-dessus du vide : de l'un à l'autre
     S(h, x, 0, 3, 0); RM(h, x, 8, 2, 9, 1.5, 1.5, 2.4, 0); RM(h, x, 16, 4, 9, 1.5, 1.5, 2.4, Math.PI); S(h, x, 21, 26, 3); h.objet(x + 12.5 * U, 5); // bord loin : on arrive sur la paroi du 1er mur ; objet entre les deux murs
