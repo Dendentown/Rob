@@ -671,7 +671,8 @@
       sombre: (x1, x2) => m.sombres.push({ id: id(), x: X(x1), w: W(x2 - x1) }), // zone sombre (set 10)
       // éboulement (set 12) : bloc qui tombe du plafond (dessous au niveau gHaut) jusqu'au niveau gFin ; dalles fragiles ; plateforme mobile
       tombant: (x, gHaut, gFin, w, h, o) => m.tombants.push(Object.assign({ id: id(), x: X(x), y0: Y(gHaut), yFin: Y(gFin) - (h || 1) * U, w: (w || 1) * U, h: (h || 1) * U }, o || {})),
-      fragile: (x, g, w, o) => { const l = [], vg = o && o.dt ? id() : null; for (let i = 0; i < (w || 1); i++) { const f = Object.assign({ id: id(), x: X(x) + i * U, y: Y(g), w: U, h: 0.4 * U }, o || {}); if (vg != null) Object.assign(f, { vague: vg, k: o.inverse ? (w || 1) - 1 - i : i, debut: X(x) - (o.avance || 0) * U }); m.fragiles.push(f); l.push(f); } return l; }, // o.dt : s'effondre en vague (une case toutes les dt s)
+      // o.cree (set 16) : la dalle se crée case par case (toutes les cdt s) quand on arrive à cree blocs avant ; o.solide : ne cède pas
+      fragile: (x, g, w, o) => { const l = [], vg = o && o.dt ? id() : null, cg = o && o.cree != null ? id() : null; for (let i = 0; i < (w || 1); i++) { const f = Object.assign({ id: id(), x: X(x) + i * U, y: Y(g), w: U, h: 0.4 * U }, o || {}); if (vg != null) Object.assign(f, { vague: vg, k: o.inverse ? (w || 1) - 1 - i : i, debut: X(x) - (o.avance || 0) * U }); if (cg != null) Object.assign(f, { cg, ck: i, cx: X(x) - o.cree * U, cdt: o.cdt || 0.08 }); m.fragiles.push(f); l.push(f); } return l; }, // o.dt : s'effondre en vague (une case toutes les dt s)
       mobile: (x, g, w, amp, P, ph, o) => m.mobiles.push(Object.assign({ id: id(), x: X(x), w: (w || 3) * U, h: 0.5 * U, yc: Y(g), amp: (amp || 1.5) * U, P: P || 2.2, ph: ph || 0 }, o || {})), // o.traverse : on la traverse par le bas (ascenseur qui redescend sans écraser)
       // porte laser verticale (niveaux g1 → g2) et laser horizontal (niveau g) : clignotent (P, ph), options o (toujours, suit, seuil, repousse)
       laser: (x, g1, g2, P, ph, o) => m.lasers.push(Object.assign({ id: id(), x: X(x) + 12, w: 6, y1: Y(g2), y2: Y(g1), P: P || 1.4, ph: ph || 0 }, o || {})),
@@ -2117,7 +2118,7 @@
     Object.assign(j, { x: r.x + 2, y: r.mode === "vaisseau" ? r.yv : r.inv ? MIROIR - yDe(r.g) : yDe(r.g) - U, mode: r.mode || "cube",
       vy: 0, v: 0, sol: r.mode !== "vaisseau", rot: 0, tenu: false, croc: null, recul: 0, elanT: 0, tirage: null, grav: r.inv ? -1 : 1,
       charge: false, rebonds: 0, tapis: 0, trig: {}, attente: {}, bulles: [], vites: [], lazY: {} });
-    for (const k in j) if (/^vg\d/.test(k)) delete j[k]; // les vagues d'effondrement repartent de zéro : les dalles se reconstruisent après une chute
+    for (const k in j) if (/^(vg|cr)\d/.test(k)) delete j[k]; // les vagues d'effondrement repartent de zéro : les dalles se reconstruisent après une chute
   }
 
   // circuit en plusieurs tours : la vitesse dépend de la position DANS le tour (chaque tour se joue pareil)
@@ -2158,6 +2159,7 @@
     const th = o.amp * Math.sin((2 * Math.PI * t) / o.P + o.ph);
     return { x: o.x + o.L * Math.sin(th), y: o.py + (o.inv ? -1 : 1) * o.L * Math.cos(th) };
   }
+  const creee = (o, j) => o.cg == null || (j["cr" + o.cg] != null && j.t >= j["cr" + o.cg] + o.ck * o.cdt); // dalle qui se crée (set 16)
   const fragileTombe = (o, j) => j.trig[o.id] != null && j.t - j.trig[o.id] > FRAGILE_DELAI;
   // porte ouverte ? (set 15) « a » : ouverte pour de bon après l'attente ; inverse : ouverte tant que sa dalle rouge n'a pas été pressée ;
   // duree : minutée (ouverte duree s après le bouton) ; sinon : ouverte dès le bouton
@@ -2172,8 +2174,8 @@
   function rectsDuMoment(m, j) {
     const l = m.rects.slice();
     m.tombants.forEach((o) => { if (!o.detruit) l.push({ x: o.x, y: yTombant(o, j), w: o.w, h: o.h, type: "tombant", src: o }); });
-    m.mobiles.forEach((o) => l.push({ x: o.x, y: yMobile(o, tPiege(o, j)), w: o.w, h: o.h, type: o.rebond ? "rebond" : "mobile", src: o, traverse: o.traverse, inv: o.inv }));
-    m.fragiles.forEach((o) => { if (!fragileTombe(o, j)) l.push({ x: o.x, y: o.y, w: o.w, h: o.h, type: "fragile", src: o }); });
+    m.mobiles.forEach((o) => l.push({ x: o.x + (o.vx ? Math.min(o.course, o.vx * tPiege(o, j)) : 0), y: yMobile(o, tPiege(o, j)), w: o.w, h: o.h, type: o.rebond ? "rebond" : "mobile", src: o, traverse: o.traverse, inv: o.inv }));
+    m.fragiles.forEach((o) => { if (!fragileTombe(o, j) && creee(o, j)) l.push({ x: o.x, y: o.y, w: o.w, h: o.h, type: "fragile", src: o }); });
     m.portes.forEach((o) => { if (!o.detruit && !porteOuverte(o, j)) l.push({ x: o.x, y: o.y, w: o.w, h: o.h, type: "porte", src: o }); });
     m.vertes.forEach((o) => { if (o.fermee && !o.detruit && j.x + U <= o.x + 6) l.push({ x: o.x, y: o.y, w: o.w, h: o.h, type: "porte", src: o }); });
     return l;
@@ -2286,8 +2288,8 @@
       } else {
         // de côté : on est bloqué contre (ou, repoussé en arrière, contre ce qui est derrière)
         if (j.recul > 0 && xa >= r.x + r.w - 3) { j.x = r.x + r.w - 1; j.recul = 0; continue; }
-        j.x = Math.min(j.x, r.x - U + 1); j.v = 0; contreMur = true;
-        if (r.type === "rebond" && !vaisseau && appui && !j.sol && j.rebonds < 4 && j.vy * s > -250) {
+        j.x = Math.min(j.x, r.x - U + 1); j.v = r.src && r.src.vx && r.src.vx * tPiege(r.src, j) < r.src.course ? r.src.vx + 60 : 0; contreMur = true; // mur qui avance (set 16) : il nous emporte
+        if (r.type === "rebond" && !vaisseau && appui && !j.sol && (j.rebonds < 4 || (r.src && r.src.vx)) && j.vy * s > -250) { // mur qui avance : rebonds sans limite (on reste dessus)
           j.vy = SAUT_V * s; j.tenu = true; j.rebonds++; ev.push("rebond");
         }
         if (!ev.includes("bloque")) ev.push("bloque");
@@ -2314,6 +2316,8 @@
     if (j.sol) { j.rebonds = 0; j.charge = false; }
     // dalles fragiles : elles cèdent peu après qu'on a marché dessus
     for (const o of m.fragiles) {
+      if (o.cg != null && j["cr" + o.cg] == null && j.x + U > o.cx) j["cr" + o.cg] = j.t; // dalle qui se crée
+      if (o.solide || !creee(o, j)) continue;
       if (o.vague != null && j.trig[o.id] == null) { // vague (set 12) : le pont s'effondre case par case à son rythme, dès que le joueur y arrive
         const kv = "vg" + o.vague;
         if (j[kv] == null && j.x + U > o.debut) j[kv] = j.t;
@@ -2566,7 +2570,7 @@
   }
 
   const API = { U, SOL, H, X_CUBE, G, SAUT, SAUT_V, SAUT_TREMPLIN, SAUT_COUPE, vitesseBase, creerCircuit, vitesseJoueur, vitesseCroisiere, yDe, mulberry32, creerMonde, etendre, nettoyer, nouveauJoueur, copier, reprise, placer, MIROIR, accrocher, tirer, etape, laser, finRayon, solSous, MORCEAUX, LISTES, reglerDouble: (dx, h) => { DX_DOUBLE = dx; H_DOUBLE = h; },
-    retourner, mondeTemp, yTombant, yMobile, yScie, xScie, tPiege, SETS, TAMPONS, laserActif, laserHActif, etatSuiveur, posPendule, posChasse, fragileTombe, porteOuverte };
+    retourner, mondeTemp, creee, yTombant, yMobile, yScie, xScie, tPiege, SETS, TAMPONS, laserActif, laserHActif, etatSuiveur, posPendule, posChasse, fragileTombe, porteOuverte };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else racine.DashMoteur = API;
 })(typeof window !== "undefined" ? window : globalThis);

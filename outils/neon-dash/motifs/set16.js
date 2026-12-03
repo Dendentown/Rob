@@ -4,7 +4,9 @@
 // 1 : la situation hors set « mur-rebond » ; 2 à 10 : enchaînements de montées.
 const U = 30;
 const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
+const P = (h, x, i, g) => h.pique(x + i * U, g);
 const R = (h, x, a, gb, n, w) => h.rebond(x + a * U, gb, n, w || 2); // mur à rebond en a, posé au niveau gb, haut de n
+const RA = (h, x, a, gHaut, n, w, vx, course, dist) => h.mobile(x + a * U, gHaut, w || 1.5, 1e-6, 1, 0, { rebond: true, h: n * U, vx: vx * U, course: course * U, sync: true, dist: dist * U }); // mur qui avance vers la droite (vx blocs/s sur course blocs), part quand on arrive à dist blocs
 const RM = (h, x, a, gHaut, n, w, amp, per, ph) => h.mobile(x + a * U, gHaut, w || 2, amp, per, ph, { rebond: true, h: n * U }); // mur qui monte et descend (sommet autour de gHaut, ±amp)
 module.exports = [
   { nom: "Tapis, scie et mur", f(h, x) { // en bas, un tapis accélérateur et une scie à moitié dans le sol qui va et vient ; au milieu du tapis,
@@ -39,17 +41,23 @@ module.exports = [
     S(h, x, 0, 3, 0); R(h, x, 8, -3, 10, 1.5); h.objet(x + 11.5 * U, 5.8); R(h, x, 14, -3, 7, 1.5); S(h, x, 16, 22, 2);
     return { l: 22, g: 2 };
   } },
-  { nom: "Tour", f(h, x) { // quatre petits murs en escalier dans le vide : monter, sauter, monter, sauter… sans retoucher le sol
-    S(h, x, 0, 3, 0); [[5, -3, 4], [9, -3, 6], [13, -3, 8], [17, -3, 10]].forEach(([a, gb, n]) => R(h, x, a, gb, n, 1.5));
-    S(h, x, 21, 26, 0); h.objet(x + 18 * U, 8);
-    return { l: 26, g: 0 };
+  { nom: "Mur qui avance", f(h, x) { // sauter sur la paroi d'un mur qui avance au-dessus du vide ; il nous emporte vers une plateforme haute :
+    // rebondir pour rester dessus sans passer par-dessus trop tôt (sinon on tombe), et au bout, monter sur la plateforme
+    S(h, x, 0, 3, 0); RA(h, x, 8, 6, 9, 1.5, 3.5, 9, 1.2); S(h, x, 18.5, 25, 6);
+    return { l: 25, g: 6 };
   } },
-  { nom: "Murs et scie", f(h, x) { // deux murs dans le vide ; entre les deux, une scie monte et descend : sauter au bon moment
-    S(h, x, 0, 3, 0); R(h, x, 5, -3, 7, 1.5); h.scie(x + 9 * U, 4, 1.8, 2.2, 0); R(h, x, 11, -3, 8, 1.5); S(h, x, 15, 20, 3); h.objet(x + 9 * U, 7.5);
-    return { l: 20, g: 3 };
+  { nom: "Plateforme qui se crée", f(h, x) { // un mur suspendu avance au-dessus du vide ; sous nous, une plateforme se crée : lâcher pour descendre dessus,
+    // un bout fissuré cède (petit saut), puis un saut pour l'objet
+    S(h, x, 0, 3, 0); RA(h, x, 8, 8, 6.5, 1.5, 3.5, 6, 1.2);
+    h.fragile(x + 6 * U, 0, 10, { cree: -3, cdt: 0.12, solide: true }); h.fragile(x + 16 * U, 0, 2, { cree: 7, cdt: 0.12 }); h.fragile(x + 18 * U, 0, 6, { cree: 9, cdt: 0.12, solide: true }); // la plateforme se crée quand le mur nous a amenés en 9
+    h.objet(x + 21 * U, 2.6); S(h, x, 24, 28, 0);
+    return { l: 28, g: 0 };
   } },
-  { nom: "Murs en zigzag", f(h, x) { // trois murs qui sortent du vide : grimper, se laisser tomber vers le suivant, s'y coller, regrimper
-    S(h, x, 0, 3, 0); R(h, x, 5, -3, 6, 2); R(h, x, 10, -3, 8, 2); R(h, x, 15, -3, 7, 2); S(h, x, 19, 23, 0); h.objet(x + 11 * U, 6.4);
-    return { l: 23, g: 0 };
+  { nom: "Deux chemins", f(h, x) { // un mur suspendu qui avance ; en haut, grimper dessus et rejoindre un chemin fixe (deux piques) ;
+    // en bas, lâcher sur des dalles qui s'écroulent, l'objet au bout, et un mur pour remonter sur le chemin du haut
+    S(h, x, 0, 3, 0); RA(h, x, 8, 6, 4.5, 1.5, 3.5, 8, 1.2);
+    h.dalle(x + 17.5 * U, x + 21 * U, 6); h.fragile(x + 11 * U, 0, 5); h.fragile(x + 17 * U, 0, 5); h.objet(x + 19.5 * U, 0.6); // en bas : loin du bord, on n'y arrive qu'en lâchant le mur
+    R(h, x, 22, 0, 6.5, 1.5); S(h, x, 23.5, 32, 6.5); P(h, x, 26, 6.5); P(h, x, 29, 6.5);
+    return { l: 32, g: 6.5 };
   } },
 ];
