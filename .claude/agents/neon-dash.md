@@ -53,6 +53,7 @@ Denis visualise les motifs sur des **artefacts** (pages claude.ai) : une page pa
 | Set 14 | 7f614739-2879-47bd-ab3e-655e8abdffd2 | https://claude.ai/artifact/GjJnVT5NPgCr8C4QFUeUjB |
 | Set 15 | f6003b4c-eeb0-4045-8a8d-b47f7ce2aa16 | https://claude.ai/artifact/XNt39VUG18f3nvVrEczK5o |
 | Set 16 | 905e027f-49d0-4b18-acde-2f24cc5f2b5e | https://claude.ai/artifact/JpyJL36JoQjyARVKG7oK2m |
+| Set tampon (`motifs/set17.js`) | e4e77b2e-4958-45e9-a033-1faf01a2aba8 | https://claude.ai/artifact/VGS4KxAndT2g7UpkCjNHwd |
 
 - Générer : `node outils/neon-dash/schemas/motifs.js <dossier> [set]` → `<dossier>/setK/` (10 SVG + `index.html`) ; `node outils/neon-dash/schemas/situations.js <dossier>` → SVG + `index.html` des situations hors sets (liste `groupes` à tenir à jour). Publier tous les fichiers du dossier (`as` = nom du fichier).
 
@@ -74,6 +75,7 @@ Denis visualise les motifs sur des **artefacts** (pages claude.ai) : une page pa
 | Set 14 (ascenseurs, dans le jeu) | 0bf86e67-bf35-4b48-8a41-5789b8005811 | https://claude.ai/artifact/2UjXpAJGbKMF7BxfWKuNfa |
 | Set 15 (portes, dans le jeu) | b4952c8a-813d-4641-941e-3cd14246d9c5 | https://claude.ai/artifact/PJMFVJiMfzMso2zmGjEBpp |
 | Set 16 (murs à rebond, dans le jeu) | 49c07ff6-f8d7-4086-bb3a-0496bdf6da79 | https://claude.ai/artifact/A7De5v8r1rGpMqXLVdWAvk |
+| Set tampon (sans numéro, en propositions) | 5638ee89-3e4a-43aa-bb1e-ee3235d411de | https://claude.ai/artifact/BeXsbCpev73XiRazHwmmxy |
 | Situations hors sets | 81f615b4-1313-4c2e-b86a-219e7184ccef | https://claude.ai/artifact/H3o3qhSUpaBRjhQXmuyNeS |
 
 ## Fin de tâche
