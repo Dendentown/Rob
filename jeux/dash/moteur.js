@@ -188,7 +188,7 @@
     { nom: "descente", min: 0, poids: 2, possible: (g) => g > 0, f(m, x, g, a) {
       const dg = 1 + ((a() * g) | 0);
       sol(m, x, x + 3 * U, g); sol(m, x + 3 * U, x + 8 * U, g - dg);
-      if (a() < 0.5) pique(m, x + 6 * U, yDe(g - dg));
+      a(); // (03/12/2026 : plus de petit pique dans la descente)
       return { l: 8, g: g - dg };
     } },
     { nom: "trou", min: 60, poids: 3, f(m, x, g, a) {
@@ -2020,7 +2020,7 @@
     ];
   })());
   // zones tampon (passages simples qui temporisent entre les motifs) et situations spéciales gardées
-  const TAMPONS = ["montee", "descente", "multi-trous", "slalom"];
+  const TAMPONS = ["montee", "descente", "multi-trous"]; // (slalom retiré le 03/12/2026)
   const SITUATIONS = []; // (mur-rebond → set 16, anneau retiré le 03/12/2026, portes → set 15, souterrain → set 9, zones sombres → set 10, lasers et tremplin → set 11, éboulement → set 12, effondrement → set 13, ascenseurs → set 14, deux-voies → set 7, pendules → set 1)
   let infosFaites = false;
   function infosMotifs() { // hauteur de chaque motif, et s'il peut servir dans une partie à l'envers
