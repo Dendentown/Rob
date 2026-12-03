@@ -10,7 +10,7 @@ const P = (h, x, i, g) => h.pique(x + i * U, g);
 const PO = (h, x, a, g, xb, gb, gHaut, o) => h.porte(x + a * U, g, xb == null ? null : x + xb * U, gb, gHaut, o); // porte en a (de gHaut, sinon du haut, jusqu'au sol g) ; bouton en xb (niveau gb)
 const PLAF7 = 6.0, OBJ7 = 5.1; // 7 : plafond à plaques rouges (un petit saut passe dessous, un grand le touche), objet collé dessous
 const B9 = [9, 3.4, 12.8, 1.3], I9 = [0, 5.9, 0, 3.2], SOL9 = 16.5; // 9 : bulles (x, niveau) et interrupteurs au plafond (x, niveau), sol d'arrivée
-const B8 = [3.3, 2.2], H8 = 5.2, BB8 = [16.3, 4.2]; // 8 : bulle vers la plateforme du haut, hauteur de la plateforme (l'objet est hors d'atteinte d'en bas)
+const B8 = [3.3, 2.2], H8 = 5.2, BB8 = [13, 7.8]; // 8 : bulle vers la plateforme du haut, hauteur de la plateforme (l'objet est hors d'atteinte d'en bas)
 const DUREE10 = 1.95; // 10 : en bas (tapis) ~1,4 s ; en haut parfait ~1,85 s (passe) ; en haut en touchant un pique ~2,03 s (trop tard)
 const DUREE3 = 1.5; // porte minutée du 3 : en sautant les 3 piques on arrive à temps ; se cogner à un pique fait arriver trop tard
 const BT = (h, x, a, g, p, o) => h.bouton(x + a * U, g, p, o);
@@ -61,7 +61,7 @@ module.exports = [
     h.fragile(x + 14 * U, H8, 3, { dt: 0.001, avance: 6 }); h.fragile(x + 17 * U, H8, 1, { dt: 0.1 }); h.dalle(x + 18 * U, x + 22 * U, H8); // trou qui s'ouvre devant (14 → 17)
     PO(h, x, 20, H8, 8.5, H8, null, { attente: 1.5 });                                       // porte du haut (verte), bouton à 8,5
     const pv = PO(h, x, 20, 0, null, null, H8 - 0.5, { attente: 1.5 }); BT(h, x, 8.5, H8 - 0.5, pv, { dessous: true, sur: pl[0].id }); // porte verte, bouton dessous au même endroit
-    h.objet(x + 15.5 * U, H8 - 0.6); h.bulle(x + BB8[0] * U, BB8[1]);                         // l'objet juste sous le trou ; une bulle pour remonter
+    h.objet(x + 15.5 * U, H8 - 0.6); h.bulle(x + BB8[0] * U, BB8[1]);                         // l'objet juste sous le trou ; une bulle en hauteur avant le trou : la prendre, garder son double saut, tomber sur l'objet, puis remonter
     return { l: 25, g: 0 };
   } },
   { nom: "Interrupteurs en bulles", f(h, x) { // départ en hauteur, puis le vide : sauter sur une bulle et taper le 1er interrupteur au plafond (double saut),
