@@ -2334,6 +2334,7 @@
       if (Math.abs(j.x + U / 2 - o.x) < U * 1.4 && Math.abs(j.y + U / 2 - o.y) < U * 1.4) { j.bulles.push(o.id); j.charge = true; ev.push("bulle-prise"); }
     }
     for (const o of m.boutons) {
+      if (o.sur != null && j.trig[o.sur] != null && j.t - j.trig[o.sur] > FRAGILE_DELAI) continue; // bouton posé sur une dalle fissurée : il part avec elle
       const touche = j.x + U > o.x && j.x < o.x + o.w && (o.dessous ? Math.abs(j.y - o.y) < 6 : j.y + U > o.y - 10 && j.y < o.y); // dessous : coup de tête
       if (!touche) continue;
       const p = m.portes.find((q) => q.id === o.porte); if (!p) continue;

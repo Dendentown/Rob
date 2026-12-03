@@ -1171,7 +1171,7 @@
       if (!ouv && att > 0) { ctx.fillStyle = "#ffe14d"; ctx.fillRect(X - 6, o.y + o.h - 30 - (att / lim) * 120, 3, (att / lim) * 120); } // jauge d'attente
     });
     monde.boutons.forEach((o) => {
-      if (!visible(o)) return;
+      if (!visible(o) || (o.sur != null && j.trig[o.sur] != null && j.t - j.trig[o.sur] > 0.3)) return; // parti avec sa dalle
       const p = monde.portes.find((q) => q.id === o.porte) || {}, X = versEcran(o.x);
       const c = p.inverse ? "#ff3355" : p.duree ? "#19f0ff" : p.verrous ? "#b06bff" : "#3dff7a";
       const on = p.inverse ? j.trig["f" + p.id] != null : p.verrous ? j.trig["b" + o.id] != null : M.porteOuverte(p, j);
