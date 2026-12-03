@@ -2069,6 +2069,7 @@
   })();
   // zones tampon (passages simples qui temporisent entre les motifs) et situations spéciales gardées
   const TAMPONS = []; // (03/12/2026 : les zones tampon viennent du SET_TAMPON, placées tous les 333 blocs ; slalom retiré)
+  const ENVERS_MILIEU = 4; // à la sortie de l'envers : plafond au niveau 5, sol au niveau 4 → le cube est au milieu de l'écran
   const TAMPON_TOUS = 333, TAMPON_AVANCE = 40; // un passage du set tampon juste avant chaque 333e bloc (dès qu'on est à moins de 40 blocs)
   const SITUATIONS = []; // (mur-rebond → set 16, anneau retiré le 03/12/2026, portes → set 15, souterrain → set 9, zones sombres → set 10, lasers et tremplin → set 11, éboulement → set 12, effondrement → set 13, ascenseurs → set 14, deux-voies → set 7, pendules → set 1)
   let infosFaites = false;
@@ -2186,14 +2187,20 @@
       const v = vitesseBase(m.xGen);
       const ecart = Math.max(0.12 * v, (2.5 - d / 1000) * U) + m.alea() * 1.2 * U;
       if (envers) {
-        if (m.xGen >= m.enversFin) {
+        if (m.xGen >= m.enversFin && m.g !== ENVERS_MILIEU) {
+          // avant la sortie (04/12/2026) : on ramène le plafond au milieu de l'écran, marche par marche (un bloc à la fois)
+          const ng = m.g + Math.sign(ENVERS_MILIEU - m.g);
+          m.reperes.push({ x: m.xGen, g: ng, nom: "vers le milieu", inv: true });
+          solHaut(m, m.xGen, m.xGen + 4 * U, ng); m.g = ng; m.xGen += 4 * U;
+        } else if (m.xGen >= m.enversFin) {
           m.envers = 0;
-          // sortie : un portail remet à l'endroit, on retombe sur un sol normal
+          // sortie : le cube est au milieu de l'écran (sous le plafond au niveau 5) ; le portail le remet à l'endroit
+          // et le sol (niveau 4) commence juste là : il ne tombe pas, il reste au milieu ; puis un petit plat au milieu
           m.reperes.push({ x: m.xGen, g: m.g, nom: "sortie", inv: true });
-          solHaut(m, m.xGen, m.xGen + 5 * U, m.g);
+          solHaut(m, m.xGen, m.xGen + 2 * U, m.g);
           m.portails.push({ id: m.id++, x: m.xGen + 2 * U, haut: MIROIR - yDe(m.g), bas: yDe(m.g), grav: 1 });
-          sol(m, m.xGen, m.xGen + 9 * U, m.g);
-          m.xGen += 9 * U;
+          sol(m, m.xGen + 2 * U, m.xGen + 12 * U, m.g);
+          m.xGen += 12 * U;
           m.reperes.push({ x: m.xGen, g: m.g, nom: "plat" });
           sol(m, m.xGen, m.xGen + ecart, m.g);
         } else {
