@@ -73,12 +73,12 @@ module.exports = [
     return { l: 29, g: 0 };
   } },
   { nom: "Course minutée", f(h, x) { // le bouton ouvre la porte cyan pour peu de temps ; deux chemins : en bas, facile, un tapis accélérateur fait arriver à temps ;
-    // en haut, plus dur (bulles, plateformes, scies) avec l'objet au bout, mais sans tapis : on arrive après la fin du minuteur et il faut attendre
+    // en haut, plus dur (bulles, plateformes, piques) avec l'objet au bout, mais sans tapis : on arrive après la fin du minuteur et il faut attendre
     S(h, x, 0, 28, 0); h.pilier(x + 1.5 * U, 0, 1, 2);
     PO(h, x, 23, 0, 2, 1, null, { duree: DUREE10, attente: 1.5 });
     h.tapis(x + 5 * U, x + 19 * U, 0, 1);                                                                   // en bas : tapis accélérateur
-    h.bulle(x + 4.5 * U, 2.2); h.dalle(x + 6 * U, x + 10 * U, 3.2); h.scie(x + 8 * U, 3.75, 0, 2);          // en haut : bulle, plateforme et sa scie
-    h.bulle(x + 11.5 * U, 4.6); h.dalle(x + 13 * U, x + 19 * U, 4.6); h.scie(x + 16.5 * U, 5.15, 0, 2);       // bulle, plateforme plus haute et sa scie
+    h.bulle(x + 4.5 * U, 2.2); h.dalle(x + 6 * U, x + 10 * U, 3.2); P(h, x, 8, 3.2);                         // en haut : bulle, plateforme et son pique
+    h.bulle(x + 11.5 * U, 4.6); h.dalle(x + 13 * U, x + 19 * U, 4.6); P(h, x, 16.5, 4.6);       // bulle, plateforme plus haute et sa scie
     h.objet(x + 20 * U, 6);                                                                                // l'objet au bout
     return { l: 28, g: 0 };
   } },
