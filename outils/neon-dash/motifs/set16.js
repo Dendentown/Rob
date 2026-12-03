@@ -11,8 +11,8 @@ module.exports = [
     S(h, x, 0, 13, 0); R(h, x, 5, 0, 6); h.objet(x + 6 * U, 7.5);
     return { l: 13, g: 0 };
   } },
-  { nom: "Deux murs dans le vide", f(h, x) { // monter le premier, sauter, se coller au second plus haut et le monter
-    S(h, x, 0, 3, 0); R(h, x, 5, -3, 6, 1.5); R(h, x, 10, -3, 9, 1.5); S(h, x, 14, 20, 3); h.objet(x + 10.7 * U, 7);
+  { nom: "Mur dans le vide", f(h, x) { // sauter au-dessus du vide, se coller au mur et le monter
+    S(h, x, 0, 3, 0); R(h, x, 10, -3, 9, 1.5); S(h, x, 14, 20, 3); h.objet(x + 10.7 * U, 7);
     return { l: 20, g: 3 };
   } },
   { nom: "Escalier de murs", f(h, x) { // trois murs d'affilée, chacun posé sur le précédent : monter, avancer, remonter, remonter ; l'objet tout en haut
@@ -27,8 +27,9 @@ module.exports = [
     S(h, x, 0, 3, 0); RM(h, x, 5, 2, 9, 1.5, 1.5, 2.4, 0); RM(h, x, 10, 4, 9, 1.5, 1.5, 2.4, Math.PI); S(h, x, 15, 20, 3); h.objet(x + 13 * U, 7.6);
     return { l: 20, g: 3 };
   } },
-  { nom: "Mur, bulle, mur", f(h, x) { // monter un petit mur, sauter vers une bulle au-dessus du vide, double saut jusqu'au grand mur d'en face, le monter
-    S(h, x, 0, 3, 0); R(h, x, 4, -3, 6, 1.5); h.bulle(x + 8 * U, 3.6); R(h, x, 11, -3, 10, 1.5); S(h, x, 14, 20, 3); h.objet(x + 8 * U, 1.8);
+  { nom: "Petit mur, grand mur", f(h, x) { // monter un petit mur, sauter jusqu'au grand mur d'en face et le monter ; l'objet est collé en bas du grand mur :
+    // se laisser glisser jusqu'à lui avant de grimper
+    S(h, x, 0, 3, 0); R(h, x, 4, -3, 6, 1.5); R(h, x, 11, -3, 8, 1.5); S(h, x, 14, 20, 3); h.objet(x + 10.5 * U, 0.3);
     return { l: 20, g: 3 };
   } },
   { nom: "Grand saut", f(h, x) { // un haut mur, un grand vide, un mur plus bas en face : sauter du sommet, attraper l'objet au milieu, se coller en face
