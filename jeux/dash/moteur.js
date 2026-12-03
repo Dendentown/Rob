@@ -2075,7 +2075,14 @@
     return { x: o.x + o.L * Math.sin(th), y: o.py + (o.inv ? -1 : 1) * o.L * Math.cos(th) };
   }
   const fragileTombe = (o, j) => j.trig[o.id] != null && j.t - j.trig[o.id] > FRAGILE_DELAI;
-  const porteOuverte = (o, j) => j.trig[o.id] != null;
+  // porte ouverte ? (set 15) « a » : ouverte pour de bon après l'attente ; inverse : ouverte tant que sa dalle rouge n'a pas été pressée ;
+  // duree : minutée (ouverte duree s après le bouton) ; sinon : ouverte dès le bouton
+  const porteOuverte = (o, j) => {
+    if (j.trig["a" + o.id] != null) return true;
+    if (o.inverse) return j.trig["f" + o.id] == null;
+    if (j.trig[o.id] == null) return false;
+    return !o.duree || j.t - j.trig[o.id] < o.duree;
+  };
 
   // rectangles solides du moment pour ce joueur (pièges animés compris)
   function rectsDuMoment(m, j) {
@@ -2204,10 +2211,10 @@
     }
     // porte fermée : le temps passé collé contre elle compte, et elle s'ouvre vite (on repart aussitôt à pleine vitesse)
     for (const o of m.portes) {
-      if (o.detruit || j.trig[o.id] != null) continue;
+      if (o.detruit || porteOuverte(o, j)) continue;
       if (j.x + U >= o.x - 4 && j.x < o.x && j.y + U > o.y && j.y < o.y + o.h) {
         j.attente[o.id] = (j.attente[o.id] || 0) + dt;
-        if (j.attente[o.id] > PORTE_ATTENTE) { j.trig[o.id] = j.t; j.v = vitesseCroisiere(j); ev.push("porte"); }
+        if (j.attente[o.id] > (o.attente != null ? o.attente : PORTE_ATTENTE)) { j.trig["a" + o.id] = j.t; if (j.trig[o.id] == null) j.trig[o.id] = j.t; j.v = vitesseCroisiere(j); ev.push("porte"); }
       }
     }
     // portes vertes : le moteur ne les modifie pas (les simulations des bots non plus) ; il signale au jeu
@@ -2327,8 +2334,16 @@
       if (Math.abs(j.x + U / 2 - o.x) < U * 1.4 && Math.abs(j.y + U / 2 - o.y) < U * 1.4) { j.bulles.push(o.id); j.charge = true; ev.push("bulle-prise"); }
     }
     for (const o of m.boutons) {
-      if (j.trig[o.porte] != null) continue;
-      if (j.x + U > o.x && j.x < o.x + o.w && j.y + U > o.y - 10 && j.y < o.y) { j.trig[o.porte] = j.t; ev.push("porte"); }
+      const touche = j.x + U > o.x && j.x < o.x + o.w && (o.dessous ? Math.abs(j.y - o.y) < 6 : j.y + U > o.y - 10 && j.y < o.y); // dessous : coup de tête
+      if (!touche) continue;
+      const p = m.portes.find((q) => q.id === o.porte); if (!p) continue;
+      if (p.inverse) { if (j.trig["f" + p.id] == null) { j.trig["f" + p.id] = j.t; ev.push("porteRouge"); } continue; } // dalle rouge : ferme la porte
+      if (p.verrous) { // il faut tous les boutons de la porte
+        if (j.trig["b" + o.id] == null) { j.trig["b" + o.id] = j.t; ev.push("porte"); }
+        if (j.trig[p.id] == null && m.boutons.every((b) => b.porte !== p.id || j.trig["b" + b.id] != null)) j.trig[p.id] = j.t;
+        continue;
+      }
+      if (!porteOuverte(p, j) || (p.duree && j.t - j.trig[p.id] > 0.2)) { if (!porteOuverte(p, j)) ev.push("porte"); j.trig[p.id] = j.t; } // minutée : rappuyer relance
     }
     for (const b of m.boites) {
       if (j.boites.includes(b.id) || j.sansObjet > 0) continue; // juste après un laser : pas d'objet

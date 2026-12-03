@@ -22,17 +22,17 @@ module.exports = [
     S(h, x, 0, 20, 0); h.pilier(x + 2 * U, 0, 1, 2); PO(h, x, 16, 0, 2.5, 1, null, { duree: 1.3, attente: 1.5 }); h.tapis(x + 6 * U, x + 9 * U, 0, -1); h.tapis(x + 11 * U, x + 14 * U, 0, -1);
     return { l: 20, g: 0 };
   } },
-  { nom: "Deux verrous", f(h, x) { // la porte a deux verrous : un bouton en haut (par la bulle), un au fond d'un trou ; il faut les deux
-    S(h, x, 0, 8, 0); S(h, x, 8, 11, -2); S(h, x, 11, 20, 0); h.bulle(x + 3 * U, 2.2); h.dalle(x + 5 * U, x + 7 * U, 4);
-    const p = PO(h, x, 16, 0, 5.5, 4, null, { verrous: 2, attente: 2 }); BT(h, x, 9, -2, p); h.objet(x + 6 * U, 5.4);
+  { nom: "Deux verrous", f(h, x) { // la porte a deux verrous : un bouton en haut (par la bulle), un au fond d'un petit creux ; il faut les deux
+    S(h, x, 0, 8, 0); S(h, x, 8, 12, -1); S(h, x, 12, 20, 0); h.bulle(x + 3 * U, 2.2); h.dalle(x + 5 * U, x + 7 * U, 4);
+    const p = PO(h, x, 16, 0, 5.5, 4, null, { verrous: 2, attente: 2 }); BT(h, x, 10, -1, p); h.objet(x + 6 * U, 5.4);
     return { l: 20, g: 0 };
   } },
   { nom: "Dalle piège", f(h, x) { // la porte est ouverte, mais la dalle rouge la ferme : la sauter (l'objet au-dessus est tentant…)
     S(h, x, 0, 16, 0); const p = PO(h, x, 12, 0, null, null, null, { inverse: true, attente: 2 }); BT(h, x, 5, 0, p); BT(h, x, 6, 0, p); BT(h, x, 7, 0, p); h.objet(x + 6.5 * U, 1.6);
     return { l: 16, g: 0 };
   } },
-  { nom: "Ascenseur et coup de tête", f(h, x) { // l'ascenseur monte vers un bouton sous le plafond : rester dessus pour l'appuyer de la tête
-    S(h, x, 0, 20, 0); h.mobile(x + 4 * U, 2, 3, 1.4, 2.4, 0); h.dalle(x + 4 * U, x + 7 * U, 5); PO(h, x, 15, 0, 5, 4.5, null, { dessous: true, attente: 1.5 }); h.objet(x + 9 * U, 3.6);
+  { nom: "Tremplin et coup de tête", f(h, x) { // le bouton est très haut sous une plateforme : seul le tremplin y envoie d'un coup de tête
+    S(h, x, 0, 20, 0); h.tremplin(x + 4 * U, 0); h.dalle(x + 4.5 * U, x + 8.5 * U, 6.7); PO(h, x, 15, 0, 5, 6.2, null, { dessous: true, attente: 1.5 }); h.objet(x + 10 * U, 4.2);
     return { l: 20, g: 0 };
   } },
   { nom: "Portes minutées en série", f(h, x) { // un seul bouton ouvre trois portes pour 1,6 s ; des piques entre elles, à sauter sans traîner

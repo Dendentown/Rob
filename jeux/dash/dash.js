@@ -1153,25 +1153,30 @@
       const att = o.fermee && !o.detruit ? (j.attente[o.id] || 0) : 0;
       if (att > 0) { ctx.fillStyle = "#3dff7a"; ctx.fillRect(X - 7, o.y + o.h - att * o.h, 3, att * o.h); } // jauge d'attente (1 s)
     });
-    monde.portes.forEach((o) => {
+    monde.portes.forEach((o) => { // portes à bouton (set 15) : verte normale, cyan minutée, violette à verrous, rouge piège ; elles remontent quand elles s'ouvrent
       if (o.detruit || !visible(o)) return;
-      const t0 = j.trig[o.id], X = versEcran(o.x);
-      const monte = t0 == null ? 0 : Math.min(1, (tj - t0) * 10);
-      const bas = o.y + o.h - monte * 200;
-      if (bas <= 0) return;
-      ctx.fillStyle = "#0c0424"; ctx.fillRect(X, 0, o.w, bas);
-      ctx.fillStyle = "#3dff7a"; ctx.shadowColor = "#3dff7a"; ctx.shadowBlur = 10;
-      ctx.fillRect(X, 0, 2, bas); ctx.fillRect(X + o.w - 2, 0, 2, bas); ctx.fillRect(X, bas - 3, o.w, 3);
-      for (let y = bas - 20; y > 0; y -= 20) ctx.fillRect(X, y, o.w, 2);
-      ctx.shadowBlur = 0;
-      const att = j.attente[o.id] || 0;
-      if (t0 == null && att > 0) { ctx.fillStyle = "#3dff7a"; ctx.fillRect(X - 6, bas - 30 - att * 160, 3, att * 160); }
+      const X = versEcran(o.x), ouv = M.porteOuverte(o, j) ? 1 : 0;
+      o._k = o._k == null ? ouv : o._k + (ouv - o._k) * 0.25;
+      const c = o.inverse ? "#ff3355" : o.duree ? "#19f0ff" : o.verrous ? "#b06bff" : "#3dff7a";
+      const haut = Math.max(0, o.y), bas = o.y + o.h - o._k * (o.y + o.h - haut);
+      if (bas - haut > 1) {
+        ctx.fillStyle = "#0c0424"; ctx.fillRect(X, haut, o.w, bas - haut);
+        ctx.fillStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 10;
+        ctx.fillRect(X, haut, 2, bas - haut); ctx.fillRect(X + o.w - 2, haut, 2, bas - haut); ctx.fillRect(X, bas - 3, o.w, 3);
+        for (let y = bas - 20; y > haut; y -= 20) ctx.fillRect(X, y, o.w, 2);
+        ctx.shadowBlur = 0;
+      }
+      if (o.duree && ouv && j.trig["a" + o.id] == null && j.trig[o.id] != null) { const r = Math.max(0, 1 - (j.t - j.trig[o.id]) / o.duree); ctx.fillStyle = c; ctx.fillRect(X - 7, o.y + o.h - r * 90, 3, r * 90); } // temps restant
+      const att = j.attente[o.id] || 0, lim = o.attente != null ? o.attente : 0.25;
+      if (!ouv && att > 0) { ctx.fillStyle = "#ffe14d"; ctx.fillRect(X - 6, o.y + o.h - 30 - (att / lim) * 120, 3, (att / lim) * 120); } // jauge d'attente
     });
     monde.boutons.forEach((o) => {
       if (!visible(o)) return;
-      const X = versEcran(o.x), on = j.trig[o.porte] != null;
-      ctx.fillStyle = on ? "#1a4d2a" : "#3dff7a"; ctx.shadowColor = "#3dff7a"; ctx.shadowBlur = on ? 0 : 12;
-      ctx.fillRect(X + 4, o.y - (on ? 3 : 7), o.w - 8, on ? 3 : 7); ctx.shadowBlur = 0;
+      const p = monde.portes.find((q) => q.id === o.porte) || {}, X = versEcran(o.x);
+      const c = p.inverse ? "#ff3355" : p.duree ? "#19f0ff" : p.verrous ? "#b06bff" : "#3dff7a";
+      const on = p.inverse ? j.trig["f" + p.id] != null : p.verrous ? j.trig["b" + o.id] != null : M.porteOuverte(p, j);
+      ctx.fillStyle = on ? "#1a2a3a" : c; ctx.shadowColor = c; ctx.shadowBlur = on ? 0 : 12;
+      const e = on ? 3 : 7; ctx.fillRect(X + 4, o.dessous ? o.y : o.y - e, o.w - 8, e); ctx.shadowBlur = 0;
     });
     monde.bulles.forEach((o) => {
       if (!visible(o) || j.bulles.includes(o.id)) return;
