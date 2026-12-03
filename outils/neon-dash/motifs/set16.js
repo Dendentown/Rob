@@ -34,9 +34,10 @@ module.exports = [
     S(h, x, 0, 3, 0); R(h, x, 8, -3, 6, 1.5); R(h, x, 15, -3, 8, 1.5); S(h, x, 18, 24, 3); h.objet(x + 14.5 * U, -1.8); // bord loin : on se colle au petit mur ; objet tout en bas du grand
     return { l: 24, g: 3 };
   } },
-  { nom: "Grand saut", f(h, x) { // un haut mur, un grand vide, un mur plus bas en face : sauter du sommet, attraper l'objet au milieu, se coller en face
-    S(h, x, 0, 3, 0); R(h, x, 4, -3, 10, 1.5); R(h, x, 13, -3, 6, 1.5); S(h, x, 15, 20, 3); h.objet(x + 9.5 * U, 6.5);
-    return { l: 20, g: 3 };
+  { nom: "Grand saut", f(h, x) { // on grimpe un haut mur (bord loin : il faut se coller à sa paroi) ; du sommet, se laisser tomber sans sauter
+    // pour attraper l'objet juste en dessous, puis s'accrocher au mur suivant et le monter
+    S(h, x, 0, 3, 0); R(h, x, 8, -3, 10, 1.5); h.objet(x + 11.5 * U, 5.8); R(h, x, 14, -3, 7, 1.5); S(h, x, 16, 22, 2);
+    return { l: 22, g: 2 };
   } },
   { nom: "Tour", f(h, x) { // quatre petits murs en escalier dans le vide : monter, sauter, monter, sauter… sans retoucher le sol
     S(h, x, 0, 3, 0); [[5, -3, 4], [9, -3, 6], [13, -3, 8], [17, -3, 10]].forEach(([a, gb, n]) => R(h, x, a, gb, n, 1.5));
