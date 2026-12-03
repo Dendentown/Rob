@@ -6,7 +6,7 @@ for (let k = 1; k <= 20; k++) { if (!fs.existsSync(`${__dirname}/../motifs/set${
   const set = require(`../motifs/set${k}.js`);
   set.forEach((mo, i) => {
     const { m, x0, x1 } = B.monde(mo);
-    const L0 = x0 - U, L1 = x1 + U, sc = 0.45, top = M.yDe(0) - (k === 9 ? 5 : k === 10 ? 7 : k === 11 ? 10 : k === 12 || k === 13 ? 8 : 11) * U, bot = M.yDe(k === 9 || k === 10 || k === 14 || k === 15 || k === 16 ? -3 : 0) + U;
+    const L0 = x0 - U, L1 = x1 + U, sc = 0.45, top = M.yDe(0) - (k === 9 ? 5 : k === 10 ? 7 : k === 11 ? 10 : k === 12 || k === 13 ? 8 : 11) * U, bot = M.yDe(k === 9 || k === 10 || k === 14 || k === 15 || k === 16 || k === 17 ? -3 : 0) + U;
     const W = Math.ceil((L1 - L0) * sc), H = Math.ceil((bot - top) * sc);
     const X = (x) => (x - L0) * sc, Y = (y) => (y - top) * sc, out = [];
     const rect = (x, y, w, h, st, fill) => { const y0 = Math.max(y, top - 10), y1 = Math.min(y + h, bot + 10); if (y1 <= y0) return; out.push(`<rect x="${X(x)}" y="${Y(y0)}" width="${w * sc}" height="${Math.max(2, (y1 - y0) * sc)}" fill="${fill || "#0c0424"}" stroke="${st}" stroke-width="1.5"/>`); };
