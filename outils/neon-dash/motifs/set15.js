@@ -61,7 +61,7 @@ module.exports = [
     h.fragile(x + 12 * U, 4.2, 3, { dt: 0.001, avance: 6 }); h.fragile(x + 15 * U, 4.2, 1, { dt: 0.1 }); h.dalle(x + 16 * U, x + 20 * U, 4.2); // trou qui s'ouvre devant (12 → 15)
     PO(h, x, 18, 4.2, 6.5, 4.2, null, { duree: 1.4, attente: 1.5 });                        // porte du haut (bleue / minutée), bouton à 6,5
     const pv = PO(h, x, 18, 0, null, null, 3.7, { attente: 1.5 }); BT(h, x, 6.5, 3.7, pv, { dessous: true, sur: pl[0].id }); // porte verte, bouton dessous au même endroit
-    h.dalle(x + 12 * U, x + 15 * U, 2.6); h.objet(x + 13.5 * U, 3.4);                       // sous le trou : une petite plateforme et l'objet (hors d'atteinte d'en bas comme d'en haut)
+    h.objet(x + 13.5 * U, 3.4);                                                              // l'objet juste sous le trou
     return { l: 23, g: 0 };
   } },
   { nom: "Interrupteurs en bulles", f(h, x) { // départ en hauteur, puis le vide : sauter sur une bulle et taper le 1er interrupteur au plafond (double saut),
