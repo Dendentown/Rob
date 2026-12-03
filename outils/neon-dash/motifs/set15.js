@@ -37,10 +37,14 @@ module.exports = [
     S(h, x, 0, 20, 0); h.tremplin(x + 4 * U, 0); h.dalle(x + 4.5 * U, x + 8.5 * U, 6.7); PO(h, x, 15, 0, 5, 6.2, null, { dessous: true, attente: 1.5 }); h.objet(x + 10 * U, 4.2);
     return { l: 20, g: 0 };
   } },
-  { nom: "Portes minutées en série", f(h, x) { // un seul bouton ouvre trois portes pour 1,6 s ; des piques entre elles, à sauter sans traîner
-    S(h, x, 0, 24, 0); h.pilier(x + 2 * U, 0, 1, 2); const ps = [8, 13, 18].map((a) => PO(h, x, a, 0, null, null, null, { duree: 1.6, attente: 1.2 }));
-    ps.forEach((p) => BT(h, x, 2.5, 1, p)); P(h, x, 10, 0); P(h, x, 15, 0); P(h, x, 20, 0);
-    return { l: 24, g: 0 };
+  { nom: "Haut ou bas", f(h, x) { // le choix : en haut (par la bulle), une porte rouge et trois plaques rouges (sol, plafond, sol) — l'objet est collé à celle du plafond :
+    // s'en approcher sans la toucher ; en bas, un tapis accélérateur puis un interrupteur au plafond (coup de tête) qui soulève la porte du bas
+    S(h, x, 0, 26, 0); h.dalle(x + 5 * U, x + 22 * U, 3); h.bulle(x + 2.5 * U, 1.8);          // plateforme du haut (dessous à 2,5) ; la bulle y mène
+    const r = PO(h, x, 20, 3, null, null, null, { inverse: true, attente: 2 });             // porte rouge (en haut)
+    BT(h, x, 8, 3, r); h.pilierHaut(x + 11 * U, 6.2, 3); BT(h, x, 12, 6.2, r, { dessous: true }); BT(h, x, 16, 3, r); // plaques : sol, plafond, sol
+    h.objet(x + 13.6 * U, 5.5);                                                              // l'objet, collé à la plaque du plafond
+    h.tapis(x + 6 * U, x + 17 * U, 0, 1); PO(h, x, 21, 0, 17.5, 2.5, 2.5, { dessous: true, attente: 1.5 }); // en bas : tapis, interrupteur au plafond, porte
+    return { l: 26, g: 0 };
   } },
   { nom: "Deux chemins, deux portes", f(h, x) { // en haut : porte minutée, bouton au début ; en bas : bouton sous la plateforme du haut, d'un coup de tête
     S(h, x, 0, 22, 0); h.dalle(x + 3 * U, x + 19 * U, 3); PO(h, x, 16, 3, 4, 3, null, { duree: 1.4, attente: 1.5 }); PO(h, x, 16, 0, 9, 2.5, 2.5, { dessous: true, attente: 1.5 });
