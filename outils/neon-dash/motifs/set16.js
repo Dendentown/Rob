@@ -30,8 +30,8 @@ module.exports = [
   } },
   { nom: "Petit mur, grand mur", f(h, x) { // monter un petit mur, sauter jusqu'au grand mur d'en face et le monter ; l'objet est collé en bas du grand mur :
     // se laisser glisser jusqu'à lui avant de grimper
-    S(h, x, 0, 3, 0); R(h, x, 4, -3, 6, 1.5); R(h, x, 11, -3, 8, 1.5); S(h, x, 14, 20, 3); h.objet(x + 10.5 * U, 0.3);
-    return { l: 20, g: 3 };
+    S(h, x, 0, 3, 0); R(h, x, 8, -3, 6, 1.5); R(h, x, 15, -3, 8, 1.5); S(h, x, 18, 24, 3); h.objet(x + 14.5 * U, -1.8); // bord loin : on se colle au petit mur ; objet tout en bas du grand
+    return { l: 24, g: 3 };
   } },
   { nom: "Grand saut", f(h, x) { // un haut mur, un grand vide, un mur plus bas en face : sauter du sommet, attraper l'objet au milieu, se coller en face
     S(h, x, 0, 3, 0); R(h, x, 4, -3, 10, 1.5); R(h, x, 13, -3, 6, 1.5); S(h, x, 15, 20, 3); h.objet(x + 9.5 * U, 6.5);
