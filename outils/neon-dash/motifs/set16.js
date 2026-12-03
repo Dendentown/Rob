@@ -20,8 +20,8 @@ module.exports = [
   } },
   { nom: "Escalier de murs", f(h, x) { // trois murs espacés dans le vide, chacun plus haut : trop loin et trop haut pour arriver sur le sommet d'un saut,
     // il faut se coller à la paroi et monter, puis sauter vers le suivant ; l'objet sur le dernier
-    S(h, x, 0, 3, 0); R(h, x, 8, -3, 5.5, 1.5); R(h, x, 14.5, -3, 8, 1.5); R(h, x, 21, -3, 10.5, 1.5); h.objet(x + 21.75 * U, 8.3); S(h, x, 27, 32, 3);
-    return { l: 32, g: 3 };
+    S(h, x, 0, 3, 0); R(h, x, 9, -3, 5.5, 1.5); R(h, x, 16.5, -3, 8, 1.5); R(h, x, 24, -3, 10.5, 1.5); h.objet(x + 24.75 * U, 8.3); S(h, x, 30.5, 35, 3);
+    return { l: 35, g: 3 };
   } },
   { nom: "Mur qui bouge", f(h, x) { // dans le vide, un mur monte et descend : s'y coller, grimper, sauter de son sommet vers la plateforme
     S(h, x, 0, 3, 0); RM(h, x, 8.5, 3, 10, 2, 1.8, 2.6, 0); S(h, x, 14, 19, 3); // bord loin : on arrive sur la paroi
