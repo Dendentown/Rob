@@ -883,26 +883,27 @@
       if (r.detruit || !visible(r)) return;
       const X = versEcran(r.x);
       if (r.type === "sol" && r.haut) { // sol retourné (partie à l'envers)
-        const b = r.y + r.h;
-        ctx.fillStyle = "#05010f"; ctx.fillRect(X, 0, r.w, b);
+        const b = r.y + r.h, h0 = r.borne ? r.y : 0; // borne : morceau de sol qui ne va pas jusqu'au bord de l'écran
+        ctx.fillStyle = "#05010f"; ctx.fillRect(X, h0, r.w, b - h0);
         ctx.fillStyle = "rgba(255, 225, 77, 0.12)";
         for (let x = Math.ceil(r.x / U) * U; x < r.x + r.w; x += U) ctx.fillRect(versEcran(x), 0, 1, b - 3);
         ctx.fillStyle = "#ffe14d"; ctx.shadowColor = "#ffe14d"; ctx.shadowBlur = 10;
-        ctx.fillRect(X, b - 3, r.w, 3);
+        ctx.fillRect(X, b - 3, r.w, 3); if (r.borne) ctx.fillRect(X, h0, r.w, 3);
         const meme = (o) => o !== r && o.type === "sol" && o.haut && o.y + o.h === b;
-        if (!monde.rects.some((o) => meme(o) && Math.abs(o.x + o.w - r.x) < 1)) ctx.fillRect(X, 0, 2, b);
-        if (!monde.rects.some((o) => meme(o) && Math.abs(o.x - (r.x + r.w)) < 1)) ctx.fillRect(X + r.w - 2, 0, 2, b);
+        if (!monde.rects.some((o) => meme(o) && Math.abs(o.x + o.w - r.x) < 1)) ctx.fillRect(X, h0, 2, b - h0);
+        if (!monde.rects.some((o) => meme(o) && Math.abs(o.x - (r.x + r.w)) < 1)) ctx.fillRect(X + r.w - 2, h0, 2, b - h0);
         ctx.shadowBlur = 0;
       } else if (r.type === "sol") {
-        ctx.fillStyle = "#05010f"; ctx.fillRect(X, r.y, r.w, H - r.y);
+        const hb = r.borne ? r.h : H - r.y; // borne : escalier posé au-dessus d'un tunnel (set 16)
+        ctx.fillStyle = "#05010f"; ctx.fillRect(X, r.y, r.w, hb);
         ctx.fillStyle = "rgba(25, 240, 255, 0.12)";
-        for (let x = Math.ceil(r.x / U) * U; x < r.x + r.w; x += U) ctx.fillRect(versEcran(x), r.y + 3, 1, H - r.y);
+        for (let x = Math.ceil(r.x / U) * U; x < r.x + r.w; x += U) ctx.fillRect(versEcran(x), r.y + 3, 1, hb - 3);
         ctx.fillStyle = "#19f0ff"; ctx.shadowColor = "#19f0ff"; ctx.shadowBlur = 10;
-        ctx.fillRect(X, r.y, r.w, 3);
+        ctx.fillRect(X, r.y, r.w, 3); if (r.borne) ctx.fillRect(X, r.y + hb - 3, r.w, 3);
         // bords verticaux seulement s'il y a une marche ou un trou (pas entre deux sols au même niveau)
         const memeNiveau = (o) => o !== r && o.type === "sol" && !o.haut && o.y === r.y;
-        if (!monde.rects.some((o) => memeNiveau(o) && Math.abs(o.x + o.w - r.x) < 1)) ctx.fillRect(X, r.y, 2, H - r.y);
-        if (!monde.rects.some((o) => memeNiveau(o) && Math.abs(o.x - (r.x + r.w)) < 1)) ctx.fillRect(X + r.w - 2, r.y, 2, H - r.y);
+        if (!monde.rects.some((o) => memeNiveau(o) && Math.abs(o.x + o.w - r.x) < 1)) ctx.fillRect(X, r.y, 2, hb);
+        if (!monde.rects.some((o) => memeNiveau(o) && Math.abs(o.x - (r.x + r.w)) < 1)) ctx.fillRect(X + r.w - 2, r.y, 2, hb);
         ctx.shadowBlur = 0;
       } else if (r.type === "plafond") {
         ctx.fillStyle = "#0c0424"; ctx.fillRect(X, 0, r.w, r.y + r.h);
@@ -1004,6 +1005,14 @@
     });
     monde.mobiles.forEach((o) => {
       if (!visible(o)) return;
+      if (o.rebond) { // mur à rebond qui monte et descend ou qui avance (set 16)
+        const t = M.tPiege(o, j), X = versEcran(o.x + (o.vx ? Math.min(o.course, o.vx * t) : 0)), y = M.yMobile(o, t);
+        ctx.fillStyle = "#0c0424"; ctx.fillRect(X, y, o.w, o.h);
+        ctx.strokeStyle = "#3dff7a"; ctx.lineWidth = 2; ctx.shadowColor = "#3dff7a"; ctx.shadowBlur = 10; ctx.strokeRect(X + 1, y + 1, o.w - 2, o.h - 2); ctx.shadowBlur = 0;
+        ctx.fillStyle = "#3dff7a";
+        for (let yy = y + o.h - 22; yy > y; yy -= 24) { ctx.beginPath(); ctx.moveTo(X + 4, yy + 10); ctx.lineTo(X + 10, yy); ctx.lineTo(X + 16, yy + 10); ctx.lineTo(X + 13, yy + 10); ctx.lineTo(X + 10, yy + 5); ctx.lineTo(X + 7, yy + 10); ctx.fill(); }
+        return;
+      }
       const X = versEcran(o.x), y = M.yMobile(o, M.tPiege(o, j));
       ctx.strokeStyle = "rgba(179,136,255,0.25)"; ctx.setLineDash([4, 6]); ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(X + o.w / 2, o.yc - o.amp); ctx.lineTo(X + o.w / 2, o.yc + o.amp + o.h); ctx.stroke(); ctx.setLineDash([]);
@@ -1011,7 +1020,7 @@
       ctx.fillStyle = "#05010f"; for (let x = 6; x < o.w - 6; x += 12) ctx.fillRect(X + x, y + 4, 6, o.h - 8);
     });
     monde.fragiles.forEach((o) => { const dess = () => {
-      if (!visible(o)) return;
+      if (!visible(o) || !M.creee(o, j)) return; // dalle qui se crée (set 16) : pas encore là
       const t0 = j.trig[o.id], tau = t0 == null ? 0 : tj - t0;
       let X = versEcran(o.x), y = o.y;
       if (t0 != null && tau <= 0.3) X += Math.sin(t / 15) * 1.5;

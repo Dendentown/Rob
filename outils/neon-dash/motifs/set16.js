@@ -1,4 +1,4 @@
-// Set 16 — MURS À REBOND (PROPOSITIONS, pas encore dans le jeu) : murs verts qu'on escalade en rebondissant dessus
+// Set 16 — MURS À REBOND (dans le jeu depuis le 03/12/2026) : murs verts qu'on escalade en rebondissant dessus
 // (collé contre en l'air, garder appuyé : on remonte, jusqu'à 4 rebonds avant de retoucher le sol).
 // Murs qui montent et descendent : h.mobile(..., { rebond: true, h }) (mur mobile).
 // 1 : la situation hors set « mur-rebond » ; 2 à 10 : enchaînements de montées.
