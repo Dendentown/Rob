@@ -652,7 +652,7 @@
   function aides(m, x0, g0, k) {
     const X = (x) => x0 + (x - x0) * k, W = (w) => w * k, id = () => m.id++, Y = (g) => yDe(g0 + g);
     const h = {
-      m,
+      m, k, // k : échelle de vitesse (les sets qui font bouger des choses à une vitesse donnée s'en servent)
       sol: (x1, x2, g) => m.rects.push({ id: id(), x: X(x1), y: Y(g), w: W(x2 - x1), h: H + 300 - Y(g), type: "sol" }),
       pilier: (x, gb, n, w) => m.rects.push({ id: id(), x: X(x), y: Y(gb + n), w: W((w || 1) * U), h: n * U, type: "bloc" }),
       rebond: (x, gb, n, w) => m.rects.push({ id: id(), x: X(x), y: Y(gb + n), w: W((w || 1) * U), h: n * U, type: "rebond" }), // mur à rebond (set 16) : posé au niveau gb, haut de n ; collé contre en l'air, appui = on remonte (4 fois)
@@ -673,7 +673,7 @@
       // éboulement (set 12) : bloc qui tombe du plafond (dessous au niveau gHaut) jusqu'au niveau gFin ; dalles fragiles ; plateforme mobile
       tombant: (x, gHaut, gFin, w, h, o) => m.tombants.push(Object.assign({ id: id(), x: X(x), y0: Y(gHaut), yFin: Y(gFin) - (h || 1) * U, w: (w || 1) * U, h: (h || 1) * U }, o || {})),
       // o.cree (set 16) : la dalle se crée case par case (toutes les cdt s) quand on arrive à cree blocs avant ; o.solide : ne cède pas
-      fragile: (x, g, w, o) => { const l = [], vg = o && o.dt ? id() : null, cg = o && o.cree != null ? id() : null; for (let i = 0; i < (w || 1); i++) { const f = Object.assign({ id: id(), x: X(x) + i * U, y: Y(g), w: U, h: 0.4 * U }, o || {}); if (vg != null) Object.assign(f, { vague: vg, k: o.inverse ? (w || 1) - 1 - i : i, debut: X(x) - (o.avance || 0) * U }); if (cg != null) Object.assign(f, { cg, ck: o.creeInverse ? (w || 1) - 1 - i : i, cx: X(x) - o.cree * U, cdt: o.cdt || 0.08 }); m.fragiles.push(f); l.push(f); } return l; }, // o.dt : s'effondre en vague (une case toutes les dt s)
+      fragile: (x, g, w, o) => { const l = [], vg = o && o.dt ? id() : null, cg = o && o.cree != null ? id() : null; for (let i = 0; i < (w || 1); i++) { const f = Object.assign({ id: id(), x: X(x) + i * U, y: Y(g), w: U, h: 0.4 * U }, o || {}); if (vg != null) Object.assign(f, { vague: vg, k: o.inverse ? (w || 1) - 1 - i : i, debut: X(x) - (o.avance || 0) * U }); if (cg != null) Object.assign(f, { cg, ck: o.creeInverse ? (w || 1) - 1 - i : i, cx: X(x) - o.cree * U * k, cdt: o.cdt || 0.08 }); m.fragiles.push(f); l.push(f); } return l; }, // o.dt : s'effondre en vague (une case toutes les dt s)
       mobile: (x, g, w, amp, P, ph, o) => m.mobiles.push(Object.assign({ id: id(), x: X(x), w: (w || 3) * U, h: 0.5 * U, yc: Y(g), amp: (amp || 1.5) * U, P: P || 2.2, ph: ph || 0 }, o || {})), // o.traverse : on la traverse par le bas (ascenseur qui redescend sans écraser)
       // porte laser verticale (niveaux g1 → g2) et laser horizontal (niveau g) : clignotent (P, ph), options o (toujours, suit, seuil, repousse)
       laser: (x, g1, g2, P, ph, o) => m.lasers.push(Object.assign({ id: id(), x: X(x) + 12, w: 6, y1: Y(g2), y2: Y(g1), P: P || 1.4, ph: ph || 0 }, o || {})),
@@ -1955,7 +1955,7 @@
     const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
     const P = (h, x, i, g) => h.pique(x + i * U, g);
     const R = (h, x, a, gb, n, w) => h.rebond(x + a * U, gb, n, w || 2); // mur à rebond en a, posé au niveau gb, haut de n
-    const RA = (h, x, a, gHaut, n, w, vx, course, dist) => h.mobile(x + a * U, gHaut, w || 1.5, 1e-6, 1, 0, { rebond: true, h: n * U, vx: vx * U, course: course * U, sync: true, dist: dist * U }); // mur qui avance vers la droite (vx blocs/s sur course blocs), part quand on arrive à dist blocs
+    const RA = (h, x, a, gHaut, n, w, vx, course, dist) => { const k = h.k || 1; return h.mobile(x + a * U, gHaut, w || 1.5, 1e-6, 1, 0, { rebond: true, h: n * U, vx: vx * U * k, course: course * U * k, sync: true, dist: dist * U * k }); }; // mur qui avance vers la droite (vx blocs/s sur course blocs), part quand on arrive à dist blocs
     const RM = (h, x, a, gHaut, n, w, amp, per, ph) => h.mobile(x + a * U, gHaut, w || 2, amp, per, ph, { rebond: true, h: n * U }); // mur qui monte et descend (sommet autour de gHaut, ±amp)
     return [
 
@@ -2076,8 +2076,8 @@
     if (infosFaites) return; infosFaites = true;
     SETS.forEach((set, s) => set.forEach((mo) => {
       const t = mondeTemp({ id: 0 }); t.course = true; // (stalactites comprises)
-      mo.f(aides(t, 0, 0, 1), 0, 0, mo.emplacements ? [...Array(mo.emplacements).keys()] : []);
-      let haut = 0; const niv = (y) => (SOL - y) / U;
+      const fin = mo.f(aides(t, 0, 0, 1), 0, 0, mo.emplacements ? [...Array(mo.emplacements).keys()] : []);
+      let haut = Math.max(0, (fin && fin.g) || 0); const niv = (y) => (SOL - y) / U; // (le niveau d'arrivée compte aussi : on ne finit pas tout en haut de l'écran)
       t.rects.forEach((r) => { if (r.type !== "sol" && r.type !== "plafond") haut = Math.max(haut, niv(r.y)); });
       t.bulles.concat(t.boites).forEach((b) => (haut = Math.max(haut, niv(b.y))));
       t.scies.forEach((o) => (haut = Math.max(haut, niv(o.yc - o.amp))));
@@ -2103,7 +2103,9 @@
     else if (der.type !== "situation" && situations.length && (r < 0.4 || !sets.length)) type = "situation";
     else if (!sets.length) type = tampons.length ? "tampon" : "situation";
     let choix = null, motif = null, set = der.set;
-    if (type === "tampon") { // un passage du set tampon (jamais le même deux fois de suite)
+    if (type === "tampon" && (m.g > 3 || (!tampon && m.g > 0))) { // trop haut (ou plus aucun motif ne rentre) : une simple descente
+      choix = MORCEAUX.find((c) => c.nom === "descente");
+    } else if (type === "tampon") { // un passage du set tampon (jamais le même deux fois de suite)
       const l = SET_TAMPON.filter((mo) => mo.nom !== der.nom);
       motif = l[(a() * l.length) | 0]; set = -1;
     } else if (type === "motif") {
@@ -2149,7 +2151,8 @@
       const placeSpeciale = m.prochainTampon - TAMPON_AVANCE - 50 - d; // blocs disponibles (marge pour la sortie)
       if (!tamponDu && !envers && m.speciales && d >= m.prochaineSpeciale && placeSpeciale < 60) m.prochaineSpeciale = m.prochainTampon + 5;
       if (tamponDu) { ({ choix, motif } = choisirPassage(m, d, envers, true)); m.prochainTampon += TAMPON_TOUS; (m.tampons = m.tampons || []).push(Math.round(d)); }
-      else if (!envers && m.speciales && d >= m.prochaineSpeciale && m.fin / U - d > (court ? 130 : m.circuit ? 250 : 90) && !(m.circuit && m.nbSpeciales >= 1)) { // circuit (2 ou 3 tours) : une seule zone spéciale par tour
+      else if (!envers && m.speciales && d >= m.prochaineSpeciale && m.g > 2 && placeSpeciale >= 60) choix = MORCEAUX.find((c) => c.nom === "descente"); // trop haut pour une zone spéciale (le plafond à l'envers passerait sous le sol) : on redescend d'abord
+      else if (!envers && m.speciales && d >= m.prochaineSpeciale && m.g <= 2 && m.fin / U - d > (court ? 130 : m.circuit ? 250 : 90) && !(m.circuit && m.nbSpeciales >= 1)) { // circuit (2 ou 3 tours) : une seule zone spéciale par tour
         const nom = m.derniereSpeciale === "vaisseau" ? "envers" : m.derniereSpeciale === "envers" ? "vaisseau" : m.alea() < 0.5 ? "envers" : "vaisseau";
         const long = Math.min(placeSpeciale, court ? 60 + m.alea() * 30 : 60 + m.alea() * 90); // spéciale : 60 à 150 blocs (≈ 105 en moyenne), sans empiéter sur la zone tampon
         m.nbSpeciales = (m.nbSpeciales || 0) + 1;

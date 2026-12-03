@@ -78,6 +78,11 @@
   }
   const canvas = document.querySelector("#ecran");
   const ctx = canvas.getContext("2d");
+  // APPAREIL LENT (03/12/2026) : si les images arrivent trop lentement pendant la partie, on coupe le flou lumineux des
+  // dessins faits à chaque image (le plus coûteux sur téléphone) ; les dessins précalculés (sprites) gardent leur lueur
+  let leger = false, lentCumul = 0;
+  { const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, "shadowBlur");
+    Object.defineProperty(ctx, "shadowBlur", { get() { return d.get.call(this); }, set(v) { d.set.call(this, leger ? 0 : v); } }); }
   const $ = (s) => document.querySelector(s);
 
   // etat : "menu" | "compte" (3,2,1) | "jeu" | "arrive"
@@ -1330,7 +1335,8 @@
   let avant = performance.now();
   let rangImage = 0, rafraich = 0;
   function boucle(t) {
-    const dt = Math.min(0.025, (t - avant) / 1000); avant = t;
+    const brut = (t - avant) / 1000, dt = Math.min(0.025, brut); avant = t;
+    if (!leger && etat === "jeu" && brut < 0.5) { lentCumul = Math.max(0, lentCumul + (brut > 1 / 45 ? brut : -brut / 2)); if (lentCumul > 1.5) leger = true; } // ~1,5 s d'images lentes (moins de 45 par seconde) : mode léger
     if (etat === "compte") {
       compte -= dt;
       if (compte <= 0) { etat = "jeu"; depart = performance.now(); }

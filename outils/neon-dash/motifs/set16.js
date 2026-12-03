@@ -6,7 +6,7 @@ const U = 30;
 const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
 const P = (h, x, i, g) => h.pique(x + i * U, g);
 const R = (h, x, a, gb, n, w) => h.rebond(x + a * U, gb, n, w || 2); // mur à rebond en a, posé au niveau gb, haut de n
-const RA = (h, x, a, gHaut, n, w, vx, course, dist) => h.mobile(x + a * U, gHaut, w || 1.5, 1e-6, 1, 0, { rebond: true, h: n * U, vx: vx * U, course: course * U, sync: true, dist: dist * U }); // mur qui avance vers la droite (vx blocs/s sur course blocs), part quand on arrive à dist blocs
+const RA = (h, x, a, gHaut, n, w, vx, course, dist) => { const k = h.k || 1; return h.mobile(x + a * U, gHaut, w || 1.5, 1e-6, 1, 0, { rebond: true, h: n * U, vx: vx * U * k, course: course * U * k, sync: true, dist: dist * U * k }); }; // mur qui avance vers la droite (vx blocs/s sur course blocs), part quand on arrive à dist blocs
 const RM = (h, x, a, gHaut, n, w, amp, per, ph) => h.mobile(x + a * U, gHaut, w || 2, amp, per, ph, { rebond: true, h: n * U }); // mur qui monte et descend (sommet autour de gHaut, ±amp)
 module.exports = [
   { nom: "Tapis, scie et mur", f(h, x) { // en bas, un tapis accélérateur et une scie à moitié dans le sol qui va et vient ; au milieu du tapis,
