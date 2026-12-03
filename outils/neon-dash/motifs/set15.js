@@ -8,6 +8,7 @@ const U = 30;
 const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
 const P = (h, x, i, g) => h.pique(x + i * U, g);
 const PO = (h, x, a, g, xb, gb, gHaut, o) => h.porte(x + a * U, g, xb == null ? null : x + xb * U, gb, gHaut, o); // porte en a (de gHaut, sinon du haut, jusqu'au sol g) ; bouton en xb (niveau gb)
+const PLAF7 = 6.0, OBJ7 = 5.3; // 7 : plafond à plaques rouges (un petit saut passe dessous, un grand le touche), objet collé dessous
 const DUREE3 = 1.5; // porte minutée du 3 : en sautant les 3 piques on arrive à temps ; se cogner à un pique fait arriver trop tard
 const BT = (h, x, a, g, p, o) => h.bouton(x + a * U, g, p, o);
 module.exports = [
@@ -39,14 +40,15 @@ module.exports = [
     S(h, x, 0, 20, 0); h.tremplin(x + 4 * U, 0); h.dalle(x + 4.5 * U, x + 8.5 * U, 6.7); PO(h, x, 15, 0, 5, 6.2, null, { dessous: true, attente: 1.5 }); h.objet(x + 10 * U, 4.2);
     return { l: 20, g: 0 };
   } },
-  { nom: "Haut ou bas", f(h, x) { // le choix : en haut (par la bulle), une porte rouge et trois plaques rouges (sol, plafond, sol) — l'objet est collé à celle du plafond :
-    // s'en approcher sans la toucher ; en bas, un tapis accélérateur puis un interrupteur au plafond (coup de tête) qui soulève la porte du bas
-    S(h, x, 0, 26, 0); h.dalle(x + 5 * U, x + 22 * U, 3); h.bulle(x + 2.5 * U, 1.8);          // plateforme du haut (dessous à 2,5) ; la bulle y mène
-    const r = PO(h, x, 20, 3, null, null, null, { inverse: true, attente: 2 });             // porte rouge (en haut)
-    BT(h, x, 8, 3, r); h.pilierHaut(x + 11 * U, 6.2, 3); BT(h, x, 12, 6.2, r, { dessous: true }); BT(h, x, 16, 3, r); // plaques : sol, plafond, sol
-    h.objet(x + 13.6 * U, 5.5);                                                              // l'objet, collé à la plaque du plafond
-    h.tapis(x + 6 * U, x + 17 * U, 0, 1); PO(h, x, 21, 0, 17.5, 2.5, 2.5, { dessous: true, attente: 1.5 }); // en bas : tapis, interrupteur au plafond, porte
-    return { l: 26, g: 0 };
+  { nom: "Haut ou bas", f(h, x) { // le choix : en haut, une porte rouge ; une plaque rouge au sol, un long plafond couvert de plaques rouges avec l'objet au milieu,
+    // juste sous le plafond (s'en approcher sans le toucher), une plaque au sol ; en bas, un tapis accélérateur puis un interrupteur au plafond qui soulève la porte du bas
+    S(h, x, 0, 27, 0); h.dalle(x + 5 * U, x + 23 * U, 2.6);                                   // plateforme du haut (dessus 2,6, dessous 2,1)
+    const r = PO(h, x, 21, 2.6, null, null, null, { inverse: true, attente: 2 });           // porte rouge (en haut)
+    BT(h, x, 7.5, 2.6, r); BT(h, x, 18.5, 2.6, r);                                          // plaques rouges au sol
+    h.pilierHaut(x + 10 * U, PLAF7, 7); for (let a = 10; a < 17; a++) BT(h, x, a, PLAF7, r, { dessous: true }); // long plafond couvert de plaques
+    h.objet(x + 13.5 * U, OBJ7);                                                             // l'objet, au milieu, collé au plafond
+    h.tapis(x + 6 * U, x + 18 * U, 0, 1); PO(h, x, 22, 0, 18.5, 2.1, 2.1, { dessous: true, attente: 1.5 }); // en bas : tapis, interrupteur au plafond, porte
+    return { l: 27, g: 0 };
   } },
   { nom: "Deux chemins, deux portes", f(h, x) { // en haut : porte minutée, bouton au début ; en bas : bouton sous la plateforme du haut, d'un coup de tête
     S(h, x, 0, 22, 0); h.dalle(x + 3 * U, x + 19 * U, 3); PO(h, x, 16, 3, 4, 3, null, { duree: 1.4, attente: 1.5 }); PO(h, x, 16, 0, 9, 2.5, 2.5, { dessous: true, attente: 1.5 });
