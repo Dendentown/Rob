@@ -8,7 +8,7 @@ const U = 30;
 const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
 const P = (h, x, i, g) => h.pique(x + i * U, g);
 const PO = (h, x, a, g, xb, gb, gHaut, o) => h.porte(x + a * U, g, xb == null ? null : x + xb * U, gb, gHaut, o); // porte en a (de gHaut, sinon du haut, jusqu'au sol g) ; bouton en xb (niveau gb)
-const DUREE3 = 1.5; // porte minutée du 3 : en sautant les 3 tapis on arrive avec ~0,1 s d'avance ; marcher sur un seul tapis fait arriver trop tard
+const DUREE3 = 1.5; // porte minutée du 3 : en sautant les 3 piques on arrive à temps ; se cogner à un pique fait arriver trop tard
 const BT = (h, x, a, g, p, o) => h.bouton(x + a * U, g, p, o);
 module.exports = [
   { nom: "Porte", f(h, x) { // (hors set) un interrupteur sur un socle ouvre la porte ; sinon elle s'ouvre après une attente
@@ -19,8 +19,8 @@ module.exports = [
     S(h, x, 0, 18, 0); h.dalle(x + 4 * U, x + 9 * U, 2.6); PO(h, x, 14, 0, 6, 2.1, null, { dessous: true, attente: 1.5 }); P(h, x, 11, 0); h.objet(x + 7.5 * U, 3.4);
     return { l: 18, g: 0 };
   } },
-  { nom: "Porte minutée", f(h, x) { // le bouton ouvre la porte 1,3 s : sauter les trois tapis ralentisseurs pour arriver à temps
-    S(h, x, 0, 23, 0); h.pilier(x + 2 * U, 0, 1, 2); PO(h, x, 19, 0, 2.5, 1, null, { duree: DUREE3, attente: 1.5 }); [5, 10, 15].forEach((a) => h.tapis(x + a * U, x + (a + 3) * U, 0, -1));
+  { nom: "Porte minutée", f(h, x) { // le bouton ouvre la porte 1,3 s : sauter les trois piques sans se faire ralentir pour arriver à temps
+    S(h, x, 0, 23, 0); h.pilier(x + 2 * U, 0, 1, 2); PO(h, x, 19, 0, 2.5, 1, null, { duree: DUREE3, attente: 1.5 }); [6, 11, 16].forEach((a) => P(h, x, a, 0));
     return { l: 23, g: 0 };
   } },
   { nom: "Deux verrous", f(h, x) { // la porte a deux verrous : un bouton en haut (par la bulle), un au fond d'un petit creux ; il faut les deux
