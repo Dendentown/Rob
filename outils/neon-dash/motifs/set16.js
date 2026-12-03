@@ -46,12 +46,15 @@ module.exports = [
     S(h, x, 0, 3, 0); RA(h, x, 8, 6, 9, 1.5, 3.5, 9, 1.2); S(h, x, 18.5, 25, 6);
     return { l: 25, g: 6 };
   } },
-  { nom: "Plateforme qui se crée", f(h, x) { // un mur suspendu avance au-dessus du vide ; sous nous, une plateforme se crée : lâcher pour descendre dessus,
-    // un bout fissuré cède (petit saut), puis un saut pour l'objet
-    S(h, x, 0, 3, 0); RA(h, x, 8, 8, 6.5, 1.5, 3.5, 6, 1.2);
-    h.fragile(x + 6 * U, 0, 10, { cree: -3, cdt: 0.12, solide: true }); h.fragile(x + 16 * U, 0, 2, { cree: 7, cdt: 0.12 }); h.fragile(x + 18 * U, 0, 6, { cree: 9, cdt: 0.12, solide: true }); // la plateforme se crée quand le mur nous a amenés en 9
-    h.objet(x + 21 * U, 2.6); S(h, x, 24, 28, 0);
-    return { l: 28, g: 0 };
+  { nom: "Plateforme qui se crée", f(h, x) { // un mur suspendu avance sous un plafond (on ne passe pas par-dessus) jusqu'au milieu du chemin ;
+    // en dessous, une plateforme se crée de la droite vers la gauche et le rejoint : on lâche dessus, puis elle s'écroule case par case
+    // dans le désordre ; l'objet est sur une case qui tient ; sauter de case en case jusqu'au sol du bout
+    S(h, x, 0, 3, 0); h.pilierHaut(x + 6 * U, 7.5, 13); RA(h, x, 8, 7.5, 6, 1.5, 3.5, 9, 1.2);
+    const pl = h.fragile(x + 16 * U, 0, 15, { cree: 9, cdt: 0.17, creeInverse: true, dt: 0.12, avance: -1.5, retard: 0.15 });
+    const ordre = [3, 9, 1, 12, 6, 0, 14, 4, 10, 2, 13, 7, 11, 5]; let n = 0;
+    pl.forEach((o, i) => { if (i === 8) o.solide = true; else o.k = ordre[n++]; }); // ordre d'écroulement mélangé ; la case 8 (x 24) tient
+    h.objet(x + 24.5 * U, 1.1); S(h, x, 31, 36, 0);
+    return { l: 36, g: 0 };
   } },
   { nom: "Deux chemins", f(h, x) { // un mur suspendu qui avance ; en haut, grimper dessus et rejoindre un chemin fixe (deux piques) ;
     // en bas, lâcher sur des dalles qui s'écroulent, l'objet au bout, et un mur pour remonter sur le chemin du haut
