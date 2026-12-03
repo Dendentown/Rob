@@ -734,6 +734,7 @@
   // ---------- Menus ----------
   // accueil : SOLO · MULTI · BOTS ; puis (bots) le niveau ; puis COURSE ou COUPE
   let menuCle = "", boutonsCle = "", ecranMenu = "accueil";
+  const nav = (f) => { if (window.Navigation) Navigation.precedent(f); }; // ◀ en haut à gauche : écran précédent
   function menu(titre, texte, boutons, noeud) {
     const cle = titre + texte + JSON.stringify((boutons || []).map((b) => [b[0], !!b[2]])) + !!noeud;
     if (cle === menuCle && !$("#overlay").hidden) return;
@@ -756,7 +757,7 @@
     $("#overlay").hidden = false;
   }
   function accueil() {
-    etat = "menu"; ecranMenu = "accueil"; bots = []; arreterOuvrier();
+    etat = "menu"; ecranMenu = "accueil"; bots = []; arreterOuvrier(); nav(null); // ◀ : sortir du jeu
     const hote = Coop.role === "hote" && base, n = presents.length;
     const boutons = [["SOLO", () => choixFormat("solo")]];
     if (hote) boutons.push(["MULTI · " + n, () => choixFormat("multi"), n < 2]);
@@ -764,22 +765,23 @@
     menu("NÉON DASH", base && !hote ? "Multi : l'hôte lance la partie" : "", boutons);
   }
   function choixNiveau() {
-    ecranMenu = "niveau";
+    ecranMenu = "niveau"; nav(accueil);
     menu("NIVEAU DES BOTS", "", [["FACILE", () => { niveau = "facile"; choixFormat("bots"); }], ["MOYEN", () => { niveau = "moyen"; choixFormat("bots"); }],
-      ["DIFFICILE", () => { niveau = "difficile"; choixFormat("bots"); }], ["RETOUR", accueil]]);
+      ["DIFFICILE", () => { niveau = "difficile"; choixFormat("bots"); }]]);
   }
   function choixFormat(t) {
-    ecranMenu = "format";
+    ecranMenu = "format"; nav(t === "bots" ? choixNiveau : accueil);
     menu(t === "solo" ? "SOLO" : t === "multi" ? "MULTI" : "BOTS · " + niveau.toUpperCase(), "",
-      [["COURSE", () => choixTours(t, false)], ["COUPE", () => choixTours(t, true)], ["RETOUR", accueil]]);
+      [["COURSE", () => choixTours(t, false)], ["COUPE", () => choixTours(t, true)]]);
   }
   function choixTours(t, estCoupe) {
-    ecranMenu = "tours";
+    ecranMenu = "tours"; nav(() => choixFormat(t));
     menu(estCoupe ? "COUPE" : "COURSE", "",
-      [["1 TOUR", () => demarrer(t, estCoupe, 1)], ["2 TOURS", () => demarrer(t, estCoupe, 2)], ["3 TOURS", () => demarrer(t, estCoupe, 3)], ["RETOUR", () => choixFormat(t)]]);
+      [["1 TOUR", () => demarrer(t, estCoupe, 1)], ["2 TOURS", () => demarrer(t, estCoupe, 2)], ["3 TOURS", () => demarrer(t, estCoupe, 3)]]);
   }
   function demarrer(t, estCoupe, n) {
     jeuType = t; ecranMenu = ""; if (n) tours = n;
+    nav(t === "multi" ? null : accueil); // en course : ◀ ramène au menu du jeu (en multi : comme avant, au lobby)
     if (t === "solo") { coupe = estCoupe ? { n: 1, temps: 0 } : null; nouvellePartie(); return; }
     const cp = estCoupe ? { n: 1, total: {} } : null;
     if (t === "multi") { lancerCourse(cp); return; }
