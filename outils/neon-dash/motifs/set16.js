@@ -60,7 +60,7 @@ module.exports = [
     // rester dessus jusqu'à la butée : on passe sur la plateforme puis le chemin du haut (deux piques) ;
     // ou, avant la butée, passer par-dessus et tomber dans l'ouverture jusqu'à l'objet en bas du grand mur, puis le remonter à travers la plateforme
     S(h, x, 0, 3, 0); RA(h, x, 8, 6, 9, 1.5, 3.5, 4.5, 1.2);
-    h.traverse(x + 14 * U, x + 16.5 * U, 6); R(h, x, 16.5, -3, 10.5, 1.5); h.objet(x + 16 * U, -1.8);
+    h.traverse(x + 14 * U, x + 16.5 * U, 6); R(h, x, 16.5, -3, 10.5, 1.5); h.objet(x + 16 * U, -1.8); h.dalle(x + 14.5 * U, x + 16.5 * U, -2.5);
     S(h, x, 18, 33, 7.5); P(h, x, 25, 7.5); P(h, x, 29, 7.5);
     return { l: 33, g: 7.5 };
   } },
