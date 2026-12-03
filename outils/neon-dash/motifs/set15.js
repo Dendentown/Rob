@@ -10,6 +10,7 @@ const P = (h, x, i, g) => h.pique(x + i * U, g);
 const PO = (h, x, a, g, xb, gb, gHaut, o) => h.porte(x + a * U, g, xb == null ? null : x + xb * U, gb, gHaut, o); // porte en a (de gHaut, sinon du haut, jusqu'au sol g) ; bouton en xb (niveau gb)
 const PLAF7 = 6.0, OBJ7 = 5.1; // 7 : plafond à plaques rouges (un petit saut passe dessous, un grand le touche), objet collé dessous
 const B9 = [9, 3.4, 12.8, 1.3], I9 = [0, 5.9, 0, 3.2], SOL9 = 16.5; // 9 : bulles (x, niveau) et interrupteurs au plafond (x, niveau), sol d'arrivée
+const DUREE10 = 1.6; // 10 : en bas (tapis) on arrive en ~1,4 s, en haut (objet) en ~1,85 s : il faut attendre
 const DUREE3 = 1.5; // porte minutée du 3 : en sautant les 3 piques on arrive à temps ; se cogner à un pique fait arriver trop tard
 const BT = (h, x, a, g, p, o) => h.bouton(x + a * U, g, p, o);
 module.exports = [
@@ -64,8 +65,14 @@ module.exports = [
     S(h, x, SOL9, 29, 0);                                                                     // atterrissage, puis la porte
     return { l: 29, g: 0 };
   } },
-  { nom: "Coup de tête au-dessus de la scie", f(h, x) { // le bouton est au plafond, juste au-dessus d'une scie : l'appuyer au sommet du saut
-    S(h, x, 0, 18, 0); h.dalle(x + 5 * U, x + 10 * U, 3.4); h.scie(x + 7.5 * U, 0.5, 0, 2); PO(h, x, 14, 0, 7, 2.9, null, { dessous: true, attente: 1.5 }); h.objet(x + 11.5 * U, 2.2);
-    return { l: 18, g: 0 };
+  { nom: "Course minutée", f(h, x) { // le bouton ouvre la porte cyan pour peu de temps ; deux chemins : en bas, facile, un tapis accélérateur fait arriver à temps ;
+    // en haut, plus dur (bulles, plateformes, scies) avec l'objet au bout, mais sans tapis : on arrive après la fin du minuteur et il faut attendre
+    S(h, x, 0, 28, 0); h.pilier(x + 1.5 * U, 0, 1, 2);
+    PO(h, x, 23, 0, 2, 1, null, { duree: DUREE10, attente: 1.5 });
+    h.tapis(x + 5 * U, x + 19 * U, 0, 1);                                                                   // en bas : tapis accélérateur
+    h.bulle(x + 4.5 * U, 2.2); h.dalle(x + 6 * U, x + 10 * U, 3.2); h.scie(x + 8 * U, 3.75, 0, 2);          // en haut : bulle, plateforme et sa scie
+    h.bulle(x + 11.5 * U, 4.6); h.dalle(x + 13 * U, x + 19 * U, 4.6); h.scie(x + 16.5 * U, 5.15, 0, 2);       // bulle, plateforme plus haute et sa scie
+    h.objet(x + 20 * U, 6);                                                                                // l'objet au bout
+    return { l: 28, g: 0 };
   } },
 ];
