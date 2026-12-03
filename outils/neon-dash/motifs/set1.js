@@ -20,18 +20,12 @@ module.exports = [
     h.sol(x + 12 * U, x + 15 * U, 0);
     return { l: 15, g: 0 };
   } },
-  { nom: "Pas japonais", f(h, x) { // remplace le Peigne (29/11) : écarts court · long · court · long · court, bulle au-dessus des grands écarts
-    const ps = [3]; [3, 6, 3, 6, 3].forEach((g) => ps.push(ps[ps.length - 1] + 2 + g)); // piliers de 2, larges de 2
-    h.sol(x, x + 41 * U, 0);
-    ps.forEach((p) => h.pilier(x + p * U, 0, 2, 2));
-    for (let i = 0; i + 1 < ps.length; i++) {
-      const a = ps[i] + 2, b = ps[i + 1];
-      for (let c = a; c < b; c++) h.pique(x + c * U, 0);
-      if (b - a > 3) h.bulle(x + ((a + b) / 2) * U, 3.8);
-    }
-    for (let c = 36; c < 38; c++) h.pique(x + c * U, 0);
-    h.objet(x + 26 * U, 4.6); // au-dessus de la 2e bulle
-    return { l: 41, g: 0 };
+  { nom: "Pendules", f(h, x) { // (hors set « pendules », dans le set 1 depuis le 03/12/2026, à la place de « Pas japonais ») boules à piques qui se balancent
+    // juste au-dessus du sol : rester bas passe toujours, mais l'objet entre les deux demande de sauter au bon moment
+    h.sol(x, x + 16 * U, 0); h.pilierHaut(x + 3 * U, 7.3, 10);
+    h.pendule(x + 5.5 * U, 7.3, 6, 0.7, 2.4, 0); h.pendule(x + 10.5 * U, 7.3, 6, 0.7, 2.4, Math.PI);
+    h.objet(x + 8 * U, 2.3);
+    return { l: 16, g: 0 };
   } },
   { nom: "Ascenseur", f(h, x) {
     h.sol(x, x + 16 * U, 0);
