@@ -7,9 +7,10 @@ const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
 const R = (h, x, a, gb, n, w) => h.rebond(x + a * U, gb, n, w || 2); // mur à rebond en a, posé au niveau gb, haut de n
 const RM = (h, x, a, gHaut, n, w, amp, per, ph) => h.mobile(x + a * U, gHaut, w || 2, amp, per, ph, { rebond: true, h: n * U }); // mur qui monte et descend (sommet autour de gHaut, ±amp)
 module.exports = [
-  { nom: "Mur-rebond", f(h, x) { // (hors set) un mur trop haut pour un seul saut : on rebondit dessus
-    S(h, x, 0, 13, 0); R(h, x, 5, 0, 6);
-    return { l: 13, g: 0 };
+  { nom: "Tapis, scie et mur", f(h, x) { // en bas, un tapis accélérateur et une scie à moitié dans le sol qui va et vient ; au milieu du tapis,
+    // un mur suspendu (on passe dessous) : sauter dessus, grimper, prendre l'objet au sommet et redescendre au-delà de la scie
+    S(h, x, 0, 22, 0); h.tapis(x + 3 * U, x + 19 * U, 0, 1); R(h, x, 10, 1.5, 5, 2); h.objet(x + 11 * U, 7.2); h.scieH(x + 15 * U, 0, 2, 2, 0, 9);
+    return { l: 22, g: 0 };
   } },
   { nom: "Mur dans le vide", f(h, x) { // sauter au-dessus du vide, se coller au mur et le monter
     S(h, x, 0, 3, 0); R(h, x, 10, -3, 9, 1.5); S(h, x, 14, 20, 3); h.objet(x + 10.7 * U, 7);
