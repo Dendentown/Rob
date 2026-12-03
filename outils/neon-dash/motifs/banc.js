@@ -14,6 +14,7 @@ function aides(m) {
     // pilier posé au sol g0, de hauteur n (dessus au niveau g0 + n)
     pilier: (x, g0, n, w) => m.rects.push({ id: id(), x, y: yDe(g0 + n), w: (w || 1) * U, h: n * U, type: "bloc" }),
     // pilier qui descend du haut de l'écran jusqu'au niveau gBas (son dessous)
+    rebond: (x, gb, n, w) => m.rects.push({ id: id(), x, y: yDe(gb + n), w: (w || 1) * U, h: n * U, type: "rebond" }),
     pilierHaut: (x, gBas, w) => m.rects.push({ id: id(), x, y: -400, w: (w || 1) * U, h: yDe(gBas) + 400, type: "plafond" }),
     traverse: (x1, x2, g) => m.rects.push({ id: id(), x: x1, y: yDe(g), w: x2 - x1, h: 0.5 * U, type: "bloc", fixe: true, traverse: true }),
     dalle: (x1, x2, g) => m.rects.push({ id: id(), x: x1, y: yDe(g), w: x2 - x1, h: 0.5 * U, type: "bloc", fixe: true }),

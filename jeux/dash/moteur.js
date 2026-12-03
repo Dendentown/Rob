@@ -654,6 +654,7 @@
       m,
       sol: (x1, x2, g) => m.rects.push({ id: id(), x: X(x1), y: Y(g), w: W(x2 - x1), h: H + 300 - Y(g), type: "sol" }),
       pilier: (x, gb, n, w) => m.rects.push({ id: id(), x: X(x), y: Y(gb + n), w: W((w || 1) * U), h: n * U, type: "bloc" }),
+      rebond: (x, gb, n, w) => m.rects.push({ id: id(), x: X(x), y: Y(gb + n), w: W((w || 1) * U), h: n * U, type: "rebond" }), // mur à rebond (set 16) : posé au niveau gb, haut de n ; collé contre en l'air, appui = on remonte (4 fois)
       pilierHaut: (x, gBas, w) => m.rects.push({ id: id(), x: X(x), y: -400, w: W((w || 1) * U), h: Y(gBas) + 400, type: "plafond", suspendu: true }),
       dalle: (x1, x2, g) => m.rects.push({ id: id(), x: X(x1), y: Y(g), w: W(x2 - x1), h: 0.5 * U, type: "bloc", fixe: true }),
       traverse: (x1, x2, g) => m.rects.push({ id: id(), x: X(x1), y: Y(g), w: W(x2 - x1), h: 0.5 * U, type: "bloc", fixe: true, traverse: true }),
