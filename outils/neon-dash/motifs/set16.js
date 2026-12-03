@@ -7,8 +7,8 @@ const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
 const R = (h, x, a, gb, n, w) => h.rebond(x + a * U, gb, n, w || 2); // mur à rebond en a, posé au niveau gb, haut de n
 const RM = (h, x, a, gHaut, n, w, amp, per, ph) => h.mobile(x + a * U, gHaut, w || 2, amp, per, ph, { rebond: true, h: n * U }); // mur qui monte et descend (sommet autour de gHaut, ±amp)
 module.exports = [
-  { nom: "Mur-rebond", f(h, x) { // (hors set) un mur trop haut pour un seul saut : on rebondit dessus ; l'objet au-dessus
-    S(h, x, 0, 13, 0); R(h, x, 5, 0, 6); h.objet(x + 6 * U, 7.5);
+  { nom: "Mur-rebond", f(h, x) { // (hors set) un mur trop haut pour un seul saut : on rebondit dessus
+    S(h, x, 0, 13, 0); R(h, x, 5, 0, 6);
     return { l: 13, g: 0 };
   } },
   { nom: "Mur dans le vide", f(h, x) { // sauter au-dessus du vide, se coller au mur et le monter
@@ -21,7 +21,7 @@ module.exports = [
     return { l: 32, g: 3 };
   } },
   { nom: "Mur qui bouge", f(h, x) { // dans le vide, un mur monte et descend : s'y coller, grimper, sauter de son sommet vers la plateforme
-    S(h, x, 0, 3, 0); RM(h, x, 5.5, 2, 9, 2, 1.8, 2.6, 0); S(h, x, 11, 16, 3); h.objet(x + 6.5 * U, 6.2);
+    S(h, x, 0, 3, 0); RM(h, x, 5.5, 2, 9, 2, 1.8, 2.6, 0); S(h, x, 11, 16, 3);
     return { l: 16, g: 3 };
   } },
   { nom: "Deux murs qui bougent", f(h, x) { // deux murs mobiles en décalé au-dessus du vide : de l'un à l'autre
