@@ -11,7 +11,7 @@ const PO = (h, x, a, g, xb, gb, gHaut, o) => h.porte(x + a * U, g, xb == null ? 
 const PLAF7 = 6.0, OBJ7 = 5.1; // 7 : plafond à plaques rouges (un petit saut passe dessous, un grand le touche), objet collé dessous
 const B9 = [9, 3.4, 12.8, 1.3], I9 = [0, 5.9, 0, 3.2], SOL9 = 16.5; // 9 : bulles (x, niveau) et interrupteurs au plafond (x, niveau), sol d'arrivée
 const B8 = [1.5, 3]; // 8 : bulle vers la plateforme du haut
-const DUREE10 = 1.6; // 10 : en bas (tapis) on arrive en ~1,4 s, en haut (objet) en ~1,85 s : il faut attendre
+const DUREE10 = 1.7; // 10 : en bas (tapis) on arrive en ~1,4 s, en haut (objet) en ~1,85 s : il faut attendre
 const DUREE3 = 1.5; // porte minutée du 3 : en sautant les 3 piques on arrive à temps ; se cogner à un pique fait arriver trop tard
 const BT = (h, x, a, g, p, o) => h.bouton(x + a * U, g, p, o);
 module.exports = [
