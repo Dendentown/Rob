@@ -61,8 +61,10 @@ module.exports = [
     // en bas : avant la butée, passer par-dessus et tomber dans l'ouverture jusqu'à l'objet, puis un long tunnel bas avec un tapis accélérateur
     S(h, x, 0, 3, 0); RA(h, x, 8, 6, 9, 1.5, 3.5, 4.5, 1.2);
     h.traverse(x + 14 * U, x + 16.5 * U, 6); R(h, x, 16.5, -1, 8.5, 1.5);                 // plateforme traversable ; grand mur (son pied = plafond du tunnel)
-    S(h, x, 14.5, 31, -2.5); h.objet(x + 16 * U, -1.8); h.pilier(x + 18 * U, -1, 4, 11); h.tapis(x + 17 * U, x + 29 * U, -2.5, 1); // tunnel : sol, objet à l'entrée, plafond, tapis
-    h.dalle(x + 18 * U, x + 24 * U, 7.5); P(h, x, 21, 7.5); P(h, x, 26.5, 3);               // en haut : chemin, puis on redescend sur le toit du tunnel
+    S(h, x, 14.5, 31, -2.5); h.objet(x + 16 * U, -1.8); h.tapis(x + 17 * U, x + 29 * U, -2.5, 1); // tunnel : sol, objet à l'entrée, tapis
+    [[18, 20, 7.5], [20, 21.5, 6.5], [21.5, 23, 5.5], [23, 24.5, 4.5], [24.5, 26, 3.5], [26, 27.5, 2.5], [27.5, 29, 1.5]].forEach(([a, b, g]) => { // en haut : escalier continu (comme le sol), posé sur le plafond du tunnel
+      h.pilier(x + a * U, -1, g + 1, b - a); Object.assign(h.m.rects[h.m.rects.length - 1], { type: "sol", borne: true }); });
+    P(h, x, 22, 5.5);
     S(h, x, 31, 37, 0);
     return { l: 37, g: 0 };
   } },

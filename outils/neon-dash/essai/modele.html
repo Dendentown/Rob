@@ -154,11 +154,12 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
       let r = r0; const X = versEcran(r.x);
       if (r.haut) { ctx.save(); ctx.translate(0, 2 * (r.y + r.h)); ctx.scale(1, -1); r = Object.assign({}, r0, { y: r0.y + r0.h }); } // sol du haut (à l'envers) : dessiné en miroir
       if (r.type === "sol") {
-        ctx.fillStyle = "#05010f"; ctx.fillRect(X, r.y, r.w, H - r.y);
+        const hb = r.borne ? r.h : H - r.y; // borne : morceau de sol qui ne descend pas jusqu'en bas (escalier au-dessus d'un tunnel)
+        ctx.fillStyle = "#05010f"; ctx.fillRect(X, r.y, r.w, hb);
         ctx.fillStyle = "rgba(25, 240, 255, 0.12)";
-        for (let x = Math.ceil(r.x / U) * U; x < r.x + r.w; x += U) ctx.fillRect(versEcran(x), r.y + 3, 1, H - r.y);
+        for (let x = Math.ceil(r.x / U) * U; x < r.x + r.w; x += U) ctx.fillRect(versEcran(x), r.y + 3, 1, hb - 3);
         ctx.fillStyle = "#19f0ff"; ctx.shadowColor = "#19f0ff"; ctx.shadowBlur = 10; ctx.fillRect(X, r.y, r.w, 3);
-        ctx.fillRect(X, r.y, 2, H - r.y); ctx.fillRect(X + r.w - 2, r.y, 2, H - r.y); ctx.shadowBlur = 0;
+        ctx.fillRect(X, r.y, 2, hb); ctx.fillRect(X + r.w - 2, r.y, 2, hb); if (r.borne) ctx.fillRect(X, r.y + hb - 3, r.w, 3); ctx.shadowBlur = 0;
       } else if (r.type === "plafond") {
         ctx.fillStyle = "#0c0424"; ctx.fillRect(X, 0, r.w, r.y + r.h);
         const cs = r.suspendu ? "#19f0ff" : "#ff2bd6";
