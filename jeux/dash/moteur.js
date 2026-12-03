@@ -2675,17 +2675,25 @@
     LISTES.forEach((k) => (m[k] = [])); m.reperes = [];
     let id = 1;
     for (let k = 0; k < tours; k++) {
-      const dx = k * L, dernier = k === tours - 1, ids = {};
+      const dx = k * L, dernier = k === tours - 1, ids = {}, groupes = {}, copies = [];
       const garde = (o) => dernier || o.x < L;
+      const groupe = (g) => (groupes[g] != null ? groupes[g] : (groupes[g] = id++)); // vagues, dalles qui se créent : un groupe neuf par tour
       LISTES.forEach((nom) => t[nom].forEach((o) => {
         if (!garde(o)) return;
         const c = JSON.parse(JSON.stringify(o)); c.x += dx;
+        ["debut", "cx", "x2", "zone"].forEach((q) => { if (typeof c[q] === "number") c[q] += dx; }); // autres abscisses (vague, création, chasse, zone)
         if (c.id != null) { ids[o.id] = id; c.id = id++; }
-        if (nom === "boutons" && o.porte != null) c.porte = ids[o.porte]; // les portes sont recopiées avant les boutons
-        if (nom === "piques" && o.stal != null) c.stal = ids[o.stal]; // stalactite → son pique au sol (recopié juste avant)
+        if (c.vague != null) c.vague = groupe("v" + o.vague);
+        if (c.cg != null) c.cg = groupe("c" + o.cg);
         if (!dernier && nom === "rects" && o.x + o.w > L) c.w = L - o.x; // on coupe ce qui déborde sur le tour suivant
-        m[nom].push(c);
+        m[nom].push(c); copies.push([nom, o, c]);
       }));
+      // liens entre objets, une fois tout recopié (chaque tour a ses propres objets : un effondrement repart à neuf au tour suivant)
+      copies.forEach(([nom, o, c]) => {
+        if (nom === "boutons" && o.porte != null) c.porte = ids[o.porte];
+        if (nom === "piques" && o.stal != null) c.stal = ids[o.stal]; // stalactite → son pique au sol
+        if (o.sur != null && ids[o.sur] != null) c.sur = ids[o.sur]; // bloc ou bouton posé sur une dalle fissurée
+      });
       t.reperes.forEach((r) => { if (garde(r)) m.reperes.push(Object.assign({}, r, { x: r.x + dx })); });
     }
     m.id = id; m.xGen = t.xGen + (tours - 1) * L; m.tourL = L; m.tours = tours;
