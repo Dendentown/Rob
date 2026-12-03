@@ -50,7 +50,7 @@ module.exports = [
     BT(h, x, 7.5, 2.6, r);                                                                  // plaque rouge au sol
     h.pilierHaut(x + 11 * U, PLAF7, 5); for (let a = 11; a < 16; a++) BT(h, x, a, PLAF7, r, { dessous: true }); // long plafond couvert de plaques
     h.objet(x + 13.5 * U, OBJ7);                                                             // l'objet, au milieu, collé au plafond
-    h.tapis(x + 6 * U, x + 18 * U, 0, 1); PO(h, x, 22, 0, 18.5, 2.1, 2.1, { dessous: true, attente: 1 }); // en bas : tapis, interrupteur au plafond, porte
+    h.tapis(x + 6 * U, x + 18 * U, 0, 1); PO(h, x, 22, 0, 11.5, 2.1, 2.1, { dessous: true, attente: 1 }); // en bas : tapis, interrupteur au plafond, porte
     return { l: 27, g: 0 };
   } },
   { nom: "Deux chemins, deux portes", f(h, x) { // en haut (par la bulle) : une plateforme fissurée qui s'effondre derrière toi ; un trou s'ouvre devant à mesure qu'on avance ;
