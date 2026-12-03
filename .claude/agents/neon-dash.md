@@ -78,6 +78,7 @@ Denis visualise les motifs sur des **artefacts** (pages claude.ai) : une page pa
 | Set 16 (murs à rebond, dans le jeu) | 49c07ff6-f8d7-4086-bb3a-0496bdf6da79 | https://claude.ai/artifact/A7De5v8r1rGpMqXLVdWAvk |
 | Set tampon (sans numéro, dans le jeu) | 5638ee89-3e4a-43aa-bb1e-ee3235d411de | https://claude.ai/artifact/BeXsbCpev73XiRazHwmmxy |
 | Situations hors sets | 81f615b4-1313-4c2e-b86a-219e7184ccef | https://claude.ai/artifact/H3o3qhSUpaBRjhQXmuyNeS |
+| Classeur vaisseau (`schemas/vaisseau.js`, 8 passages hors set) | b323905d-e23f-45eb-9304-33799f58d1fc | https://claude.ai/artifact/P81VtvaHhMJcT7Jc4nYKCo |
 
 ## Fin de tâche
 Résumé court pour Denis : ce qui a changé, ce qui a été testé (avec chiffres), ce qui ne l'a pas été.
