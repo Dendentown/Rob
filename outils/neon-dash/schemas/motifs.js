@@ -10,8 +10,11 @@ for (let k = 1; k <= 20; k++) { if (!fs.existsSync(`${__dirname}/../motifs/set${
     const W = Math.ceil((L1 - L0) * sc), H = Math.ceil((bot - top) * sc);
     const X = (x) => (x - L0) * sc, Y = (y) => (y - top) * sc, out = [];
     const rect = (x, y, w, h, st, fill) => { const y0 = Math.max(y, top - 10), y1 = Math.min(y + h, bot + 10); if (y1 <= y0) return; out.push(`<rect x="${X(x)}" y="${Y(y0)}" width="${w * sc}" height="${Math.max(2, (y1 - y0) * sc)}" fill="${fill || "#0c0424"}" stroke="${st}" stroke-width="1.5"/>`); };
-    (m.portes || []).forEach((o) => out.push(`<rect x="${X(o.x)}" y="${Y(Math.max(o.y, top))}" width="${Math.max(3, o.w * sc)}" height="${(o.y + o.h - Math.max(o.y, top)) * sc}" fill="#ff8a1f" fill-opacity="0.7"/>`));
-    (m.boutons || []).forEach((o) => out.push(`<rect x="${X(o.x)}" y="${Y(o.y - 6)}" width="${o.w * sc}" height="${6 * sc}" fill="#ffe14d"/>`));
+    (m.portes || []).forEach((o) => { const c = o.inverse ? "#ff3355" : o.duree ? "#19f0ff" : o.verrous ? "#b06bff" : "#ff8a1f"; // orange : normale ; cyan : minutée ; violet : à verrous ; rouge : se ferme
+      out.push(`<rect x="${X(o.x)}" y="${Y(Math.max(o.y, top))}" width="${Math.max(3, o.w * sc)}" height="${(o.y + o.h - Math.max(o.y, top)) * sc}" fill="${c}" fill-opacity="${o.inverse ? 0.35 : 0.7}" ${o.inverse ? 'stroke="#ff3355" stroke-dasharray="3 2"' : ""}/>`);
+      if (o.duree) out.push(`<text x="${X(o.x) + 4}" y="${Y(o.y + o.h) - 4}" fill="#19f0ff" font-size="10" font-family="monospace">${o.duree}s</text>`); });
+    (m.boutons || []).forEach((o) => { const p = (m.portes || []).find((q) => q.id === o.porte) || {}; const c = p.inverse ? "#ff3355" : "#ffe14d";
+      out.push(o.dessous ? `<rect x="${X(o.x)}" y="${Y(o.y)}" width="${o.w * sc}" height="${6 * sc}" fill="${c}"/>` : `<rect x="${X(o.x)}" y="${Y(o.y - 6)}" width="${o.w * sc}" height="${6 * sc}" fill="${c}"/>`); });
     (m.sombres || []).forEach((z) => out.push(`<rect x="${X(z.x)}" y="0" width="${z.w * sc}" height="${H}" fill="#000" fill-opacity="0.55" stroke="#6b4fa8" stroke-dasharray="4 3"/>`));
     m.rects.forEach((q) => rect(q.x, q.y, q.w, q.h, q.type === "sol" ? "#19f0ff" : q.type === "plafond" ? "#19f0ff" : q.traverse ? "#3d7bff" : "#3dff7a"));
     m.piques.forEach((p) => { const b = Y(p.y), t = p.bas ? b + U * sc * 0.8 : b - U * sc * 0.8; out.push(`<polygon points="${X(p.x) + 1},${b} ${X(p.x) + U * sc / 2},${t} ${X(p.x) + U * sc - 1},${b}" fill="#ff2bd6"/>`); });

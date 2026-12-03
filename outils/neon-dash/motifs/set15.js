@@ -1,50 +1,56 @@
 // Set 15 — PORTES (PROPOSITIONS, pas encore dans le jeu) : portes fermées du haut jusqu'au sol, qu'un bouton ouvre ;
 // sans bouton, on attend contre la porte (elle finit par s'ouvrir, mais on perd du temps).
+// Sortes de portes (options) : duree = minutée (ouverte n secondes après le bouton, puis se referme ; on peut rappuyer) ;
+// verrous = il faut appuyer sur tous ses boutons ; inverse = ouverte, mais son bouton (rouge) la ferme ; attente = secondes d'attente si fermée.
+// Bouton « dessous » : sous une plateforme, on l'appuie d'un coup de tête.
 // 1 : la situation hors set « porte » ; 2 à 10 : nouvelles.
 const U = 30;
 const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
 const P = (h, x, i, g) => h.pique(x + i * U, g);
-const PO = (h, x, a, g, xb, gb, gHaut) => h.porte(x + a * U, g, xb == null ? null : x + xb * U, gb, gHaut); // porte en a (de gHaut, sinon du haut, jusqu'au sol g) ; bouton en xb (niveau gb)
+const PO = (h, x, a, g, xb, gb, gHaut, o) => h.porte(x + a * U, g, xb == null ? null : x + xb * U, gb, gHaut, o); // porte en a (de gHaut, sinon du haut, jusqu'au sol g) ; bouton en xb (niveau gb)
+const BT = (h, x, a, g, p, o) => h.bouton(x + a * U, g, p, o);
 module.exports = [
   { nom: "Porte", f(h, x) { // (hors set) un interrupteur sur un socle ouvre la porte ; sinon elle s'ouvre après une attente
     S(h, x, 0, 13, 0); h.pilier(x + 3 * U, 0, 2, 2); PO(h, x, 9, 0, 3.5, 2);
     return { l: 13, g: 0 };
   } },
-  { nom: "Bouton perché", f(h, x) { // le bouton est sur une corniche haute : une bulle pour l'atteindre
-    S(h, x, 0, 16, 0); h.bulle(x + 4 * U, 2); h.dalle(x + 6 * U, x + 9 * U, 4); PO(h, x, 13, 0, 7, 4); h.objet(x + 8 * U, 5.6);
+  { nom: "Coup de tête", f(h, x) { // le bouton est sous une plateforme : sauter dessous pour l'appuyer de la tête ; l'objet est sur la plateforme
+    S(h, x, 0, 18, 0); h.dalle(x + 4 * U, x + 9 * U, 2.6); PO(h, x, 14, 0, 6, 2.1, null, { dessous: true, attente: 1.5 }); P(h, x, 11, 0); h.objet(x + 7.5 * U, 3.4);
+    return { l: 18, g: 0 };
+  } },
+  { nom: "Porte minutée", f(h, x) { // le bouton ouvre la porte 1,3 s : sauter les tapis ralentisseurs pour arriver à temps
+    S(h, x, 0, 20, 0); h.pilier(x + 2 * U, 0, 1, 2); PO(h, x, 16, 0, 2.5, 1, null, { duree: 1.3, attente: 1.5 }); h.tapis(x + 6 * U, x + 9 * U, 0, -1); h.tapis(x + 11 * U, x + 14 * U, 0, -1);
+    return { l: 20, g: 0 };
+  } },
+  { nom: "Deux verrous", f(h, x) { // la porte a deux verrous : un bouton en haut (par la bulle), un au fond d'un trou ; il faut les deux
+    S(h, x, 0, 8, 0); S(h, x, 8, 11, -2); S(h, x, 11, 20, 0); h.bulle(x + 3 * U, 2.2); h.dalle(x + 5 * U, x + 7 * U, 4);
+    const p = PO(h, x, 16, 0, 5.5, 4, null, { verrous: 2, attente: 2 }); BT(h, x, 9, -2, p); h.objet(x + 6 * U, 5.4);
+    return { l: 20, g: 0 };
+  } },
+  { nom: "Dalle piège", f(h, x) { // la porte est ouverte, mais la dalle rouge la ferme : la sauter (l'objet au-dessus est tentant…)
+    S(h, x, 0, 16, 0); const p = PO(h, x, 12, 0, null, null, null, { inverse: true, attente: 2 }); BT(h, x, 5, 0, p); BT(h, x, 6, 0, p); BT(h, x, 7, 0, p); h.objet(x + 6.5 * U, 1.6);
     return { l: 16, g: 0 };
   } },
-  { nom: "Deux portes", f(h, x) { // deux portes de suite, chacune avec son bouton ; le second bouton est au-dessus d'un pique
-    S(h, x, 0, 22, 0); h.pilier(x + 3 * U, 0, 1.5, 2); PO(h, x, 8, 0, 3.5, 1.5); h.pilier(x + 12 * U, 0, 2, 2); P(h, x, 11, 0); PO(h, x, 18, 0, 12.5, 2);
+  { nom: "Ascenseur et coup de tête", f(h, x) { // l'ascenseur monte vers un bouton sous le plafond : rester dessus pour l'appuyer de la tête
+    S(h, x, 0, 20, 0); h.mobile(x + 4 * U, 2, 3, 1.4, 2.4, 0); h.dalle(x + 4 * U, x + 7 * U, 5); PO(h, x, 15, 0, 5, 4.5, null, { dessous: true, attente: 1.5 }); h.objet(x + 9 * U, 3.6);
+    return { l: 20, g: 0 };
+  } },
+  { nom: "Portes minutées en série", f(h, x) { // un seul bouton ouvre trois portes pour 1,6 s ; des piques entre elles, à sauter sans traîner
+    S(h, x, 0, 24, 0); h.pilier(x + 2 * U, 0, 1, 2); const ps = [8, 13, 18].map((a) => PO(h, x, a, 0, null, null, null, { duree: 1.6, attente: 1.2 }));
+    ps.forEach((p) => BT(h, x, 2.5, 1, p)); P(h, x, 10, 0); P(h, x, 15, 0); P(h, x, 20, 0);
+    return { l: 24, g: 0 };
+  } },
+  { nom: "Deux chemins, deux portes", f(h, x) { // en haut : porte minutée, bouton au début ; en bas : bouton sous la plateforme du haut, d'un coup de tête
+    S(h, x, 0, 22, 0); h.dalle(x + 3 * U, x + 19 * U, 3); PO(h, x, 16, 3, 4, 3, null, { duree: 1.4, attente: 1.5 }); PO(h, x, 16, 0, 9, 2.5, 2.5, { dessous: true, attente: 1.5 });
+    h.objet(x + 12 * U, 4.6);
     return { l: 22, g: 0 };
   } },
-  { nom: "Bouton au fond", f(h, x) { // le bouton est au fond d'un trou : on descend l'appuyer et on remonte par des marches
-    S(h, x, 0, 4, 0); S(h, x, 4, 8, -2); S(h, x, 8, 10, -1); S(h, x, 10, 20, 0); PO(h, x, 15, 0, 6, -2); h.objet(x + 6.5 * U, -0.8);
+  { nom: "Objet ou porte", f(h, x) { // porte minutée ; l'objet est au-dessus d'un tapis ralentisseur : le prendre fait arriver trop tard
+    S(h, x, 0, 20, 0); h.pilier(x + 2 * U, 0, 1, 2); PO(h, x, 15, 0, 2.5, 1, null, { duree: 1.2, attente: 1.5 }); h.tapis(x + 7 * U, x + 11 * U, 0, -1); h.objet(x + 9 * U, 1.4);
     return { l: 20, g: 0 };
   } },
-  { nom: "Porte et pique", f(h, x) { // juste derrière la porte, des piques : sauter dès qu'elle s'ouvre
-    S(h, x, 0, 18, 0); h.pilier(x + 3 * U, 0, 2, 2); PO(h, x, 9, 0, 3.5, 2); P(h, x, 10, 0); P(h, x, 11, 0); h.objet(x + 10.5 * U, 2.6);
+  { nom: "Coup de tête au-dessus des piques", f(h, x) { // le bouton est au plafond, juste au-dessus d'une rangée de piques : l'appuyer au sommet du saut
+    S(h, x, 0, 18, 0); h.dalle(x + 5 * U, x + 10 * U, 3.4); [6, 7, 8].forEach((i) => P(h, x, i, 0)); PO(h, x, 14, 0, 7, 2.9, null, { dessous: true, attente: 1.5 }); h.objet(x + 11.5 * U, 2.2);
     return { l: 18, g: 0 };
-  } },
-  { nom: "Bouton sur l'ascenseur", f(h, x) { // le bouton est posé sur un socle qu'on atteint par un ascenseur
-    S(h, x, 0, 20, 0); h.mobile(x + 3 * U, 1.8, 3, 1.4, 2.4, 0); h.dalle(x + 7 * U, x + 10 * U, 3.5); PO(h, x, 15, 0, 8, 3.5); h.objet(x + 9 * U, 5);
-    return { l: 20, g: 0 };
-  } },
-  { nom: "Scie gardienne", f(h, x) { // une scie va et vient devant le bouton : l'appuyer quand elle est loin
-    S(h, x, 0, 18, 0); h.pilier(x + 5 * U, 0, 1.5, 3); h.scieH(x + 6.5 * U, 2.4, 2, 1.8, 0, 12); PO(h, x, 13, 0, 6, 1.5);
-    return { l: 18, g: 0 };
-  } },
-  { nom: "Portes en série", f(h, x) { // trois portes rapprochées, trois boutons sur des piliers de plus en plus hauts
-    S(h, x, 0, 30, 0); [[3, 1], [10, 2], [17, 3]].forEach(([a, n]) => { h.pilier(x + a * U, 0, n, 2); PO(h, x, a + 5, 0, a + 0.5, n); });
-    h.objet(x + 18 * U, 4.6);
-    return { l: 30, g: 0 };
-  } },
-  { nom: "Choix de la porte", f(h, x) { // en haut, une porte sans bouton (il faut attendre) ; en bas, un bouton caché derrière un pique
-    S(h, x, 0, 20, 0); h.dalle(x + 3 * U, x + 17 * U, 3); PO(h, x, 14, 3); P(h, x, 6, 0); h.pilier(x + 8 * U, 0, 1, 1); PO(h, x, 14, 0, 8, 1, 2.5); h.objet(x + 10 * U, 4.6);
-    return { l: 20, g: 0 };
-  } },
-  { nom: "Porte et tapis", f(h, x) { // derrière la porte, un tapis accélérateur : ouvrir la porte à temps pour profiter de l'élan et sauter loin vers l'objet
-    S(h, x, 0, 14, 0); h.pilier(x + 3 * U, 0, 2, 2); PO(h, x, 8, 0, 3.5, 2); h.tapis(x + 9 * U, x + 14 * U, 0, 1); S(h, x, 20, 24, 0); h.objet(x + 17 * U, 3);
-    return { l: 24, g: 0 };
   } },
 ];
