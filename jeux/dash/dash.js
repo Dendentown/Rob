@@ -874,6 +874,7 @@
   // texte néon : dessiné lettre par lettre avec une image précalculée par lettre (police à chasse fixe) ; un texte qui change
   // à chaque image (chrono, distance) ne crée plus de nouvelle image à chaque fois (c'était une cause de saccades)
   const chasse = {};
+  const ecrits = {}; function ecrire(sel, t) { if (ecrits[sel] !== t) { ecrits[sel] = t; $(sel).textContent = t; } }
   function texte(t, x, y, taille, c, align) {
     t = String(t);
     const police = taille + "px 'Press Start 2P', monospace";
@@ -1346,8 +1347,8 @@
     }
     if (etat === "compte") texte(compte > 0.5 ? String(Math.ceil(compte - 0.5)) : "GO", W / 2, H / 2 - 40, 40, "#ffe14d");
     const lg = course ? course.longueur : LONGUEUR_COURSE;
-    $("#score").textContent = Math.min(lg, Math.floor(j.x / U)) + " / " + lg;
-    $("#vitesse").textContent = "×" + (M.vitesseJoueur(j) / 330).toFixed(2);
+    ecrire("#score", Math.min(lg, Math.floor(j.x / U)) + " / " + lg); // seulement quand ça change (écrire dans la page à chaque image la fait recalculer)
+    ecrire("#vitesse", "×" + (M.vitesseJoueur(j) / 330).toFixed(2));
   }
 
   // ---------- Boucle ----------

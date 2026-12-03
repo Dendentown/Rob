@@ -59,7 +59,7 @@ body::before {
   pointer-events: none;
 }
 @keyframes defile { to { background-position: 0 60px; } }
-.page-jeu::before { opacity: 0.2; }
+.page-jeu::before { opacity: 0.2; animation: none; } /* dans les jeux, la grille du fond ne défile pas : sur téléphone, la redessiner en 3D à chaque image faisait saccader le jeu */
 
 /* Lignes de balayage */
 body::after {
