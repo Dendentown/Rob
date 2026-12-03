@@ -1,4 +1,4 @@
-// Set TAMPON (sans numéro) — SOBRE (PROPOSITIONS, pas encore dans le jeu) : passages simples pour respirer entre les motifs, sans objet,
+// Set TAMPON (sans numéro) — SOBRE (dans le jeu depuis le 03/12/2026 : un passage juste avant chaque 333e bloc) : passages simples pour respirer entre les motifs, sans objet,
 // sans tapis ni plateforme : du sol, des trous, de petites montées et descentes d'un bloc. Chaque passage revient au niveau de départ.
 // 1 à 3 : les zones tampon du hors set (montée, descente, multi-trous) ; 4 à 10 : nouvelles.
 const U = 30;

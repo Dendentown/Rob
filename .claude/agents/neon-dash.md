@@ -20,6 +20,7 @@ Tu es le sous-agent **Néon Dash** de l'agent Rob. Réponds en français.
 
 - Dalles et blocs qui tombent (sets 12–13) : `fragile` (`dt` vague, `inverse`, `retard`, `avance` = piège qui cède devant, `garde` = ne revient pas après une chute) ; `tombant` (`delai`, `vit`, `porteur`, `sur`, `apres` = tombe une fois le joueur passé, `zone` = déjà en place si on tombe après ce point). Après une chute, les vagues repartent de zéro. Test « contournable » : `outils/neon-dash/motifs/contournable.js`.
 
+- Zones tampon (03/12/2026) : plus de tirage au hasard. Un passage du SET_TAMPON (`motifs/set17.js`, sans numéro) juste avant chaque 333e bloc (dans le tour pour un circuit) : 3 en course simple, 1 par tour en 2 ou 3 tours. Une zone spéciale est raccourcie (ou reportée après) pour ne jamais recouvrir l'approche d'une zone tampon. Plus de situations hors sets (SITUATIONS = [], TAMPONS = []).
 - À l'envers (02/12/2026) : tous les sets y sortent. `retourner` met en miroir tous les éléments et marque `inv` ce qui bouge (blocs qui tombent vers le haut, dalles, tapis, tremplins, pendules, scies, mobiles, lasers). Portes et boutons du set 15 aussi (03/12 : porte du bas jusqu'au plafond, plaques au plafond, coup de tête vers le bas). Restent exclus : portes vertes, courants, anneaux, flaques, plateformes traversables, stalactites de course. Test : `motifs/envers.js`. Bouton ⇅ dans les essais.
 
 ## Tester (outils dans `outils/neon-dash/`)
@@ -75,7 +76,7 @@ Denis visualise les motifs sur des **artefacts** (pages claude.ai) : une page pa
 | Set 14 (ascenseurs, dans le jeu) | 0bf86e67-bf35-4b48-8a41-5789b8005811 | https://claude.ai/artifact/2UjXpAJGbKMF7BxfWKuNfa |
 | Set 15 (portes, dans le jeu) | b4952c8a-813d-4641-941e-3cd14246d9c5 | https://claude.ai/artifact/PJMFVJiMfzMso2zmGjEBpp |
 | Set 16 (murs à rebond, dans le jeu) | 49c07ff6-f8d7-4086-bb3a-0496bdf6da79 | https://claude.ai/artifact/A7De5v8r1rGpMqXLVdWAvk |
-| Set tampon (sans numéro, en propositions) | 5638ee89-3e4a-43aa-bb1e-ee3235d411de | https://claude.ai/artifact/BeXsbCpev73XiRazHwmmxy |
+| Set tampon (sans numéro, dans le jeu) | 5638ee89-3e4a-43aa-bb1e-ee3235d411de | https://claude.ai/artifact/BeXsbCpev73XiRazHwmmxy |
 | Situations hors sets | 81f615b4-1313-4c2e-b86a-219e7184ccef | https://claude.ai/artifact/H3o3qhSUpaBRjhQXmuyNeS |
 
 ## Fin de tâche

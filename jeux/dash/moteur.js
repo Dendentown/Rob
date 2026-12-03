@@ -53,6 +53,7 @@
     // jamais deux fois la même à la suite, et le normal est en moyenne plus long que chacune d'elles.
     m.speciales = true;
     m.prochaineSpeciale = 60 + m.alea() * 90; // (en blocs)
+    m.prochainTampon = 333; // zone tampon juste avant chaque 333e bloc (dans le tour, pour un circuit)
     m.derniereSpeciale = null;
     return m;
   }
@@ -2019,8 +2020,56 @@
     } },
     ];
   })());
+  // SET TAMPON (03/12/2026, sans numéro) : passages sobres (sol, trous, petites marches), placés juste avant chaque 333e bloc
+  const SET_TAMPON = (function () {
+    const S = (h, x, a, b, g) => h.sol(x + a * U, x + b * U, g);
+    return [
+
+    { nom: "Montée", f(h, x) { // une marche d'un bloc, un long palier, puis on redescend
+      S(h, x, 0, 3, 0); S(h, x, 3, 10, 1); S(h, x, 10, 13, 0);
+      return { l: 13, g: 0 };
+    } },
+    { nom: "Descente", f(h, x) { // on descend d'un bloc, un long palier, puis une petite marche pour remonter
+      S(h, x, 0, 3, 0); S(h, x, 3, 10, -1); S(h, x, 10, 13, 0);
+      return { l: 13, g: 0 };
+    } },
+    { nom: "Multi-trous", f(h, x) { // petites îles au-dessus du vide, à des hauteurs qui changent un peu
+      S(h, x, 0, 2, 0); S(h, x, 4, 6, 0); S(h, x, 7.8, 9.8, 1); S(h, x, 11.5, 13.5, 0); S(h, x, 15.3, 18.5, 0);
+      return { l: 18.5, g: 0 };
+    } },
+    { nom: "Trou", f(h, x) { // un seul trou
+      S(h, x, 0, 4, 0); S(h, x, 7, 12, 0);
+      return { l: 12, g: 0 };
+    } },
+    { nom: "Deux trous", f(h, x) { // deux trous d'affilée
+      S(h, x, 0, 3, 0); S(h, x, 5.5, 9, 0); S(h, x, 11.5, 15, 0);
+      return { l: 15, g: 0 };
+    } },
+    { nom: "Grand trou", f(h, x) { // un trou large : sauter tôt
+      S(h, x, 0, 4, 0); S(h, x, 8, 13, 0);
+      return { l: 13, g: 0 };
+    } },
+    { nom: "Vallons", f(h, x) { // le sol monte et descend d'un bloc, deux fois
+      S(h, x, 0, 4, 0); S(h, x, 4, 8, 1); S(h, x, 8, 12, 0); S(h, x, 12, 16, 1); S(h, x, 16, 19, 0);
+      return { l: 19, g: 0 };
+    } },
+    { nom: "Marche et trou", f(h, x) { // une marche, puis un trou en redescendant
+      S(h, x, 0, 3, 0); S(h, x, 3, 7, 1); S(h, x, 9.5, 14, 0);
+      return { l: 14, g: 0 };
+    } },
+    { nom: "Trou et marche", f(h, x) { // un trou, de l'autre côté un peu plus haut, puis on redescend
+      S(h, x, 0, 4, 0); S(h, x, 6.5, 10, 1); S(h, x, 10, 13, 0);
+      return { l: 13, g: 0 };
+    } },
+    { nom: "Creux", f(h, x) { // un creux d'un bloc avec un petit trou au fond
+      S(h, x, 0, 3, 0); S(h, x, 3, 6.5, -1); S(h, x, 8.5, 13, -1); S(h, x, 13, 16, 0);
+      return { l: 16, g: 0 };
+    } },
+    ];
+  })();
   // zones tampon (passages simples qui temporisent entre les motifs) et situations spéciales gardées
-  const TAMPONS = ["montee", "descente", "multi-trous"]; // (slalom retiré le 03/12/2026)
+  const TAMPONS = []; // (03/12/2026 : les zones tampon viennent du SET_TAMPON, placées tous les 333 blocs ; slalom retiré)
+  const TAMPON_TOUS = 333, TAMPON_AVANCE = 40; // un passage du set tampon juste avant chaque 333e bloc (dès qu'on est à moins de 40 blocs)
   const SITUATIONS = []; // (mur-rebond → set 16, anneau retiré le 03/12/2026, portes → set 15, souterrain → set 9, zones sombres → set 10, lasers et tremplin → set 11, éboulement → set 12, effondrement → set 13, ascenseurs → set 14, deux-voies → set 7, pendules → set 1)
   let infosFaites = false;
   function infosMotifs() { // hauteur de chaque motif, et s'il peut servir dans une partie à l'envers
@@ -2040,7 +2089,7 @@
   const deuxParmi = (n, a) => { const i = (a() * n) | 0, j = (i + 1 + ((a() * (n - 1)) | 0)) % n; return [i, j]; };
   // Choix du prochain passage : surtout des motifs, en changeant de set à chaque fois (jamais deux fois
   // le même passage d'affilée), avec de temps en temps une zone tampon ou une situation spéciale.
-  function choisirPassage(m, d, envers) {
+  function choisirPassage(m, d, envers, tampon) {
     infosMotifs();
     const a = m.alea, der = m.dernierPassage || {};
     const ok = (c) => c.min <= d && (!c.possible || c.possible(m.g)) && c.nom !== der.nom;
@@ -2049,12 +2098,15 @@
     const tampons = MORCEAUX.filter((c) => TAMPONS.includes(c.nom) && ok(c));
     const situations = envers ? [] : MORCEAUX.filter((c) => SITUATIONS.includes(c.nom) && ok(c));
     const r = a();
-    let type = "motif";
-    if (der.type !== "tampon" && tampons.length && (r < 0.18 || !sets.length)) type = "tampon";
+    let type = tampon ? "tampon" : "motif";
+    if (type === "tampon" || (!sets.length && !situations.length)) type = "tampon";
     else if (der.type !== "situation" && situations.length && (r < 0.4 || !sets.length)) type = "situation";
     else if (!sets.length) type = tampons.length ? "tampon" : "situation";
     let choix = null, motif = null, set = der.set;
-    if (type === "motif") {
+    if (type === "tampon") { // un passage du set tampon (jamais le même deux fois de suite)
+      const l = SET_TAMPON.filter((mo) => mo.nom !== der.nom);
+      motif = l[(a() * l.length) | 0]; set = -1;
+    } else if (type === "motif") {
       set = sets[(a() * sets.length) | 0];
       const l = motifsDe(set); motif = l[(a() * l.length) | 0];
     } else {
@@ -2092,9 +2144,14 @@
       // partie spéciale ? (pas trop près de l'arrivée ; jamais la même que la précédente)
       // circuit : exactement UNE zone spéciale par tour ; sur un tour court (3 tours de 333 blocs) elle est plus courte (60 à 90 blocs)
       const court = m.circuit && m.fin / U <= 400;
-      if (!envers && m.speciales && d >= m.prochaineSpeciale && m.fin / U - d > (court ? 130 : m.circuit ? 250 : 90) && !(m.circuit && m.nbSpeciales >= 1)) { // circuit (2 ou 3 tours) : une seule zone spéciale par tour
+      const tamponDu = !envers && d >= m.prochainTampon - TAMPON_AVANCE; // juste avant le 333e bloc : zone tampon
+      // une zone spéciale doit finir avant l'approche de la zone tampon : sinon on la raccourcit, ou on la reporte juste après
+      const placeSpeciale = m.prochainTampon - TAMPON_AVANCE - 50 - d; // blocs disponibles (marge pour la sortie)
+      if (!tamponDu && !envers && m.speciales && d >= m.prochaineSpeciale && placeSpeciale < 60) m.prochaineSpeciale = m.prochainTampon + 5;
+      if (tamponDu) { ({ choix, motif } = choisirPassage(m, d, envers, true)); m.prochainTampon += TAMPON_TOUS; (m.tampons = m.tampons || []).push(Math.round(d)); }
+      else if (!envers && m.speciales && d >= m.prochaineSpeciale && m.fin / U - d > (court ? 130 : m.circuit ? 250 : 90) && !(m.circuit && m.nbSpeciales >= 1)) { // circuit (2 ou 3 tours) : une seule zone spéciale par tour
         const nom = m.derniereSpeciale === "vaisseau" ? "envers" : m.derniereSpeciale === "envers" ? "vaisseau" : m.alea() < 0.5 ? "envers" : "vaisseau";
-        const long = court ? 60 + m.alea() * 30 : 60 + m.alea() * 90; // spéciale : 60 à 150 blocs (≈ 105 en moyenne)
+        const long = Math.min(placeSpeciale, court ? 60 + m.alea() * 30 : 60 + m.alea() * 90); // spéciale : 60 à 150 blocs (≈ 105 en moyenne), sans empiéter sur la zone tampon
         m.nbSpeciales = (m.nbSpeciales || 0) + 1;
         m.derniereSpeciale = nom;
         choix = MORCEAUX.find((c) => c.nom === nom);
