@@ -687,6 +687,8 @@
       tremplin: (x, g) => m.tremplins.push({ id: id(), x: X(x), y: Y(g) }),
       // porte verte : tombe du plafond (niveau gHaut) jusqu'au sol derrière le premier qui passe ; les suivants attendent 1 s contre elle
       porteVerte: (x, gHaut) => m.vertes.push({ id: id(), x: X(x), y: Y(gHaut), w: 0.6 * U, h: Y(0) - Y(gHaut), fermee: false }),
+      // porte à interrupteur (set 15) : fermée du haut de l'écran jusqu'au sol g ; le bouton (posé au niveau gb) l'ouvre, sinon elle s'ouvre après une attente
+      porte: (x, g, xb, gb, gHaut) => { const y0 = gHaut != null ? Y(gHaut) : -400, p = { id: id(), x: X(x), y: y0, w: 0.6 * U, h: Y(g) - y0 }; m.portes.push(p); if (xb != null) m.boutons.push({ id: id(), x: X(xb), y: Y(gb), w: U, porte: p.id }); return p; },
       // motif « à choix » : on ne place que les emplacements tirés (v = liste d'indices)
       place: (x, v, slots) => (v || []).forEach((i) => { const [c, g] = slots[i]; h.objet(x + c * U, g + 0.5); }),
     };

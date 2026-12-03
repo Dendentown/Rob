@@ -6,10 +6,12 @@ for (let k = 1; k <= 20; k++) { if (!fs.existsSync(`${__dirname}/../motifs/set${
   const set = require(`../motifs/set${k}.js`);
   set.forEach((mo, i) => {
     const { m, x0, x1 } = B.monde(mo);
-    const L0 = x0 - U, L1 = x1 + U, sc = 0.45, top = M.yDe(0) - (k === 9 ? 5 : k === 10 ? 7 : k === 11 ? 10 : k === 12 || k === 13 ? 8 : 11) * U, bot = M.yDe(k === 9 || k === 10 || k === 14 ? -3 : 0) + U;
+    const L0 = x0 - U, L1 = x1 + U, sc = 0.45, top = M.yDe(0) - (k === 9 ? 5 : k === 10 ? 7 : k === 11 ? 10 : k === 12 || k === 13 ? 8 : 11) * U, bot = M.yDe(k === 9 || k === 10 || k === 14 || k === 15 ? -3 : 0) + U;
     const W = Math.ceil((L1 - L0) * sc), H = Math.ceil((bot - top) * sc);
     const X = (x) => (x - L0) * sc, Y = (y) => (y - top) * sc, out = [];
     const rect = (x, y, w, h, st, fill) => { const y0 = Math.max(y, top - 10), y1 = Math.min(y + h, bot + 10); if (y1 <= y0) return; out.push(`<rect x="${X(x)}" y="${Y(y0)}" width="${w * sc}" height="${Math.max(2, (y1 - y0) * sc)}" fill="${fill || "#0c0424"}" stroke="${st}" stroke-width="1.5"/>`); };
+    (m.portes || []).forEach((o) => out.push(`<rect x="${X(o.x)}" y="${Y(Math.max(o.y, top))}" width="${Math.max(3, o.w * sc)}" height="${(o.y + o.h - Math.max(o.y, top)) * sc}" fill="#ff8a1f" fill-opacity="0.7"/>`));
+    (m.boutons || []).forEach((o) => out.push(`<rect x="${X(o.x)}" y="${Y(o.y - 6)}" width="${o.w * sc}" height="${6 * sc}" fill="#ffe14d"/>`));
     (m.sombres || []).forEach((z) => out.push(`<rect x="${X(z.x)}" y="0" width="${z.w * sc}" height="${H}" fill="#000" fill-opacity="0.55" stroke="#6b4fa8" stroke-dasharray="4 3"/>`));
     m.rects.forEach((q) => rect(q.x, q.y, q.w, q.h, q.type === "sol" ? "#19f0ff" : q.type === "plafond" ? "#19f0ff" : q.traverse ? "#3d7bff" : "#3dff7a"));
     m.piques.forEach((p) => { const b = Y(p.y), t = p.bas ? b + U * sc * 0.8 : b - U * sc * 0.8; out.push(`<polygon points="${X(p.x) + 1},${b} ${X(p.x) + U * sc / 2},${t} ${X(p.x) + U * sc - 1},${b}" fill="#ff2bd6"/>`); });

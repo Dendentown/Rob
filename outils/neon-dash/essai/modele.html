@@ -176,6 +176,8 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
       if (r0.haut) ctx.restore();
     });
     // pièges animés (blocs qui tombent, mobiles, fragiles, portes)
+    monde.boutons.forEach((o) => { if (!visible(o)) return; const X = versEcran(o.x), on = j && j.trig[o.porte] != null; // bouton de porte
+      ctx.fillStyle = on ? "#3dff8a" : "#ffe14d"; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 8; ctx.fillRect(X + 4, o.y - (on ? 3 : 7), o.w - 8, on ? 3 : 7); ctx.shadowBlur = 0; });
     M.rectsDuMoment(monde, j).forEach((r) => { if (r.src && visible(r)) bloc(versEcran(r.x), r.y, r.w, r.h); });
     monde.piques.forEach((p) => {
       if (p.detruit || p.cache || !visible(p)) return;

@@ -43,6 +43,7 @@ function aides(m) {
     mobile: (x, g, w, amp, P, ph, o) => m.mobiles.push(Object.assign({ id: id(), x, w: (w || 3) * U, h: 0.5 * U, yc: yDe(g), amp: (amp || 1.5) * U, P: P || 2.2, ph: ph || 0 }, o || {})),
     sombre: (x1, x2) => m.sombres.push({ id: id(), x: x1, w: x2 - x1 }), // zone sombre (seul un halo autour du cube éclaire)
     porteVerte: (x, gHaut) => m.vertes.push({ id: id(), x, y: yDe(gHaut), w: 0.6 * U, h: yDe(0) - yDe(gHaut), fermee: false }),
+    porte: (x, g, xb, gb, gHaut) => { const y0 = gHaut != null ? yDe(gHaut) : -400, p = { id: id(), x, y: y0, w: 0.6 * U, h: yDe(g) - y0 }; m.portes.push(p); if (xb != null) m.boutons.push({ id: id(), x: xb, y: yDe(gb), w: U, porte: p.id }); return p; },
   };
 }
 
