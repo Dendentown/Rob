@@ -11,9 +11,11 @@ const PO = (h, x, a, g, xb, gb, gHaut, o) => h.porte(x + a * U, g, xb == null ? 
 const DUREE3 = 1.5; // porte minutée du 3 : en sautant les 3 piques on arrive à temps ; se cogner à un pique fait arriver trop tard
 const BT = (h, x, a, g, p, o) => h.bouton(x + a * U, g, p, o);
 module.exports = [
-  { nom: "Porte", f(h, x) { // (hors set) un interrupteur sur un socle ouvre la porte ; sinon elle s'ouvre après une attente
-    S(h, x, 0, 13, 0); h.pilier(x + 3 * U, 0, 2, 2); PO(h, x, 9, 0, 3.5, 2);
-    return { l: 13, g: 0 };
+  { nom: "Trois interrupteurs", f(h, x) { // porte violette à 3 verrous : 3 interrupteurs au plafond, à des hauteurs différentes ; sauter au bon moment et à la bonne hauteur
+    S(h, x, 0, 23, 0);
+    const p = PO(h, x, 19, 0, null, null, null, { verrous: 3, attente: 2 });
+    [[4, 2.4], [9, 3.1], [14, 3.8]].forEach(([a, g]) => { h.pilierHaut(x + a * U, g, 2); BT(h, x, a + 0.5, g, p, { dessous: true }); });
+    return { l: 23, g: 0 };
   } },
   { nom: "Coup de tête", f(h, x) { // le bouton est sous une plateforme : sauter dessous pour l'appuyer de la tête ; l'objet est sur la plateforme
     S(h, x, 0, 18, 0); h.dalle(x + 4 * U, x + 9 * U, 2.6); PO(h, x, 14, 0, 6, 2.1, null, { dessous: true, attente: 1.5 }); P(h, x, 11, 0); h.objet(x + 7.5 * U, 3.4);
