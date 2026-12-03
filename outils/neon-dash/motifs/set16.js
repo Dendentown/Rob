@@ -28,7 +28,7 @@ module.exports = [
     return { l: 20, g: 3 };
   } },
   { nom: "Mur, bulle, mur", f(h, x) { // monter un petit mur, sauter vers une bulle au-dessus du vide, double saut jusqu'au grand mur d'en face, le monter
-    S(h, x, 0, 3, 0); R(h, x, 4, -3, 6, 1.5); h.bulle(x + 8 * U, 3.6); R(h, x, 11, -3, 10, 1.5); S(h, x, 14, 20, 3); h.objet(x + 8 * U, 6.2);
+    S(h, x, 0, 3, 0); R(h, x, 4, -3, 6, 1.5); h.bulle(x + 8 * U, 3.6); R(h, x, 11, -3, 10, 1.5); S(h, x, 14, 20, 3); h.objet(x + 8 * U, 1.8);
     return { l: 20, g: 3 };
   } },
   { nom: "Grand saut", f(h, x) { // un haut mur, un grand vide, un mur plus bas en face : sauter du sommet, attraper l'objet au milieu, se coller en face
