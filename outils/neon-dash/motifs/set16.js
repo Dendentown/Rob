@@ -56,11 +56,12 @@ module.exports = [
     h.objet(x + 24.5 * U, 1.1); S(h, x, 31, 36, 0);
     return { l: 36, g: 0 };
   } },
-  { nom: "Deux chemins", f(h, x) { // un mur qui avance ; une fois dessus : sauter vers le grand mur et le chemin fixe (deux piques),
-    // ou, avant que le mur arrive en butée contre la plateforme, sauter par-dessus et tomber dans l'ouverture jusqu'à l'objet en bas du grand mur, puis le remonter (passage traversable)
-    S(h, x, 0, 3, 0); RA(h, x, 8, 6, 9, 1.5, 3.5, 5.9, 1.2);
-    R(h, x, 16.5, -3, 9.5, 1.5); h.objet(x + 16 * U, -1.8); S(h, x, 18, 33, 6.5);
-    h.traverse(x + 15.4 * U, x + 16.5 * U, 2.5); // plateforme entre les murs : le mur qui avance la rejoint en butée (accès fermé) ; contre le grand mur, un bout traversable par le bas pour remonter P(h, x, 25, 6.5); P(h, x, 29, 6.5);
-    return { l: 33, g: 6.5 };
+  { nom: "Deux chemins", f(h, x) { // un mur qui avance jusqu'à une plateforme au niveau de son sommet (traversable par le bas, pas par le haut) ;
+    // rester dessus jusqu'à la butée : on passe sur la plateforme puis le chemin du haut (deux piques) ;
+    // ou, avant la butée, passer par-dessus et tomber dans l'ouverture jusqu'à l'objet en bas du grand mur, puis le remonter à travers la plateforme
+    S(h, x, 0, 3, 0); RA(h, x, 8, 6, 9, 1.5, 3.5, 4.5, 1.2);
+    h.traverse(x + 14 * U, x + 16.5 * U, 6); R(h, x, 16.5, -3, 10.5, 1.5); h.objet(x + 16 * U, -1.8);
+    S(h, x, 18, 33, 7.5); P(h, x, 25, 7.5); P(h, x, 29, 7.5);
+    return { l: 33, g: 7.5 };
   } },
 ];

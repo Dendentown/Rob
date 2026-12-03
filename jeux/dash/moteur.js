@@ -2290,7 +2290,7 @@
         if (j.recul > 0 && xa >= r.x + r.w - 3) { j.x = r.x + r.w - 1; j.recul = 0; continue; }
         j.x = Math.min(j.x, r.x - U + 1); j.v = r.src && r.src.vx && r.src.vx * tPiege(r.src, j) < r.src.course ? r.src.vx + 60 : 0; contreMur = true; // mur qui avance (set 16) : il nous emporte
         if (r.type === "rebond" && !vaisseau && appui && !j.sol && (j.rebonds < 4 || (r.src && r.src.vx)) && j.vy * s > -250) { // mur qui avance : rebonds sans limite (on reste dessus)
-          j.vy = SAUT_V * s; j.tenu = true; j.rebonds++; ev.push("rebond");
+          j.vy = SAUT_V * s; j.tenu = true; if (!(r.src && r.src.vx)) j.rebonds++; ev.push("rebond"); // un mur qui avance ne compte pas dans les 4 rebonds
         }
         if (!ev.includes("bloque")) ev.push("bloque");
       }
