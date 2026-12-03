@@ -18,7 +18,7 @@ module.exports = [
   { nom: "Trois interrupteurs", f(h, x) { // porte violette à 3 verrous : 3 interrupteurs au plafond, à des hauteurs différentes ; sauter au bon moment et à la bonne hauteur
     S(h, x, 0, 23, 0);
     const p = PO(h, x, 19, 0, null, null, null, { verrous: 3, attente: 2 });
-    [[4, 2.4], [9, 3.1], [14, 3.8]].forEach(([a, g]) => { h.pilierHaut(x + a * U, g, 2); BT(h, x, a + 0.5, g, p, { dessous: true }); });
+    [[4, 2.7], [9, 3.4], [14, 4.1]].forEach(([a, g]) => { h.pilierHaut(x + a * U, g, 2); BT(h, x, a + 0.5, g, p, { dessous: true }); });
     return { l: 23, g: 0 };
   } },
   { nom: "Coup de tête", f(h, x) { // le bouton est sous une plateforme : sauter dessous pour l'appuyer de la tête ; l'objet est sur la plateforme

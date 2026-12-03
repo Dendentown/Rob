@@ -2335,7 +2335,7 @@
     }
     for (const o of m.boutons) {
       if (o.sur != null && j.trig[o.sur] != null && j.t - j.trig[o.sur] > FRAGILE_DELAI) continue; // bouton posé sur une dalle fissurée : il part avec elle
-      const touche = j.x + U > o.x && j.x < o.x + o.w && (o.dessous ? Math.abs(j.y - o.y) < 6 : j.y + U > o.y - 10 && j.y < o.y); // dessous : coup de tête
+      const touche = j.x + U > o.x && j.x < o.x + o.w && (o.dessous ? j.vy <= 0 && Math.abs(j.y - o.y) < 6 : j.y + U > o.y - 10 && j.y < o.y); // dessous : coup de tête
       if (!touche) continue;
       const p = m.portes.find((q) => q.id === o.porte); if (!p) continue;
       if (p.inverse) { if (j.trig["f" + p.id] == null) { j.trig["f" + p.id] = j.t; ev.push("porteRouge"); } continue; } // dalle rouge : ferme la porte
