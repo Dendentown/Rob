@@ -2172,7 +2172,7 @@
   function rectsDuMoment(m, j) {
     const l = m.rects.slice();
     m.tombants.forEach((o) => { if (!o.detruit) l.push({ x: o.x, y: yTombant(o, j), w: o.w, h: o.h, type: "tombant", src: o }); });
-    m.mobiles.forEach((o) => l.push({ x: o.x, y: yMobile(o, tPiege(o, j)), w: o.w, h: o.h, type: "mobile", src: o, traverse: o.traverse, inv: o.inv }));
+    m.mobiles.forEach((o) => l.push({ x: o.x, y: yMobile(o, tPiege(o, j)), w: o.w, h: o.h, type: o.rebond ? "rebond" : "mobile", src: o, traverse: o.traverse, inv: o.inv }));
     m.fragiles.forEach((o) => { if (!fragileTombe(o, j)) l.push({ x: o.x, y: o.y, w: o.w, h: o.h, type: "fragile", src: o }); });
     m.portes.forEach((o) => { if (!o.detruit && !porteOuverte(o, j)) l.push({ x: o.x, y: o.y, w: o.w, h: o.h, type: "porte", src: o }); });
     m.vertes.forEach((o) => { if (o.fermee && !o.detruit && j.x + U <= o.x + 6) l.push({ x: o.x, y: o.y, w: o.w, h: o.h, type: "porte", src: o }); });
