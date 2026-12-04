@@ -512,86 +512,17 @@
       const fixe = (x1, w, n1, n2) => m.rects.push({ id: m.id++, x: x1, y: yN(n2), w, h: (n2 - n1) * U, type: "bloc", fixe: true });
       m.portails.push({ id: m.id++, x: x + 3 * U, haut, bas: sol0, mode: "vaisseau" });
       let cx = x + 7 * U;
-      const types = ["scies", "cubes", "serre", "lasers", "zigzag", "courant", "vitesse", "lasersH"];
       // longueur voulue (en blocs) : un quart de la course quand c'est LA partie vaisseau
       const longueur = m.longVaisseau || 100;
-      let precedent = "";
-      for (let k = 0; cx - x < (longueur - 30) * U; k++) {
-        let t = types[(a() * types.length) | 0];
-        if (t === precedent) t = types[(types.indexOf(t) + 1) % types.length];
-        precedent = t;
-        m.reperes.push({ x: cx, g, nom: "vaisseau-" + t, mode: "vaisseau", yv: milieu });
-        if (t === "courant") {
-          // COURANT D'AIR : une zone pousse le vaisseau vers le haut ou vers le bas (il faut compenser),
-          // avec deux blocs en suspension à éviter
-          const f = a() < 0.5 ? -1100 : 1100; // force d'avant (les piques au sol et au plafond restent)
-          m.courants.push({ id: m.id++, x: cx + U, w: 17 * U, y1: haut, y2: sol0, f });
-          // des piques tout le long du sol et du plafond : impossible de se laisser plaquer
-          for (let i = 1; i < 18; i++) { pique(m, cx + i * U, sol0); pique(m, cx + i * U, haut, true); }
-          const flotte = (bx, n) => m.rects.push({ id: m.id++, x: bx, y: yN(n + 1), w: U, h: U, type: "bloc", fixe: true });
-          flotte(cx + 6 * U, 3 + a());
-          flotte(cx + 12 * U, f < 0 ? 5.5 : 2);
-          cx += 19 * U;
-        } else if (t === "vitesse") {
-          // ANNEAUX DE VITESSE : passer dedans donne un élan (un bonus pour qui vise bien)
-          // seulement 3 anneaux, alignés au milieu du couloir
-          for (let i = 0; i < 3; i++) m.anneauxV.push({ id: m.id++, x: cx + (4 + i * 5) * U, y: yN(4), r: 0.9 * U });
-          cx += 19 * U;
-        } else if (t === "lasersH") {
-          // LASER QUI SUIT : un rayon horizontal sur toute la zone ; il se charge en suivant la hauteur du joueur,
-          // se bloque un instant (il clignote) puis tire et coupe la zone en deux : il faut s'écarter de la ligne
-          const P = 1.8;
-          m.lasersH.push({ id: m.id++, x: cx, w: 21 * U, y: milieu, P, ph: 0, suit: true });
-          // et des lasers CONSTANTS le long du sol et du plafond : impossible de s'y coller
-          m.lasersH.push({ id: m.id++, x: cx, w: 21 * U, y: sol0 - 5, P, ph: 0, toujours: true });
-          m.lasersH.push({ id: m.id++, x: cx, w: 21 * U, y: haut + 5, P, ph: 0, toujours: true });
-          cx += 22 * U;
-        } else if (t === "scies") {
-          // scies qui vont du sol jusqu'au plafond (amplitude = demi-hauteur du couloir moins leur rayon)
-          for (let i = 0; i < 3; i++) m.scies.push({ id: m.id++, x: cx + (3 + i * 4.5) * U, yc: yN(4), amp: 4 * U - 14, P: 1.6 + a() * 0.8, ph: a() * 6.283, r: 14 });
-          cx += 16 * U;
-        } else if (t === "cubes") {
-          // obstacles variés : piliers (sol ou plafond) parfois terminés par un pique, et blocs en suspension
-          for (let i = 0; i < 5; i++) {
-            const ox = cx + (2 + i * 4) * U, r = a();
-            if (r < 0.35) { // pilier du sol
-              const h = 1 + a() * 1.2;
-              fixe(ox, U, 0, h);
-              if (a() < 0.5) pique(m, ox, yN(h));
-            } else if (r < 0.7) { // pilier du plafond
-              const b = 6.3 + a() * 0.7;
-              fixe(ox, U, b, 8);
-              if (a() < 0.5) pique(m, ox, yN(b), true);
-            } else { // bloc en suspension, au milieu du couloir
-              const n1 = 2.8 + a() * 1.6;
-              fixe(ox, U * (a() < 0.4 ? 2 : 1), n1, n1 + 1);
-            }
-          }
-          cx += 22 * U;
-        } else if (t === "serre" || t === "zigzag") {
-          // couloir (4,5 blocs de haut) dont le centre monte et descend en pente douce
-          const pas = 3;
-          const chemin = t === "zigzag" ? [3, 3.5, 4, 4.5, 5, 5, 4.5, 4, 3.5, 3] : [];
-          if (t === "serre") { let c = 4; for (let i = 0; i < 7; i++) { c = Math.max(3, Math.min(5, c + (a() < 0.5 ? -0.5 : 0.5))); chemin.push(c); } }
-          chemin.forEach((c, i) => {
-            // couloir de 4,5 blocs ; dans le zigzag il se resserre jusqu'à 2,6 blocs
-            const demi = t === "zigzag" ? 2.25 - (0.95 * i) / (chemin.length - 1) : 2.25;
-            fixe(cx + (1 + i * pas) * U, pas * U, 0, c - demi);
-            fixe(cx + (1 + i * pas) * U, pas * U, c + demi, 8);
-          });
-          cx += (2 + chemin.length * pas) * U;
-        } else {
-          // portes laser comme en mode normal, mais sur toute la hauteur du couloir :
-          // une moitié basse et une moitié haute qui s'allument à tour de rôle (jamais les deux à la fois),
-          // deux portes espacées de 11 blocs, un peu décalées dans le temps
-          const ph = a() * 6.283, P = 1.4;
-          [4, 15].forEach((i, q) => {
-            const f = ph + q * 1.7, lx = cx + i * U + 12;
-            m.lasers.push({ id: m.id++, x: lx, w: 6, y1: yN(4), y2: yN(0), P, ph: f });
-            m.lasers.push({ id: m.id++, x: lx, w: 6, y1: yN(8), y2: yN(4), P, ph: f + Math.PI });
-          });
-          cx += 20 * U;
-        }
+      // situations tirées dans les SETS VAISSEAU : jamais deux situations du même set à la suite
+      let precedent = -1;
+      while (cx - x < (longueur - 30) * U) {
+        let s = (a() * (SETS_VAISSEAU.length - (precedent < 0 ? 0 : 1))) | 0;
+        if (precedent >= 0 && s >= precedent) s++;
+        precedent = s;
+        const set = SETS_VAISSEAU[s], situ = set.liste[(a() * set.liste.length) | 0];
+        m.reperes.push({ x: cx, g, nom: "vaisseau-" + set.nom + "-" + situ.nom, mode: "vaisseau", yv: milieu });
+        cx += (situ.f(set.aides(m, sol0, a), cx) + 2) * U;
       }
       m.portails.push({ id: m.id++, x: cx + 2 * U, haut, bas: sol0, mode: "cube" });
       const l = Math.ceil((cx - x) / U) + 6;
@@ -700,6 +631,121 @@
     };
     return h;
   }
+  // SETS VAISSEAU (04/12/2026) : 6 sets de 10 situations (source : outils/neon-dash/motifs/vaisseau.js).
+  // Chaque situation f(v, x) pose ses obstacles dans le couloir (sol au niveau 0, plafond au niveau 8) et renvoie sa longueur.
+  const SETS_VAISSEAU = (() => {
+
+    function aides(m, sol0, a) {
+      const yN = (n) => sol0 - n * U;
+      return {
+        U, a, yN, m,
+        fixe: (x, w, n1, n2) => m.rects.push({ id: m.id++, x, y: yN(n2), w, h: (n2 - n1) * U, type: "bloc", fixe: true }),
+        pique: (x, n, bas) => m.piques.push({ id: m.id++, x, y: yN(n), bas: !!bas }),
+        scie: (x, n, amp, P, ph, r) => m.scies.push({ id: m.id++, x, yc: yN(n), amp: amp * U, P: P || 1.6, ph: ph || 0, r: r || 14 }),
+        scieH: (x, n, ax, P, ph, r) => m.scies.push({ id: m.id++, x, yc: yN(n), amp: 0, ax: ax * U, P: P || 2, ph: ph || 0, r: r || 14 }), // va et vient de gauche à droite
+        laser: (x, n1, n2, P, ph) => m.lasers.push({ id: m.id++, x: x + 12, w: 6, y1: yN(n2), y2: yN(n1), P: P || 1.4, ph: ph || 0 }),
+        laserH: (x, w, n, P, ph, o) => m.lasersH.push(Object.assign({ id: m.id++, x, w: w * U, y: yN(n), P: P || 1.8, ph: ph || 0 }, o || {})),
+        courant: (x, w, f, n1, n2) => m.courants.push({ id: m.id++, x, w: w * U, y1: yN(n2 == null ? 8 : n2), y2: yN(n1 || 0), f }),
+        anneau: (x, n) => m.anneauxV.push({ id: m.id++, x, y: yN(n), r: 0.9 * U }),
+      };
+    }
+    // couloir dont le centre suit `chemin` (un point tous les `pas` blocs), de demi-hauteur `demi`
+    const couloir = (v, x, chemin, demi, pas) => chemin.forEach((c, i) => {
+      const d = typeof demi === "function" ? demi(i) : demi;
+      v.fixe(x + i * pas * U, pas * U, 0, c - d); v.fixe(x + i * pas * U, pas * U, c + d, 8);
+    });
+    const S = (nom, f) => ({ nom, f });
+    // piques tout le long du sol et du plafond, de a à b : impossible de passer collé au sol ou au plafond
+    const ras = (v, x, a, b) => { for (let i = a; i < b; i++) { v.pique(x + i * U, 0); v.pique(x + i * U, 8, true); } };
+
+    const SCIES = [
+      S("Scies", (v, x) => { for (let i = 0; i < 3; i++) v.scie(x + (3 + i * 4.5) * U, 4, 4 - 14 / U, 1.6 + v.a() * 0.8, v.a() * 6.283); return 16; }),
+      S("Vague de scies", (v, x) => { [2, 4.5, 7, 12, 14.5, 17].forEach((i, k) => v.scie(x + i * U, 4, 3.4, 3.6, k * 0.7)); return 20; }), // lente ; deux vagues de 3 avec un espace au milieu pour souffler
+      S("Scies en quinconce", (v, x) => { for (let i = 0; i < 6; i++) v.scie(x + (2.5 + i * 3.6) * U, i % 2 ? 8 : 0, 0, 1, 0, 70); v.m.scies.slice(-6).forEach((o) => (o.pousse = 0.4)); return 22; }), // grosses scies à moitié dans le sol et le plafond, en alternance ; elles repoussent moins
+      S("Scie géante", (v, x) => { v.scie(x + 8 * U, 4, 2.5, 3, 0, 42); ras(v, x, 4, 13); return 16; }),
+      S("Scies en duo", (v, x) => { for (let i = 0; i < 3; i++) { v.scie(x + (3 + i * 7.5) * U, 4, 3.2, 6, i * 1.2); v.scie(x + (3 + i * 7.5) * U, 4, 3.2, 6, i * 1.2 + Math.PI); /* lentes et espacées (04/12) */ } return 21; }),
+      S("Scies au ras", (v, x) => { for (let i = 0; i < 9; i++) { v.scie(x + (2 + i * 2) * U, 0, 0, 1, 0, 18); v.scie(x + (2 + i * 2) * U, 8, 0, 1, 0, 18); }
+        [[5, 2.2], [11, 5.8], [17, 2.2]].forEach(([i, n], k) => v.scieH(x + i * U, n, 1.8, 4.5, k * 1.5)); return 21; }), // slalom : bas, haut, bas (scies lentes qui vont et viennent)
+      S("Escalier de scies", (v, x) => { // un escalier de scies du plafond au sol, qui vont et viennent : des trous s'ouvrent tour à tour entre deux scies voisines
+        for (let i = 0; i < 8; i++) v.scieH(x + (3 + i * 3) * U, 7.5 - i, 1, 4, i * Math.PI, 16); return 27; }), // très étalé sur la longueur : grands trous (sans piques)
+      S("Murs de scies", (v, x) => { // deux murs de grosses scies qui vont et viennent de gauche à droite, avec un seul trou pour passer
+        [[5, 5], [14, 1]].forEach(([i, trou], k) => [1, 3, 5, 7].forEach((n) => { if (n !== trou) v.scieH(x + i * U, n, 1.5, 3, k * 1.5, 30); })); return 19; }),
+      S("Couloir de scies", (v, x) => { couloir(v, x + U, [4, 4, 4, 4, 4, 4, 4], 2.6, 3); // haut-bas, gauche-droite, haut-bas, bien écartées
+        v.scie(x + 4 * U, 4, 1.6, 1.3, 0); v.scieH(x + 11 * U, 4, 1.5, 1.5, 0); v.scie(x + 18 * U, 4, 1.6, 1.3, 1.5); return 23; }),
+      S("Grille de scies", (v, x) => { [[3, 2], [3, 6], [8, 4], [13, 2], [13, 6], [18, 4]].forEach(([i, n]) => v.scie(x + i * U, n, 0.6, 1.2, i, 18)); return 21; }),
+    ];
+
+    const LASERS = [
+      S("Portes laser", (v, x) => { const ph = v.a() * 6.283; [4, 15].forEach((i, q) => { v.laser(x + i * U, 0, 4, 1.4, ph + q * 1.7); v.laser(x + i * U, 4, 8, 1.4, ph + q * 1.7 + Math.PI); }); return 20; }),
+      S("Lasers horizontaux", (v, x) => { v.laserH(x, 21, 3.5, 1.8, 0, { suit: true }); v.laserH(x, 21, 0.17, 1.8, 0, { toujours: true }); v.laserH(x, 21, 7.83, 1.8, 0, { toujours: true }); return 22; }),
+      S("Portes en cascade", (v, x) => { [3, 9, 15].forEach((i, q) => { v.laser(x + i * U, 0, 4, 1.4, q * 1.2); v.laser(x + i * U, 4, 8, 1.4, q * 1.2 + Math.PI); }); return 19; }),
+      S("Laser en trois", (v, x) => { [4, 13].forEach((i, q) => [0, 1, 2].forEach((t) => v.laser(x + i * U, t * 8 / 3, (t + 1) * 8 / 3, 2.1, q + t * 2.094))); return 18; }),
+      S("Portes et piliers", (v, x) => { [5, 14].forEach((i, q) => { v.fixe(x + (i - 2) * U, U, 0, 2); v.fixe(x + (i + 2) * U, U, 6, 8); v.laser(x + i * U, 0, 4, 1.4, q * 1.7); v.laser(x + i * U, 4, 8, 1.4, q * 1.7 + Math.PI); }); return 19; }),
+      S("Deux voies", (v, x) => { v.laserH(x, 20, 4, 1.8, 0, { toujours: true }); [5, 12].forEach((i, q) => { v.laser(x + i * U, 0, 4, 1.4, q * 1.7); v.laser(x + i * U, 4, 8, 1.4, q * 1.7 + Math.PI); }); return 21; }),
+      S("Double suiveur", (v, x) => { v.laserH(x, 21, 2.5, 1.8, 0, { suit: true }); v.laserH(x, 21, 5.5, 1.8, Math.PI, { suit: true }); return 22; }),
+      S("Couloir de lasers", (v, x) => { v.laserH(x, 20, 1.5, 1.8, 0, { toujours: true }); v.laserH(x, 20, 6.5, 1.8, 0, { toujours: true }); [6, 13].forEach((i, q) => v.laser(x + i * U, 1.5, 6.5, 1.2, q * 1.5)); return 21; }),
+      S("Portes rapides", (v, x) => { [3, 8, 13, 18].forEach((i, q) => { v.laser(x + i * U, 0, 4, 0.9, q * 1.3); v.laser(x + i * U, 4, 8, 0.9, q * 1.3 + Math.PI); }); return 21; }),
+      S("Escalier laser", (v, x) => { [[3, 0, 5], [8, 2, 7], [13, 3, 8], [18, 0, 5]].forEach(([i, n1, n2]) => { v.laser(x + i * U, n2, 8, 1, 0); if (n1 > 0) v.laser(x + i * U, 0, n1, 1, 0); }); return 21; }),
+    ];
+
+    const SERRE = [
+      S("Passage serré", (v, x) => { const ch = []; let c = 4; for (let i = 0; i < 7; i++) { c = Math.max(3, Math.min(5, c + (v.a() < 0.5 ? -0.5 : 0.5))); ch.push(c); } couloir(v, x + U, ch, 2.25, 3); return 2 + ch.length * 3; }),
+      S("Zigzag", (v, x) => { const ch = [3, 3.5, 4, 4.5, 5, 5, 4.5, 4, 3.5, 3]; couloir(v, x + U, ch, (i) => 2.25 - (0.95 * i) / (ch.length - 1), 3); return 2 + ch.length * 3; }),
+      S("Vague", (v, x) => { const ch = []; for (let i = 0; i < 12; i++) ch.push(4 + 1.6 * Math.sin(i * 0.7)); couloir(v, x + U, ch, 1.8, 2); return 26; }),
+      S("Montée", (v, x) => { const ch = []; for (let i = 0; i < 10; i++) ch.push(2.2 + i * 0.4); couloir(v, x + U, ch, 1.8, 2); return 22; }),
+      S("Descente", (v, x) => { const ch = []; for (let i = 0; i < 10; i++) ch.push(5.8 - i * 0.4); couloir(v, x + U, ch, 1.8, 2); return 22; }),
+      S("Fente", (v, x) => { couloir(v, x + U, [4, 4, 4, 4], 2.4, 2); couloir(v, x + 9 * U, [4, 4, 4, 4, 4], 1.2, 2); return 20; }),
+      S("Créneaux", (v, x) => { for (let i = 0; i < 6; i++) { v.fixe(x + (2 + i * 3) * U, 1.5 * U, 0, i % 2 ? 1 : 3.5); v.fixe(x + (2 + i * 3) * U, 1.5 * U, i % 2 ? 4.5 : 7, 8); } return 21; }),
+      S("Escalier", (v, x) => { couloir(v, x + U, [2.5, 2.5, 4, 4, 5.5, 5.5, 4, 4, 2.5, 2.5], 1.7, 2); return 22; }),
+      S("Bifurcation", (v, x) => { couloir(v, x + U, [4, 4], 3.5, 2); v.fixe(x + 5 * U, 12 * U, 3, 5); v.pique(x + 5 * U, 3, false); v.fixe(x + 5 * U, 12 * U, 0, 0.6); v.fixe(x + 5 * U, 12 * U, 7.4, 8); return 19; }),
+      S("Serré et piques", (v, x) => { couloir(v, x + U, [4, 4, 4, 4, 4, 4], 2.4, 3); for (let i = 2; i < 18; i += 2) { v.pique(x + i * U, 1.6); v.pique(x + i * U, 6.4, true); } return 20; }),
+    ];
+
+    const CUBES = [
+      S("Cubes en lévitation", (v, x) => { for (let i = 0; i < 5; i++) { const ox = x + (2 + i * 4) * U, r = v.a();
+        if (r < 0.35) { const h = 1 + v.a() * 1.2; v.fixe(ox, U, 0, h); if (v.a() < 0.5) v.pique(ox, h); }
+        else if (r < 0.7) { const b = 6.3 + v.a() * 0.7; v.fixe(ox, U, b, 8); if (v.a() < 0.5) v.pique(ox, b, true); }
+        else { const n1 = 2.8 + v.a() * 1.6; v.fixe(ox, U * (v.a() < 0.4 ? 2 : 1), n1, n1 + 1); } } return 22; }),
+      S("Murs troués", (v, x) => { [[3, 5], [10, 1.5], [17, 4]].forEach(([i, t]) => { v.fixe(x + i * U, U, 0, t); v.fixe(x + i * U, U, t + 2.6, 8); }); return 20; }),
+      S("Damier", (v, x) => { for (let i = 0; i < 6; i++) for (let k = 0; k < 2; k++) v.fixe(x + (2 + i * 3) * U, U, (i % 2 ? 1.5 : 3.5) + k * 4 - (k ? 1 : 0), (i % 2 ? 2.5 : 4.5) + k * 4 - (k ? 1 : 0)); return 20; }),
+      S("Colonnes", (v, x) => { for (let i = 0; i < 6; i++) v.fixe(x + (2 + i * 3) * U, U, i % 2 ? 3.4 : 0, i % 2 ? 8 : 4.6); return 20; }),
+      S("Nuage de cubes", (v, x) => { [[2, 2], [4, 5.5], [6, 3.5], [8, 1], [9, 6.5], [11, 4], [13, 2], [14, 6], [16, 3.5], [18, 5.5]].forEach(([i, n]) => v.fixe(x + i * U, U, n, n + 1)); return 21; }),
+      S("Stalactites", (v, x) => { [[3, 4], [7, 3.2], [11, 4.5], [15, 3]].forEach(([i, b]) => { v.fixe(x + i * U, U, b, 8); v.pique(x + i * U, b, true); v.fixe(x + (i + 2) * U, U, 0, 1); v.pique(x + (i + 2) * U, 1); }); return 20; }),
+      S("Grands blocs", (v, x) => { [[3, 2.5, 5.5], [10, 0, 3], [10, 5.6, 8], [17, 2.5, 5.5]].forEach(([i, n1, n2]) => v.fixe(x + i * U, 3 * U, n1, n2)); return 22; }),
+      S("Slalom", (v, x) => { [6.5, 4, 1.5, 4, 6.5, 4].forEach((n, i) => v.fixe(x + (2 + i * 3) * U, 2 * U, n - 1.2, n + 1.2)); return 21; }),
+      S("Tunnel de cubes", (v, x) => { for (let i = 0; i < 9; i++) { if (i !== 4) v.fixe(x + (2 + i * 2) * U, U, 5.5, 6.5); if (i !== 6) v.fixe(x + (2 + i * 2) * U, U, 1.5, 2.5); } return 21; }),
+      S("Escalier flottant", (v, x) => { for (let i = 0; i < 7; i++) v.fixe(x + (2 + i * 2.5) * U, 1.5 * U, 0.8 + i * 0.9, 1.8 + i * 0.9); v.fixe(x + 8 * U, U, 6, 8); return 21; }),
+    ];
+
+    const COURANT = [
+      S("Courant d'air", (v, x) => { const f = v.a() < 0.5 ? -1100 : 1100; v.courant(x + U, 17, f); for (let i = 1; i < 18; i++) { v.pique(x + i * U, 0); v.pique(x + i * U, 8, true); }
+        v.fixe(x + 6 * U, U, 3 + v.a(), 4 + v.a()); v.fixe(x + 12 * U, U, f < 0 ? 5.5 : 2, f < 0 ? 6.5 : 3); return 19; }),
+      S("Vent vers le bas", (v, x) => { v.courant(x + U, 18, 1200); for (let i = 1; i < 19; i++) v.pique(x + i * U, 0); v.fixe(x + 8 * U, U, 5, 8); v.fixe(x + 14 * U, U, 5.5, 8); return 20; }),
+      S("Haut puis bas", (v, x) => { v.courant(x + U, 9, -1100); v.courant(x + 10 * U, 9, 1100); for (let i = 1; i < 19; i++) { v.pique(x + i * U, 0); v.pique(x + i * U, 8, true); } return 20; }),
+      S("Courant et blocs", (v, x) => { v.courant(x + U, 18, -900); [[5, 5, 6], [10, 2, 3], [15, 5.5, 6.5]].forEach(([i, a, b]) => v.fixe(x + i * U, U, a, b)); for (let i = 1; i < 19; i++) v.pique(x + i * U, 8, true); return 20; }),
+      S("Moitié haute", (v, x) => { v.courant(x + U, 18, -1300, 4, 8); for (let i = 1; i < 19; i++) v.pique(x + i * U, 8, true); v.fixe(x + 9 * U, U, 0, 2.5); return 20; }),
+      S("Rafale", (v, x) => { v.courant(x + 5 * U, 6, 1800); for (let i = 4; i < 12; i++) v.pique(x + i * U, 0); return 15; }),
+      S("Courant serré", (v, x) => { couloir(v, x + U, [4, 4, 4, 4, 4, 4], 2.4, 3); v.courant(x + U, 18, -1000); return 20; }),
+      S("Trois rafales", (v, x) => { [[2, -1300], [8, 1300], [14, -1300]].forEach(([i, f]) => v.courant(x + i * U, 4, f)); for (let i = 1; i < 19; i++) { v.pique(x + i * U, 0); v.pique(x + i * U, 8, true); } return 20; }),
+      S("Ascenseur à air", (v, x) => { v.courant(x + U, 16, -1400); v.fixe(x + U, 16 * U, 6.2, 8); v.fixe(x + 9 * U, 2 * U, 4.5, 6.2); for (let i = 2; i < 17; i++) v.pique(x + i * U, 6.2, true); return 18; }),
+      S("Brise", (v, x) => { v.courant(x + U, 20, 600); [[4, 0, 2], [8, 6, 8], [12, 0, 2.5], [16, 5.5, 8]].forEach(([i, a, b]) => v.fixe(x + i * U, U, a, b)); return 22; }),
+    ];
+
+    const VITESSE = [
+      S("Vitesse", (v, x) => { for (let i = 0; i < 3; i++) v.anneau(x + (4 + i * 5) * U, 4); return 19; }),
+      S("Vague d'anneaux", (v, x) => { for (let i = 0; i < 6; i++) v.anneau(x + (3 + i * 3) * U, 4 + 2 * Math.sin(i * 1.1)); return 21; }),
+      S("Haut et bas", (v, x) => { [2, 6, 2, 6].forEach((n, i) => v.anneau(x + (3 + i * 4.5) * U, n)); return 19; }),
+      S("Anneaux gardés", (v, x) => { [5, 12].forEach((i) => { v.fixe(x + i * U, U, 0, 3); v.fixe(x + i * U, U, 5, 8); v.anneau(x + (i + 0.5) * U, 4); }); return 17; }),
+      S("Anneaux et piques", (v, x) => { for (let i = 1; i < 19; i++) { v.pique(x + i * U, 0); v.pique(x + i * U, 8, true); } [1.5, 6.5, 1.5].forEach((n, i) => v.anneau(x + (4 + i * 6) * U, n)); return 20; }),
+      S("Montée d'anneaux", (v, x) => { for (let i = 0; i < 6; i++) v.anneau(x + (3 + i * 3) * U, 1.5 + i); return 21; }),
+      S("Anneau caché", (v, x) => { v.fixe(x + 5 * U, U, 0, 5); v.fixe(x + 5 * U, U, 6.8, 8); v.anneau(x + 7 * U, 5.9); v.fixe(x + 12 * U, U, 3, 8); v.anneau(x + 14 * U, 1.5); return 17; }),
+      S("Anneaux et scies", (v, x) => { [4, 10, 16].forEach((i, k) => { v.anneau(x + i * U, 4); v.scie(x + (i + 3) * U, 4, 3, 1.6, k); }); return 21; }),
+      S("Couloir d'anneaux", (v, x) => { couloir(v, x + U, [4, 4.5, 5, 4.5, 4, 3.5, 3], 1.8, 3); [3, 9, 15, 20].forEach((i, k) => v.anneau(x + i * U, [4, 5, 4, 3][k])); return 23; }),
+      S("Diagonale", (v, x) => { for (let i = 0; i < 6; i++) v.anneau(x + (3 + i * 3) * U, 6.5 - i * 1); return 21; }),
+    ];
+
+    return [["SCIES", SCIES], ["LASERS", LASERS], ["PASSAGE SERRÉ", SERRE], ["CUBES", CUBES], ["COURANT D'AIR", COURANT], ["VITESSE", VITESSE]].map(([nom, liste]) => ({ nom, liste, aides }));
+  })();
   const SETS = [];
   SETS.push((function () { // set 1
     return [

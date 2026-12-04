@@ -1,4 +1,4 @@
-// SETS VAISSEAU (PROPOSITIONS, pas encore dans le jeu) — 6 sets de 10 situations pour la zone vaisseau.
+// SETS VAISSEAU (DANS LE JEU depuis le 04/12/2026 : bloc SETS_VAISSEAU de moteur.js — recopier après chaque changement) — 6 sets de 10 situations pour la zone vaisseau.
 // Chaque situation : f(v, x) pose ses obstacles dans le couloir (sol au niveau 0, plafond au niveau 8) à partir de x,
 // et renvoie sa longueur en blocs. La 1re (et la 2e pour Lasers et Passage serré) = les passages qui existent déjà.
 // Aides (v) : yN(n) hauteur, fixe(x, w, n1, n2) bloc du niveau n1 au niveau n2, pique(x, n, versLeBas),
