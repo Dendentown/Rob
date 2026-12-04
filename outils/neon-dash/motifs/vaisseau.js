@@ -13,6 +13,7 @@ function aides(m, sol0, a) {
     fixe: (x, w, n1, n2) => m.rects.push({ id: m.id++, x, y: yN(n2), w, h: (n2 - n1) * U, type: "bloc", fixe: true }),
     pique: (x, n, bas) => m.piques.push({ id: m.id++, x, y: yN(n), bas: !!bas }),
     scie: (x, n, amp, P, ph, r) => m.scies.push({ id: m.id++, x, yc: yN(n), amp: amp * U, P: P || 1.6, ph: ph || 0, r: r || 14 }),
+    scieH: (x, n, ax, P, ph, r) => m.scies.push({ id: m.id++, x, yc: yN(n), amp: 0, ax: ax * U, P: P || 2, ph: ph || 0, r: r || 14 }), // va et vient de gauche à droite
     laser: (x, n1, n2, P, ph) => m.lasers.push({ id: m.id++, x: x + 12, w: 6, y1: yN(n2), y2: yN(n1), P: P || 1.4, ph: ph || 0 }),
     laserH: (x, w, n, P, ph, o) => m.lasersH.push(Object.assign({ id: m.id++, x, w: w * U, y: yN(n), P: P || 1.8, ph: ph || 0 }, o || {})),
     courant: (x, w, f, n1, n2) => m.courants.push({ id: m.id++, x, w: w * U, y1: yN(n2 == null ? 8 : n2), y2: yN(n1 || 0), f }),
@@ -34,7 +35,8 @@ const SCIES = [
   S("Scies en quinconce", (v, x) => { for (let i = 0; i < 6; i++) v.scie(x + (2 + i * 3) * U, i % 2 ? 6 : 2, 0, 1, 0, 20); ras(v, x, 1, 19); return 20; }),
   S("Scie géante", (v, x) => { v.scie(x + 8 * U, 4, 2.5, 3, 0, 42); ras(v, x, 4, 13); return 16; }),
   S("Scies en duo", (v, x) => { for (let i = 0; i < 3; i++) { v.scie(x + (3 + i * 7.5) * U, 4, 3.2, 6, i * 1.2); v.scie(x + (3 + i * 7.5) * U, 4, 3.2, 6, i * 1.2 + Math.PI); /* lentes et espacées (04/12) */ } return 21; }),
-  S("Scies au ras", (v, x) => { for (let i = 0; i < 8; i++) { v.scie(x + (2 + i * 2) * U, 0, 0, 1, 0, 18); v.scie(x + (2 + i * 2) * U, 8, 0, 1, 0, 18); } v.scie(x + 9 * U, 4, 2, 1.4); return 19; }),
+  S("Scies au ras", (v, x) => { for (let i = 0; i < 9; i++) { v.scie(x + (2 + i * 2) * U, 0, 0, 1, 0, 18); v.scie(x + (2 + i * 2) * U, 8, 0, 1, 0, 18); }
+    [[5, 2.2], [11, 5.8], [17, 2.2]].forEach(([i, n], k) => v.scieH(x + i * U, n, 1.8, 4.5, k * 1.5)); return 21; }), // slalom : bas, haut, bas (scies lentes qui vont et viennent)
   S("Escalier de scies", (v, x) => { for (let i = 0; i < 6; i++) v.scie(x + (2 + i * 2.5) * U, 6.5 - i * 1, 0, 1, 0, 16); v.scie(x + 9 * U, 7, 0, 1, 0, 16); return 18; }),
   S("Scies rapides", (v, x) => { [3, 9, 15].forEach((i, k) => v.scie(x + i * U, 4, 2.5, 0.9, k * 2)); return 18; }),
   S("Couloir de scies", (v, x) => { couloir(v, x + U, [4, 4, 4, 4, 4], 2.6, 3); [4, 10].forEach((i) => v.scie(x + i * U, 4, 1.6, 1.5, i)); return 17; }),
