@@ -733,7 +733,13 @@
         v.fixe(x + 23 * U, U, 6, 8); v.pique(x + 23 * U, 6, true); v.scieH(x + 23.5 * U, 1.6, 1.2, 3, 0, 24);     // pilier à pique du plafond + scie qui va et vient
         return 27; }),
       S("Murs troués", (v, x) => { [[3, 5], [10, 1.5], [17, 4]].forEach(([i, t]) => { v.fixe(x + i * U, U, 0, t); v.fixe(x + i * U, U, t + 2.6, 8); }); return 20; }),
-      S("Damier", (v, x) => { for (let i = 0; i < 6; i++) [0, 4].forEach((n) => v.fixe(x + (2 + i * 3) * U, U, n + (i % 2 ? 0 : 2), n + (i % 2 ? 2.5 : 4.5))); return 20; }), // vrai damier : chaque hauteur est bouchée une colonne sur deux
+      S("Parcours d'obstacles", (v, x) => { // comme la 1, autre parcours : piliers à pique, blocs hérissés, scies, cubes en lévitation
+        v.fixe(x + 3 * U, U, 4.5, 8); v.pique(x + 3 * U, 4.5, true); v.fixe(x + 3 * U, U, 0, 1);                  // pilier du plafond à pique + petit pilier
+        v.fixe(x + 8 * U, U, 1.5, 2.5); v.pique(x + 8 * U, 2.5); v.pique(x + 8 * U, 1.5, true); v.scie(x + 8.5 * U, 6.5, 0.5, 3, 0, 18); // bloc hérissé + scie lente
+        v.fixe(x + 13 * U, U, 0, 3); v.pique(x + 13 * U, 3); v.fixe(x + 13 * U, U, 6.5, 7.5);                       // pilier à pique + cube en lévitation
+        v.fixe(x + 18 * U, U, 0, 1); v.scieH(x + 18.5 * U, 5.6, 1.2, 3, 0, 24);                                      // petit pilier + grosse scie qui va et vient
+        v.fixe(x + 23 * U, U, 3, 4); v.pique(x + 23 * U, 4); v.pique(x + 23 * U, 3, true); v.fixe(x + 23 * U, U, 6.5, 8); // bloc hérissé + pilier du plafond
+        return 27; }),
       S("Colonnes", (v, x) => { for (let i = 0; i < 6; i++) v.fixe(x + (2 + i * 3) * U, U, i % 2 ? 3.4 : 0, i % 2 ? 8 : 4.6); return 20; }),
       S("Nuage de cubes", (v, x) => { [[2, 2], [4, 5.5], [5, 0], [6, 3.5], [7, 7], [8, 1], [9, 6.5], [11, 4], [10, 0.6], [11.5, 1.7], [12, 0], [13, 2], [14, 6], [15, 7], [16, 3.5], [17, 1.6], [18, 5.5]].forEach(([i, n]) => v.fixe(x + i * U, U, n, n + 1)); return 21; }), // cubes aussi au ras du sol et du plafond
       S("Stalactites", (v, x) => { [[3, 4], [7, 3.2], [11, 4.5], [15, 3]].forEach(([i, b]) => { v.fixe(x + i * U, U, b, 8); v.pique(x + i * U, b, true); v.fixe(x + (i + 2) * U, U, 0, 1); v.pique(x + (i + 2) * U, 1); }); return 20; }),
