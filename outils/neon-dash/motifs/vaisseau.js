@@ -71,7 +71,10 @@ const LASERS = [
 
 const SERRE = [
   S("Passage serré", (v, x) => { const ch = []; let c = 4; for (let i = 0; i < 7; i++) { c = Math.max(3, Math.min(5, c + (v.a() < 0.5 ? -0.5 : 0.5))); ch.push(c); } couloir(v, x + U, ch, (i) => 2.25 - (1.05 * i) / (ch.length - 1), 3); return 2 + ch.length * 3; }), // se resserre jusqu'à 2,4 blocs à la fin
-  S("Zigzag", (v, x) => { const ch = [3, 3.5, 4, 4.5, 5, 5, 4.5, 4, 3.5, 3]; couloir(v, x + U, ch, (i) => 2.25 - (1.15 * i) / (ch.length - 1), 3); return 2 + ch.length * 3; }), // se resserre jusqu'à 2,2 blocs à la fin
+  S("Zigzag", (v, x) => { // monte puis descend en se resserrant jusqu'à 2,2 blocs ; dans la descente, le bas n'est pas un escalier : blocs qui alternent
+    const ch = [3, 3.5, 4, 4.5, 5, 5, 4.5, 4, 3.5, 3], alterne = [0, 0, 0, 0, 0, 0, 0.7, -0.3, 0.3, -0.2];
+    ch.forEach((c, i) => { const d = 2.25 - (1.15 * i) / (ch.length - 1); v.fixe(x + (1 + i * 3) * U, 3 * U, 0, c - d + alterne[i]); v.fixe(x + (1 + i * 3) * U, 3 * U, c + d, 8); });
+    return 2 + ch.length * 3; }),
   S("Vague", (v, x) => { const ch = []; for (let i = 0; i < 12; i++) ch.push(4 + 1.6 * Math.sin(i * 0.7)); couloir(v, x + U, ch, 1.8, 2); return 26; }),
   S("Montée", (v, x) => { // le bas monte en escalier régulier ; le haut n'est pas un escalier : certains blocs descendent plus bas ; se resserre jusqu'à 2,2 blocs
     const creux = [0, 0.9, 0, 0.8, 0, 0, 0.5, 0, 0, 0];
@@ -83,7 +86,10 @@ const SERRE = [
     return 22; }),
   S("Fente", (v, x) => { couloir(v, x + U, [4, 4, 4, 4], 2.4, 2); couloir(v, x + 9 * U, [4, 4, 4, 4], 1.6, 2); couloir(v, x + 17 * U, [4, 4, 4, 4], 1.1, 2); return 26; }), // trois rétrécissements
   S("Créneaux", (v, x) => { for (let i = 0; i < 6; i++) { v.fixe(x + (2 + i * 3) * U, 1.5 * U, 0, i % 2 ? 1 : 3.5); v.fixe(x + (2 + i * 3) * U, 1.5 * U, i % 2 ? 4.5 : 7, 8); } return 21; }),
-  S("Escalier", (v, x) => { couloir(v, x + U, [2.5, 2.5, 4, 4, 5.5, 5.5, 4, 4, 2.5, 2.5], 1.7, 2); return 22; }),
+  S("Escalier", (v, x) => { // monte puis descend ; dans la descente, le bas n'est pas un escalier : blocs qui alternent
+    const ch = [2.5, 2.5, 4, 4, 5.5, 5.5, 4, 4, 2.5, 2.5], alterne = [0, 0, 0, 0, 0, 0, 0.8, -0.4, 0.7, -0.3];
+    ch.forEach((c, i) => { v.fixe(x + (1 + i * 2) * U, 2 * U, 0, c - 1.7 + alterne[i]); v.fixe(x + (1 + i * 2) * U, 2 * U, c + 1.7, 8); });
+    return 22; }),
   S("Bifurcation", (v, x) => { couloir(v, x + U, [4, 4], 3.5, 2); v.fixe(x + 5 * U, 12 * U, 3, 5); v.fixe(x + 5 * U, 12 * U, 0, 0.6); v.fixe(x + 5 * U, 12 * U, 7.4, 8);
     v.anneau(x + 8 * U, 1.8); v.anneau(x + 13 * U, 1.8); v.boite(x + 11 * U, 6.2); return 19; }), // en bas 2 anneaux, en haut un objet
   S("Serré et piques", (v, x) => { couloir(v, x + U, [4, 4, 4, 4, 4, 4], 2.4, 3); for (let i = 2; i < 18; i += 2) { v.pique(x + i * U, 1.6); v.pique(x + i * U, 6.4, true); } return 20; }),
