@@ -81,7 +81,7 @@ const SERRE = [
     const bosses = [0, 0, 0.9, 0, 0.8, 0, 0, 0.6, 0, 0];
     for (let i = 0; i < 10; i++) { const c = 5.8 - i * 0.4; v.fixe(x + (1 + i * 2) * U, 2 * U, 0, c - 1.8 + bosses[i]); v.fixe(x + (1 + i * 2) * U, 2 * U, c + 1.8, 8); }
     return 22; }),
-  S("Fente", (v, x) => { couloir(v, x + U, [4, 4, 4, 4], 2.4, 2); couloir(v, x + 9 * U, [4, 4, 4, 4, 4], 1.2, 2); return 20; }),
+  S("Fente", (v, x) => { couloir(v, x + U, [4, 4, 4, 4], 2.4, 2); couloir(v, x + 9 * U, [4, 4, 4, 4], 1.6, 2); couloir(v, x + 17 * U, [4, 4, 4, 4], 1.1, 2); return 26; }), // trois rétrécissements
   S("Créneaux", (v, x) => { for (let i = 0; i < 6; i++) { v.fixe(x + (2 + i * 3) * U, 1.5 * U, 0, i % 2 ? 1 : 3.5); v.fixe(x + (2 + i * 3) * U, 1.5 * U, i % 2 ? 4.5 : 7, 8); } return 21; }),
   S("Escalier", (v, x) => { couloir(v, x + U, [2.5, 2.5, 4, 4, 5.5, 5.5, 4, 4, 2.5, 2.5], 1.7, 2); return 22; }),
   S("Bifurcation", (v, x) => { couloir(v, x + U, [4, 4], 3.5, 2); v.fixe(x + 5 * U, 12 * U, 3, 5); v.fixe(x + 5 * U, 12 * U, 0, 0.6); v.fixe(x + 5 * U, 12 * U, 7.4, 8);
