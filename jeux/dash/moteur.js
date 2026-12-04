@@ -750,7 +750,7 @@
         return 27; }),
       S("Nuage de cubes", (v, x) => { [[2, 2], [4, 5.5], [5, 0], [6, 3.5], [7, 7], [8, 1], [9, 6.5], [11, 4], [10, 0.6], [11.5, 1.7], [12, 0], [13, 2], [15, 6], [15, 7], [16, 3.5], [17, 1.6], [18, 5.5]].forEach(([i, n]) => v.fixe(x + i * U, U, n, n + 1)); return 21; }), // cubes aussi au ras du sol et du plafond
       S("Stalactites", (v, x) => { // stalactites à pique (petit pilier au sol dessous) ; entre deux, un petit bloc à pique flotte au milieu du tunnel
-        [[3, 5], [7, 4.5], [11, 5.5], [15, 4.5]].forEach(([i, b]) => { v.fixe(x + i * U, U, b, 8); v.pique(x + i * U, b, true); v.fixe(x + i * U, U, 0, 1.5); v.fixe(x + (i + 2) * U, U, 1.5, 2.5); v.pique(x + (i + 2) * U, 2.5); }); return 20; }),
+        [[3, 5], [9, 4.5], [15, 5.5], [21, 4.5]].forEach(([i, b]) => { v.fixe(x + i * U, U, b, 8); v.pique(x + i * U, b, true); v.fixe(x + i * U, U, 0, 1.5); v.fixe(x + (i + 3) * U, U, 1.5, 2.5); v.pique(x + (i + 3) * U, 2.5); }); return 26; }), // espacés de 6 blocs
       S("Grands blocs", (v, x) => { [[3, 2.5, 5.5], [10, 0, 3], [10, 5.6, 8], [17, 3.5, 8]].forEach(([i, n1, n2]) => v.fixe(x + i * U, 3 * U, n1, n2)); // le dernier descend du plafond
         for (let i = 3; i < 21; i++) { if (i < 10 || i > 12) v.pique(x + i * U, 0); if ((i < 10 || i > 12) && (i < 17 || i > 19)) v.pique(x + i * U, 8, true); } return 22; }), // piques au sol et au plafond (pas sous les blocs)
       S("Slalom", (v, x) => { [6.5, 4, 1.5, 4, 6.5, 4].forEach((n, i) => v.fixe(x + (2 + i * 3) * U, 2 * U, n - 1.2, n + 1.2)); return 21; }),
