@@ -14,7 +14,7 @@ function aides(m, sol0, a) {
     pique: (x, n, bas) => m.piques.push({ id: m.id++, x, y: yN(n), bas: !!bas }),
     scie: (x, n, amp, P, ph, r) => m.scies.push({ id: m.id++, x, yc: yN(n), amp: amp * U, P: P || 1.6, ph: ph || 0, r: r || 14 }),
     scieH: (x, n, ax, P, ph, r) => m.scies.push({ id: m.id++, x, yc: yN(n), amp: 0, ax: ax * U, P: P || 2, ph: ph || 0, r: r || 14 }), // va et vient de gauche à droite
-    laser: (x, n1, n2, P, ph) => m.lasers.push({ id: m.id++, x: x + 12, w: 6, y1: yN(n2), y2: yN(n1), P: P || 1.4, ph: ph || 0 }),
+    laser: (x, n1, n2, P, ph, o) => m.lasers.push(Object.assign({ id: m.id++, x: x + 12, w: 6, y1: yN(n2), y2: yN(n1), P: P || 1.4, ph: ph || 0 }, o || {})), // o : { toujours }
     laserH: (x, w, n, P, ph, o) => m.lasersH.push(Object.assign({ id: m.id++, x, w: w * U, y: yN(n), P: P || 1.8, ph: ph || 0 }, o || {})),
     courant: (x, w, f, n1, n2) => m.courants.push({ id: m.id++, x, w: w * U, y1: yN(n2 == null ? 8 : n2), y2: yN(n1 || 0), f }),
     anneau: (x, n) => m.anneauxV.push({ id: m.id++, x, y: yN(n), r: 0.9 * U }),
@@ -52,7 +52,9 @@ const LASERS = [
   S("Portes en cascade", (v, x) => { [3, 9, 15].forEach((i, q) => { v.laser(x + i * U, 0, 4, 1.4, q * 1.2); v.laser(x + i * U, 4, 8, 1.4, q * 1.2 + Math.PI); }); return 19; }),
   S("Laser en trois", (v, x) => { [4, 13].forEach((i, q) => [0, 1, 2].forEach((t) => v.laser(x + i * U, t * 8 / 3, (t + 1) * 8 / 3, 2.1, q + t * 2.094))); return 18; }),
   S("Portes et piliers", (v, x) => { [5, 14].forEach((i, q) => { v.fixe(x + (i - 2) * U, U, 0, 2); v.fixe(x + (i + 2) * U, U, 6, 8); v.laser(x + i * U, 0, 4, 1.4, q * 1.7); v.laser(x + i * U, 4, 8, 1.4, q * 1.7 + Math.PI); }); return 19; }),
-  S("Deux voies", (v, x) => { v.laserH(x, 20, 4, 1.8, 0, { toujours: true }); [5, 12].forEach((i, q) => { v.laser(x + i * U, 0, 4, 1.4, q * 1.7); v.laser(x + i * U, 4, 8, 1.4, q * 1.7 + Math.PI); }); return 21; }),
+  S("Deux voies", (v, x) => { // 1re porte : bas toujours allumé, haut jamais ; entre les portes, la ligne du milieu clignote ; 2e porte comme avant
+    v.laserH(x, 5.5, 4, 1.8, 0, { toujours: true }); v.laserH(x + 5.5 * U, 7, 4, 1.8, 0); v.laserH(x + 12.5 * U, 7.5, 4, 1.8, 0, { toujours: true });
+    v.laser(x + 5 * U, 0, 4, 1.4, 0, { toujours: true }); v.laser(x + 12 * U, 0, 4, 1.4, 1.7); v.laser(x + 12 * U, 4, 8, 1.4, 1.7 + Math.PI); return 21; }),
   S("Double suiveur", (v, x) => { v.laserH(x, 21, 2.5, 1.8, 0, { suit: true }); v.laserH(x, 21, 5.5, 1.8, Math.PI, { suit: true }); return 22; }),
   S("Couloir de lasers", (v, x) => { v.laserH(x, 20, 1.5, 1.8, 0, { toujours: true }); v.laserH(x, 20, 6.5, 1.8, 0, { toujours: true }); [6, 13].forEach((i, q) => v.laser(x + i * U, 1.5, 6.5, 1.2, q * 1.5)); return 21; }),
   S("Portes rapides", (v, x) => { [3, 8, 13, 18].forEach((i, q) => { v.laser(x + i * U, 0, 4, 0.9, q * 1.3); v.laser(x + i * U, 4, 8, 0.9, q * 1.3 + Math.PI); }); return 21; }),
