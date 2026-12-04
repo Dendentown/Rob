@@ -732,7 +732,7 @@
         v.fixe(x + 18 * U, U, 4, 5); v.pique(x + 18 * U, 5); v.pique(x + 18 * U, 4, true);                        // bloc hérissé au milieu
         v.fixe(x + 23 * U, U, 6, 8); v.pique(x + 23 * U, 6, true); v.scieH(x + 23.5 * U, 1.2, 1.2, 3, 0, 36);     // pilier à pique du plafond + scie qui va et vient
         return 27; }),
-      S("Murs troués", (v, x) => { [[3, 5], [10, 1.5], [17, 4]].forEach(([i, t]) => { v.fixe(x + i * U, U, 0, t); v.fixe(x + i * U, U, t + 2.6, 8); }); return 20; }),
+      S("Murs troués", (v, x) => { [[3, 5], [10, 1.5], [17, 4]].forEach(([i, t]) => { v.fixe(x + i * U, U, 0, t); v.fixe(x + i * U, U, t + 2.6, 8); v.scie(x + (i + 0.5) * U, t > 2.7 ? t : t + 2.6, 0, 1, 0, 12); }); return 20; }), // petite scie au bout de chaque grand pilier
       S("Parcours d'obstacles", (v, x) => { // comme la 1, autre parcours : piliers à pique, blocs hérissés, scies, cubes en lévitation
         v.fixe(x + 3 * U, U, 4.5, 8); v.pique(x + 3 * U, 4.5, true); v.fixe(x + 3 * U, U, 0, 1);                  // pilier du plafond à pique + petit pilier
         v.fixe(x + 8 * U, U, 1.5, 2.5); v.pique(x + 8 * U, 2.5); v.pique(x + 8 * U, 1.5, true); v.scie(x + 8.5 * U, 6.5, 0.5, 3, 0, 18); // bloc hérissé + scie lente
