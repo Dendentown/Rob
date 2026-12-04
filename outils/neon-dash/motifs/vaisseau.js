@@ -119,7 +119,11 @@ const CUBES = [
     v.fixe(x + 23 * U, U, 3.5, 8); v.pique(x + 23 * U, 3.5, true);                                                 // grand pilier du plafond à pique : passer en bas
     v.anneau(x + 25.5 * U, 1.6);                                                                                   // anneau accélérateur à la fin
     return 27; }),
-  S("Nuage de cubes", (v, x) => { [[2, 2], [4, 5.5], [5, 0], [6, 3.5], [7, 7], [8, 1], [9, 6.5], [11, 4], [10, 0.6], [11.5, 1.7], [12, 0], [13, 2], [15, 6], [15, 7], [16, 3.5], [17, 1.6], [18, 5.5]].forEach(([i, n]) => v.fixe(x + i * U, U, n, n + 1)); return 21; }), // cubes aussi au ras du sol et du plafond
+  S("Nuage de cubes", (v, x) => { const c = [[2, 2], [4, 5.5], [5, 0], [6, 3.5], [7, 7], [8, 1], [9, 6.5], [11, 4], [10, 0.6], [11.5, 1.7], [12, 0], [13, 2], [15, 6], [15, 7], [16, 3.5], [17, 1.6], [18, 5.5]]; c.forEach(([i, n]) => v.fixe(x + i * U, U, n, n + 1));
+    // un objet au hasard, collé dans un coin à côté d'un cube (dessus ou dessous, à gauche ou à droite), là où c'est libre
+    const libre = (bx, by) => by > 0.7 && by < 7.3 && c.every(([i, n]) => bx + 0.5 <= i || bx - 0.5 >= i + 1 || by + 0.5 <= n || by - 0.5 >= n + 1);
+    const coins = []; c.forEach(([i, n]) => [[i - 0.5, n - 0.5], [i + 1.5, n - 0.5], [i - 0.5, n + 1.5], [i + 1.5, n + 1.5]].forEach(([bx, by]) => { if (bx > 1 && bx < 20 && libre(bx, by)) coins.push([bx, by]); }));
+    const [bx, by] = coins[(v.a() * coins.length) | 0]; v.boite(x + bx * U, by); return 21; }), // cubes aussi au ras du sol et du plafond ; objet au hasard dans un coin
   S("Stalactites", (v, x) => { // stalactites à pique (petit pilier au sol dessous) ; entre deux, un petit bloc à pique flotte au milieu du tunnel
     [[3, 5], [9, 4.5], [15, 5.5], [21, 4.5]].forEach(([i, b]) => { v.fixe(x + i * U, U, b, 8); v.pique(x + i * U, b, true); v.fixe(x + i * U, U, 0, 1.5); v.fixe(x + (i + 3) * U, U, 1.5, 2.5); v.pique(x + (i + 3) * U, 2.5); }); v.boite(x + 12.5 * U, 6.8); return 26; }), // espacés de 6 blocs ; objet en haut entre la 2e et la 3e stalactite
   S("Grands blocs", (v, x) => { [[3, 2.5, 5.5], [10, 0, 3], [10, 5.6, 8], [17, 3.5, 8]].forEach(([i, n1, n2]) => v.fixe(x + i * U, 3 * U, n1, n2)); // le dernier descend du plafond
