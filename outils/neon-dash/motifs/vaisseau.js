@@ -32,7 +32,7 @@ const ras = (v, x, a, b) => { for (let i = a; i < b; i++) { v.pique(x + i * U, 0
 const SCIES = [
   S("Scies", (v, x) => { for (let i = 0; i < 3; i++) v.scie(x + (3 + i * 4.5) * U, 4, 4 - 14 / U, 1.6 + v.a() * 0.8, v.a() * 6.283); return 16; }),
   S("Vague de scies", (v, x) => { [2, 4.5, 7, 12, 14.5, 17].forEach((i, k) => v.scie(x + i * U, 4, 3.4, 3.6, k * 0.7)); return 20; }), // lente ; deux vagues de 3 avec un espace au milieu pour souffler
-  S("Scies en quinconce", (v, x) => { for (let i = 0; i < 6; i++) v.scie(x + (2.5 + i * 3.6) * U, i % 2 ? 8 : 0, 0, 1, 0, 80); v.m.scies.slice(-6).forEach((o) => (o.pousse = 0.4)); return 22; }), // grosses scies à moitié dans le sol et le plafond, en alternance ; elles repoussent moins
+  S("Scies en quinconce", (v, x) => { for (let i = 0; i < 6; i++) v.scie(x + (2.5 + i * 3.6) * U, i % 2 ? 8 : 0, 0, 1, 0, 70); v.m.scies.slice(-6).forEach((o) => (o.pousse = 0.4)); return 22; }), // grosses scies à moitié dans le sol et le plafond, en alternance ; elles repoussent moins
   S("Scie géante", (v, x) => { v.scie(x + 8 * U, 4, 2.5, 3, 0, 42); ras(v, x, 4, 13); return 16; }),
   S("Scies en duo", (v, x) => { for (let i = 0; i < 3; i++) { v.scie(x + (3 + i * 7.5) * U, 4, 3.2, 6, i * 1.2); v.scie(x + (3 + i * 7.5) * U, 4, 3.2, 6, i * 1.2 + Math.PI); /* lentes et espacées (04/12) */ } return 21; }),
   S("Scies au ras", (v, x) => { for (let i = 0; i < 9; i++) { v.scie(x + (2 + i * 2) * U, 0, 0, 1, 0, 18); v.scie(x + (2 + i * 2) * U, 8, 0, 1, 0, 18); }
