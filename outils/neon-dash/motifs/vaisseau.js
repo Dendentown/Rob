@@ -37,7 +37,8 @@ const SCIES = [
   S("Scies en duo", (v, x) => { for (let i = 0; i < 3; i++) { v.scie(x + (3 + i * 7.5) * U, 4, 3.2, 6, i * 1.2); v.scie(x + (3 + i * 7.5) * U, 4, 3.2, 6, i * 1.2 + Math.PI); /* lentes et espacées (04/12) */ } return 21; }),
   S("Scies au ras", (v, x) => { for (let i = 0; i < 9; i++) { v.scie(x + (2 + i * 2) * U, 0, 0, 1, 0, 18); v.scie(x + (2 + i * 2) * U, 8, 0, 1, 0, 18); }
     [[5, 2.2], [11, 5.8], [17, 2.2]].forEach(([i, n], k) => v.scieH(x + i * U, n, 1.8, 4.5, k * 1.5)); return 21; }), // slalom : bas, haut, bas (scies lentes qui vont et viennent)
-  S("Escalier de scies", (v, x) => { for (let i = 0; i < 6; i++) v.scie(x + (2 + i * 2.5) * U, 6.5 - i * 1, 0, 1, 0, 16); v.scie(x + 9 * U, 7, 0, 1, 0, 16); return 18; }),
+  S("Escalier de scies", (v, x) => { // un escalier de scies du plafond au sol, qui vont et viennent : des trous s'ouvrent tour à tour entre deux scies voisines
+    for (let i = 0; i < 8; i++) v.scieH(x + (3 + i) * U, 7.5 - i, 1, 4, i * Math.PI, 16); return 15; }),
   S("Scies rapides", (v, x) => { [3, 9, 15].forEach((i, k) => v.scie(x + i * U, 4, 2.5, 0.9, k * 2)); return 18; }),
   S("Couloir de scies", (v, x) => { couloir(v, x + U, [4, 4, 4, 4, 4], 2.6, 3); [4, 10].forEach((i) => v.scie(x + i * U, 4, 1.6, 1.5, i)); return 17; }),
   S("Grille de scies", (v, x) => { [[3, 2], [3, 6], [8, 4], [13, 2], [13, 6], [18, 4]].forEach(([i, n]) => v.scie(x + i * U, n, 0.6, 1.2, i, 18)); return 21; }),
