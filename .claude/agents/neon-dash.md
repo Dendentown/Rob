@@ -55,6 +55,12 @@ Denis visualise les motifs sur des **artefacts** (pages claude.ai) : une page pa
 | Set 15 | f6003b4c-eeb0-4045-8a8d-b47f7ce2aa16 | https://claude.ai/artifact/XNt39VUG18f3nvVrEczK5o |
 | Set 16 | 905e027f-49d0-4b18-acde-2f24cc5f2b5e | https://claude.ai/artifact/JpyJL36JoQjyARVKG7oK2m |
 | Set tampon (`motifs/set17.js`) | e4e77b2e-4958-45e9-a033-1faf01a2aba8 | https://claude.ai/artifact/VGS4KxAndT2g7UpkCjNHwd |
+| Vaisseau V1 scies (`essai/vaisseau.js 1`) | ef38f52e-ec21-40c6-a327-2a2826e14373 | https://claude.ai/artifact/WYLH462g2f6B2LEEwXdgXk |
+| Vaisseau V2 lasers | e937ed31-f147-4179-9efd-fa5f30404e44 | https://claude.ai/artifact/VoLCS6sHUvkP2EMU1F1xDq |
+| Vaisseau V3 passage serré | 3929bae6-a31a-450c-9dee-792589501b47 | https://claude.ai/artifact/84QaJoMRDwgKyLsqsiVeuU |
+| Vaisseau V4 cubes | 6e2c873a-52d5-44d1-95bc-35823b7116a8 | https://claude.ai/artifact/Ec5NWw2SrJvgnvcrgdprY7 |
+| Vaisseau V5 courant d'air | dc57c6b6-055e-44b4-b056-0d9a53c3d578 | https://claude.ai/artifact/UD7fYSTVYRphmwAhePgnvB |
+| Vaisseau V6 vitesse | 601cf4ed-75a9-40e0-8543-2666475dc98f | https://claude.ai/artifact/CsNVMZyY2o96gmJ5kcbLmC |
 
 - Générer : `node outils/neon-dash/schemas/motifs.js <dossier> [set]` → `<dossier>/setK/` (10 SVG + `index.html`) ; `node outils/neon-dash/schemas/situations.js <dossier>` → SVG + `index.html` des situations hors sets (liste `groupes` à tenir à jour). Publier tous les fichiers du dossier (`as` = nom du fichier).
 

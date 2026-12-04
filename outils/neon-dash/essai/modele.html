@@ -241,6 +241,28 @@ canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; 
       ctx.strokeStyle = "#8a7aa8"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(X, o.py); ctx.lineTo(BX, b.y); ctx.stroke(); ctx.setLineDash([]);
       dessinerScie(BX, b.y, o.r, j.t * 3);
     });
+    monde.courants.forEach((o) => { // courants d'air (vaisseau, repris du jeu)
+      if (!visible(o)) return;
+      const X = versEcran(o.x), monte = o.f < 0, dec = (j.t * 90) % 40;
+      ctx.fillStyle = monte ? "rgba(25,240,255,0.07)" : "rgba(255,138,31,0.07)"; ctx.fillRect(X, o.y1, o.w, o.y2 - o.y1);
+      ctx.strokeStyle = monte ? "rgba(25,240,255,0.45)" : "rgba(255,138,31,0.45)"; ctx.lineWidth = 2;
+      ctx.save(); ctx.beginPath(); ctx.rect(X, o.y1, o.w, o.y2 - o.y1); ctx.clip();
+      for (let x = 15; x < o.w; x += 45) for (let y = -40; y < o.y2 - o.y1 + 40; y += 40) {
+        const yy = o.y1 + (monte ? y - dec : y + dec), px = X + x + ((y / 40) % 2) * 20;
+        ctx.beginPath();
+        if (monte) { ctx.moveTo(px - 6, yy + 6); ctx.lineTo(px, yy); ctx.lineTo(px + 6, yy + 6); }
+        else { ctx.moveTo(px - 6, yy - 6); ctx.lineTo(px, yy); ctx.lineTo(px + 6, yy - 6); }
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+    monde.anneauxV.forEach((o) => { // anneaux de vitesse (vaisseau)
+      if (!visible(o) || (j.vites || []).includes(o.id)) return;
+      const X = versEcran(o.x), p = 1 + Math.sin(j.t * 8 + o.x) * 0.06;
+      ctx.strokeStyle = "#3dff7a"; ctx.lineWidth = 4; ctx.shadowColor = "#3dff7a"; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.ellipse(X, o.y, o.r * 0.35 * p, o.r * p, 0, 0, Math.PI * 2); ctx.stroke(); ctx.shadowBlur = 0;
+      ctx.fillStyle = "#3dff7a"; ctx.beginPath(); ctx.moveTo(X + 16, o.y); ctx.lineTo(X + 8, o.y - 6); ctx.lineTo(X + 8, o.y + 6); ctx.fill();
+    });
     monde.lasers.forEach((o) => { // portes laser (repris du jeu)
       if (o.detruit || !visible(o)) return;
       const X = versEcran(o.x), on = M.laserActif(o, j.t);
