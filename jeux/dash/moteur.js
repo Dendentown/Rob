@@ -648,6 +648,7 @@
         courant: (x, w, f, n1, n2) => m.courants.push({ id: m.id++, x, w: w * U, y1: yN(n2 == null ? 8 : n2), y2: yN(n1 || 0), f }),
         anneau: (x, n) => m.anneauxV.push({ id: m.id++, x, y: yN(n), r: 0.9 * U }),
         boite: (x, n) => m.boites.push({ id: m.id++, x, y: yN(n) }), // objet « ? » (centre au niveau n)
+        bouge: (x, n1, n2, w, amp, P, ph) => m.mobiles.push({ id: m.id++, x, w: w * U, h: (n2 - n1) * U, yc: yN(n2), amp: amp * U, P: P || 3, ph: ph || 0 }), // bloc (n1 → n2) qui monte et descend
       };
     }
     // couloir dont le centre suit `chemin` (un point tous les `pas` blocs), de demi-hauteur `demi`
@@ -758,19 +759,19 @@
       S("Grands blocs", (v, x) => { [[3, 2.5, 5.5], [10, 0, 3], [10, 5.6, 8], [17, 3.5, 8]].forEach(([i, n1, n2]) => v.fixe(x + i * U, 3 * U, n1, n2)); // le dernier descend du plafond
         for (let i = 3; i < 21; i++) { if (i < 10 || i > 12) v.pique(x + i * U, 0); if ((i < 10 || i > 12) && (i < 17 || i > 19)) v.pique(x + i * U, 8, true); } return 22; }), // piques au sol et au plafond (pas sous les blocs)
       S("Slalom", (v, x) => { [6.5, 4, 1.5, 4, 6.5, 4].forEach((n, i) => v.fixe(x + (2 + i * 3) * U, 2 * U, n - 1.2, n + 1.2)); v.boite(x + 9 * U, 6.5); v.anneau(x + 18 * U, 6.6); return 21; }), // objet en haut au milieu du V ; anneau juste au-dessus du dernier bloc
-      S("Piliers et scies", (v, x) => { // comme la 1 : bloc hérissé, pilier à pique, scies, cube en lévitation
-        v.fixe(x + 3 * U, U, 3, 4); v.pique(x + 3 * U, 4); v.pique(x + 3 * U, 3, true); v.fixe(x + 3 * U, U, 7, 8);   // bloc hérissé + petit pilier du plafond
-        v.fixe(x + 8 * U, U, 0, 2.5); v.pique(x + 8 * U, 2.5); v.scie(x + 8.5 * U, 6.5, 0.5, 3, 0, 18);               // pilier à pique + scie lente en haut
-        v.scieH(x + 13.5 * U, 1.6, 1, 3, 0, 30); v.fixe(x + 13 * U, U, 6, 8); v.pique(x + 13 * U, 6, true);          // grosse scie en bas + pilier du plafond à pique
-        v.fixe(x + 18 * U, U, 4, 5); v.fixe(x + 18 * U, U, 0, 1); v.fixe(x + 18 * U, U, 7, 8);                        // cube en lévitation + petits piliers
-        v.fixe(x + 23 * U, U, 0, 4); v.scie(x + 23.5 * U, 4, 0, 1, 0, 12);                                            // grand pilier à scie : passer en haut
+      S("Cubes qui bougent", (v, x) => { // cubes qui montent et descendent, porte laser, courant d'air, laser qui bouge
+        v.bouge(x + 3 * U, 3.2, 4.8, 1, 2.6, 3.2, 0);                                                                  // un cube qui monte et descend sur toute la hauteur
+        v.laser(x + 8 * U, 0, 4, 2.4, 0); v.laser(x + 8 * U, 4, 8, 2.4, Math.PI);                                     // porte laser (moitiés à tour de rôle)
+        v.bouge(x + 12 * U, 5.5, 7, 1, 1.2, 2.6, 0); v.bouge(x + 14 * U, 1, 2.5, 1, 1.2, 2.6, Math.PI);               // deux cubes qui bougent à l'opposé
+        v.courant(x + 17 * U, 5, -1100); v.fixe(x + 19 * U, U, 5.5, 8);                                               // courant vers le haut + bloc au plafond : rester en bas
+        v.laser(x + 24 * U, 2.5, 5.5, 1, 0, { toujours: true, amp: 2.5 * U, Pm: 3, phm: 0 });                          // laser qui monte et descend
         return 27; }),
-      S("Grand parcours", (v, x) => { // comme la 1 : on passe en bas, en haut, au milieu, en bas
-        v.fixe(x + 3 * U, U, 3, 8); v.pique(x + 3 * U, 3, true);                                                       // grand pilier du plafond à pique : en bas
-        v.fixe(x + 8 * U, U, 1.5, 2.5); v.pique(x + 8 * U, 2.5); v.pique(x + 8 * U, 1.5, true); v.fixe(x + 8 * U, U, 7, 8); // bloc hérissé en bas : en haut
-        v.fixe(x + 13 * U, U, 0, 2); v.pique(x + 13 * U, 2); v.fixe(x + 13 * U, U, 5, 6);                             // pilier à pique + cube en lévitation
-        v.scie(x + 18.5 * U, 4, 2, 3, 0, 22); v.fixe(x + 18 * U, U, 0, 1); v.fixe(x + 18 * U, U, 7, 8);               // grosse scie qui monte et descend
-        v.fixe(x + 23 * U, U, 5, 6); v.pique(x + 23 * U, 6); v.pique(x + 23 * U, 5, true); v.fixe(x + 23 * U, U, 0, 1.5); // bloc hérissé en haut + pilier
+      S("Ascenseurs et lasers", (v, x) => { // passage bas, fil laser (anneau dessous, objet dessus), grand bloc qui bouge, courant vers le bas, laser fixe
+        couloir(v, x + 2 * U, [2.5, 2.5], 1.9, 2);                                                                       // passage bas
+        v.laserH(x + 8 * U, 5, 4, 1.8, 0, { toujours: true }); v.anneau(x + 10.5 * U, 2); v.boite(x + 10.5 * U, 6.3);   // fil laser : en bas l'anneau, en haut l'objet
+        v.bouge(x + 15 * U, 3, 6, 1, 2.2, 3.4, 0);                                                                       // grand bloc qui monte et descend
+        v.courant(x + 18 * U, 5, 1100); v.fixe(x + 20 * U, U, 0, 2.5);                                                  // courant vers le bas + pilier au sol : rester en haut
+        v.laser(x + 25 * U, 0, 4.5, 1, 0, { toujours: true });                                                           // laser fixe en bas : finir en haut
         return 27; }),
     ];
 
