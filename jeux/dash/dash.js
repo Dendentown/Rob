@@ -1088,9 +1088,10 @@
     });
     monde.lasers.forEach((o) => {
       if (o.detruit || !visible(o)) return;
-      const X = versEcran(o.x), on = M.laserActif(o, tj);
+      const X = versEcran(o.x), on = M.laserActif(o, tj), d = M.dyLaser(o, tj);
+      if (d) o = Object.assign({}, o, { y1: o.y1 + d, y2: o.y2 + d }); // laser qui monte et descend
       // une porte = plusieurs segments sur le MÊME trait : pas d'embout entre deux segments collés
-      const colle = (y) => monde.lasers.some((q) => q !== o && q.x === o.x && (Math.abs(q.y1 - y) < 1 || Math.abs(q.y2 - y) < 1));
+      const colle = (y) => !o.amp && monde.lasers.some((q) => q !== o && q.x === o.x && (Math.abs(q.y1 - y) < 1 || Math.abs(q.y2 - y) < 1));
       ctx.fillStyle = "#ff3b3b";
       if (!colle(o.y1)) ctx.fillRect(X - 3, o.y1 - 4, o.w + 6, 4);
       if (!colle(o.y2)) ctx.fillRect(X - 3, o.y2 - 2, o.w + 6, 4);

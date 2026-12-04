@@ -83,7 +83,7 @@
     R("scies", (o) => ({ yc: MIROIR - o.yc, ph: (o.ph || 0) + Math.PI }));
     R("mobiles", (o) => ({ yc: MIROIR - o.yc - o.h, ph: (o.ph || 0) + Math.PI }));
     R("pendules", (o) => ({ py: MIROIR - o.py }));
-    R("lasers", (o) => ({ y1: MIROIR - o.y2, y2: MIROIR - o.y1 }));
+    R("lasers", (o) => ({ y1: MIROIR - o.y2, y2: MIROIR - o.y1, phm: (o.phm || 0) + Math.PI }));
     R("chasses", (o) => ({ y1: MIROIR - o.y2, y2: MIROIR - o.y1 }));
     R("lasersH", (o) => ({ y: MIROIR - o.y }));
     R("sombres", () => ({}));
@@ -692,7 +692,8 @@
         const demi = (i) => 3 - i * 0.25; couloir(v, x + U, [4, 4, 4, 4, 4, 4, 4], demi, 3);
         for (let i = 0; i < 7; i++) { const d = demi(i); v.laserH(x + (1 + i * 3) * U, 3, 4 - d + 0.17, 1.8, 0, { toujours: true }); v.laserH(x + (1 + i * 3) * U, 3, 4 + d - 0.17, 1.8, 0, { toujours: true }); }
         return 23; }),
-      S("Portes rapides", (v, x) => { [3, 8, 13, 18].forEach((i, q) => { v.laser(x + i * U, 0, 4, 0.9, q * 1.3); v.laser(x + i * U, 4, 8, 0.9, q * 1.3 + Math.PI); }); return 21; }),
+      S("Lasers qui bougent", (v, x) => { // lasers verticaux toujours allumés (3 blocs) qui montent et descendent, décalés : passer quand ils s'écartent
+        [4, 9, 14, 19].forEach((i, q) => v.laser(x + i * U, 2.5, 5.5, 1, 0, { toujours: true, amp: 2.5 * U, Pm: 2.4, phm: q * 2.2 })); return 22; }),
       S("Escalier laser", (v, x) => { [[3, 0, 5], [8, 2, 7], [13, 3, 8], [18, 0, 5]].forEach(([i, n1, n2]) => { v.laser(x + i * U, n2, 8, 1, 0); if (n1 > 0) v.laser(x + i * U, 0, n1, 1, 0); }); return 21; }),
     ];
 
@@ -2347,6 +2348,7 @@
     return { etat: f < SUIT.charge ? "charge" : f < SUIT.verrou ? "verrou" : f < SUIT.feu ? "feu" : null, y, f };
   }
   const laserActif = (o, t) => o.toujours || Math.sin((2 * Math.PI * t) / o.P + o.ph) > 0.15;
+  const dyLaser = (o, t) => (o.amp ? o.amp * Math.sin((2 * Math.PI * t) / o.Pm + (o.phm || 0)) : 0); // laser vertical qui monte et descend (amp, Pm, phm)
   // temps propre d'un piège : celui du joueur, ou (piège synchronisé) le temps depuis son déclenchement
   function tPiege(o, j) { return o.sync ? (j.trig[o.id] == null ? 0 : j.t - j.trig[o.id]) : j.t; }
   function posPendule(o, t) {
@@ -2544,7 +2546,8 @@
     }
     for (const o of m.lasers) {
       if (o.detruit || o.x > j.x + U || o.x + o.w < j.x || !laserActif(o, j.t)) continue;
-      if (touche(o.x, o.x + o.w, o.y1, o.y2)) aie(o, s < 0, true);
+      const d = dyLaser(o, j.t);
+      if (touche(o.x, o.x + o.w, o.y1 + d, o.y2 + d)) aie(o, s < 0, true);
     }
     for (const o of m.pendules) {
       if (o.detruit || Math.abs(o.x - j.x) > o.L + U) continue;
@@ -2784,7 +2787,7 @@
   }
 
   const API = { U, SOL, H, X_CUBE, G, SAUT, SAUT_V, SAUT_TREMPLIN, SAUT_COUPE, vitesseBase, creerCircuit, vitesseJoueur, vitesseCroisiere, yDe, mulberry32, creerMonde, etendre, nettoyer, nouveauJoueur, copier, reprise, placer, MIROIR, accrocher, tirer, etape, laser, finRayon, solSous, MORCEAUX, LISTES, reglerDouble: (dx, h) => { DX_DOUBLE = dx; H_DOUBLE = h; },
-    retourner, mondeTemp, creee, yTombant, yMobile, yScie, xScie, tPiege, SETS, TAMPONS, laserActif, laserHActif, etatSuiveur, posPendule, posChasse, fragileTombe, porteOuverte };
+    retourner, mondeTemp, creee, yTombant, yMobile, yScie, xScie, tPiege, SETS, TAMPONS, laserActif, dyLaser, laserHActif, etatSuiveur, posPendule, posChasse, fragileTombe, porteOuverte };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else racine.DashMoteur = API;
 })(typeof window !== "undefined" ? window : globalThis);

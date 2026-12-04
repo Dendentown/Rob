@@ -63,7 +63,8 @@ const LASERS = [
     const demi = (i) => 3 - i * 0.25; couloir(v, x + U, [4, 4, 4, 4, 4, 4, 4], demi, 3);
     for (let i = 0; i < 7; i++) { const d = demi(i); v.laserH(x + (1 + i * 3) * U, 3, 4 - d + 0.17, 1.8, 0, { toujours: true }); v.laserH(x + (1 + i * 3) * U, 3, 4 + d - 0.17, 1.8, 0, { toujours: true }); }
     return 23; }),
-  S("Portes rapides", (v, x) => { [3, 8, 13, 18].forEach((i, q) => { v.laser(x + i * U, 0, 4, 0.9, q * 1.3); v.laser(x + i * U, 4, 8, 0.9, q * 1.3 + Math.PI); }); return 21; }),
+  S("Lasers qui bougent", (v, x) => { // lasers verticaux toujours allumés (3 blocs) qui montent et descendent, décalés : passer quand ils s'écartent
+    [4, 9, 14, 19].forEach((i, q) => v.laser(x + i * U, 2.5, 5.5, 1, 0, { toujours: true, amp: 2.5 * U, Pm: 2.4, phm: q * 2.2 })); return 22; }),
   S("Escalier laser", (v, x) => { [[3, 0, 5], [8, 2, 7], [13, 3, 8], [18, 0, 5]].forEach(([i, n1, n2]) => { v.laser(x + i * U, n2, 8, 1, 0); if (n1 > 0) v.laser(x + i * U, 0, n1, 1, 0); }); return 21; }),
 ];
 
