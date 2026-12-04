@@ -1,29 +1,23 @@
-// Classeur de la zone VAISSEAU : un schéma par type de passage (pour l'instant tout est « hors set »).
-// node outils/neon-dash/schemas/vaisseau.js <dossier>   → <dossier>/v_N.svg + index.html
+// Classeur de la zone VAISSEAU : une feuille par set vaisseau (motifs/vaisseau.js), 10 situations chacun.
+// node outils/neon-dash/schemas/vaisseau.js <dossier>   → <dossier>/vK_N.svg + index.html
 const B = require("../motifs/banc.js"), M = B.M, U = M.U, fs = require("fs"), dessinerSchema = require("./dessin.js");
+const { aides, sets } = require("../motifs/vaisseau.js");
 const dir = process.argv[2] || "classeur-vaisseau"; fs.mkdirSync(dir, { recursive: true });
-const VAI = M.MORCEAUX.find((c) => c.nom === "vaisseau");
-// ordre du tirage dans le moteur (le 1er tirage choisit le type)
-const TYPES = [["scies", "Scies"], ["cubes", "Cubes en lévitation"], ["serre", "Passage serré"], ["lasers", "Portes laser"],
-  ["zigzag", "Zigzag"], ["courant", "Courant d'air"], ["vitesse", "Vitesse"], ["lasersH", "Lasers horizontaux"]];
-// les 6 sets vaisseau (04/12/2026) : chaque passage existant rangé dans son set
-const SETS_V = [["SCIES", ["scies"]], ["LASERS", ["lasers", "lasersH"]], ["PASSAGE SERRÉ", ["serre", "zigzag"]],
-  ["CUBES", ["cubes"]], ["COURANT D'AIR", ["courant"]], ["VITESSE", ["vitesse"]]];
-const cases = {};
-TYPES.forEach(([t, nom], i) => {
-  const mo = { nom, f(h, x) {
-    h.m.longVaisseau = 38; // un seul passage
-    const r = M.mulberry32(1000 + i); let premier = true;
-    const a = () => { if (premier) { premier = false; return (i + 0.5) / TYPES.length; } return r(); }; // le 1er tirage choisit le type
-    const res = VAI.f(h.m, x, 0, a);
-    return { l: res.l, g: 0 };
+const feuilles = sets.map(([set, liste], k) => ({ nom: "V" + (k + 1), cases: liste.map((s, i) => {
+  const mo = { nom: s.nom, f(h, x) {
+    const m = h.m, sol0 = M.yDe(0), haut = sol0 - 8 * U, r = M.mulberry32(77 + k * 10 + i);
+    m.portails.push({ id: m.id++, x: x + 3 * U, haut, bas: sol0, mode: "vaisseau" });
+    const l = s.f(aides(m, sol0, r), x + 7 * U);
+    const cx = x + (7 + l) * U;
+    m.portails.push({ id: m.id++, x: cx + 2 * U, haut, bas: sol0, mode: "cube" });
+    const L = Math.ceil((cx - x) / U) + 6;
+    m.rects.push({ id: m.id++, x, y: sol0, w: L * U, h: 400, type: "sol" });
+    m.rects.push({ id: m.id++, x: x + 3 * U, y: -400, w: cx - x, h: haut + 400, type: "plafond" });
+    return { l: L, g: 0 };
   } };
-  const f = `v_${i + 1}.svg`;
+  const f = `v${k + 1}_${i + 1}.svg`;
   fs.writeFileSync(`${dir}/${f}`, dessinerSchema(mo, 0, { top: 9, bot: 0 }));
-  cases[t] = [f, nom];
-});
-// une feuille par set vaisseau (comme le classeur des sets normaux), avec les situations déjà présentes
-const feuilles = SETS_V.map(([set, l], k) => ({ nom: "V" + (k + 1), cases: l.map((t, i) => [cases[t][0], `${set} ${i + 1} · ${cases[t][1]}`]) }));
+  return [f, `${i + 1} · ${s.nom}`];
+}) }));
 require("./classeurPage.js")(dir, "Néon Dash — classeur vaisseau", feuilles);
-const rangees = feuilles.flatMap((f) => f.cases);
-console.log(rangees.length, "schémas");
+console.log(feuilles.map((f) => f.nom + "(" + f.cases.length + ")").join(" "));
