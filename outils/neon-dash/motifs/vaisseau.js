@@ -124,7 +124,7 @@ const CUBES = [
     [[3, 5], [9, 4.5], [15, 5.5], [21, 4.5]].forEach(([i, b]) => { v.fixe(x + i * U, U, b, 8); v.pique(x + i * U, b, true); v.fixe(x + i * U, U, 0, 1.5); v.fixe(x + (i + 3) * U, U, 1.5, 2.5); v.pique(x + (i + 3) * U, 2.5); }); v.boite(x + 12.5 * U, 6.8); return 26; }), // espacés de 6 blocs ; objet en haut entre la 2e et la 3e stalactite
   S("Grands blocs", (v, x) => { [[3, 2.5, 5.5], [10, 0, 3], [10, 5.6, 8], [17, 3.5, 8]].forEach(([i, n1, n2]) => v.fixe(x + i * U, 3 * U, n1, n2)); // le dernier descend du plafond
     for (let i = 3; i < 21; i++) { if (i < 10 || i > 12) v.pique(x + i * U, 0); if ((i < 10 || i > 12) && (i < 17 || i > 19)) v.pique(x + i * U, 8, true); } return 22; }), // piques au sol et au plafond (pas sous les blocs)
-  S("Slalom", (v, x) => { [6.5, 4, 1.5, 4, 6.5, 4].forEach((n, i) => v.fixe(x + (2 + i * 3) * U, 2 * U, n - 1.2, n + 1.2)); return 21; }),
+  S("Slalom", (v, x) => { [6.5, 4, 1.5, 4, 6.5, 4].forEach((n, i) => v.fixe(x + (2 + i * 3) * U, 2 * U, n - 1.2, n + 1.2)); v.boite(x + 9 * U, 6.5); v.anneau(x + 18 * U, 6.6); return 21; }), // objet en haut au milieu du V ; anneau juste au-dessus du dernier bloc
   S("Tunnel de cubes", (v, x) => { // tunnel de cubes avec des cubes dedans (en bas, en haut) ; dehors, piliers au sol et au plafond
     for (let i = 0; i < 9; i++) { if (i !== 4) v.fixe(x + (2 + i * 2) * U, U, 5.5, 6.5); if (i !== 6) v.fixe(x + (2 + i * 2) * U, U, 1.5, 2.5); }
     [[5, 2.5, 4.3], [9, 3.7, 5.5], [13, 2.5, 4.3], [17, 3.7, 5.5]].forEach(([i, n1, n2]) => v.fixe(x + i * U, U, n1, n2));
