@@ -647,6 +647,7 @@
         laserH: (x, w, n, P, ph, o) => m.lasersH.push(Object.assign({ id: m.id++, x, w: w * U, y: yN(n), P: P || 1.8, ph: ph || 0 }, o || {})),
         courant: (x, w, f, n1, n2) => m.courants.push({ id: m.id++, x, w: w * U, y1: yN(n2 == null ? 8 : n2), y2: yN(n1 || 0), f }),
         anneau: (x, n) => m.anneauxV.push({ id: m.id++, x, y: yN(n), r: 0.9 * U }),
+        boite: (x, n) => m.boites.push({ id: m.id++, x, y: yN(n) }), // objet « ? » (centre au niveau n)
       };
     }
     // couloir dont le centre suit `chemin` (un point tous les `pas` blocs), de demi-hauteur `demi`
@@ -706,7 +707,8 @@
       S("Fente", (v, x) => { couloir(v, x + U, [4, 4, 4, 4], 2.4, 2); couloir(v, x + 9 * U, [4, 4, 4, 4, 4], 1.2, 2); return 20; }),
       S("Créneaux", (v, x) => { for (let i = 0; i < 6; i++) { v.fixe(x + (2 + i * 3) * U, 1.5 * U, 0, i % 2 ? 1 : 3.5); v.fixe(x + (2 + i * 3) * U, 1.5 * U, i % 2 ? 4.5 : 7, 8); } return 21; }),
       S("Escalier", (v, x) => { couloir(v, x + U, [2.5, 2.5, 4, 4, 5.5, 5.5, 4, 4, 2.5, 2.5], 1.7, 2); return 22; }),
-      S("Bifurcation", (v, x) => { couloir(v, x + U, [4, 4], 3.5, 2); v.fixe(x + 5 * U, 12 * U, 3, 5); v.pique(x + 5 * U, 3, false); v.fixe(x + 5 * U, 12 * U, 0, 0.6); v.fixe(x + 5 * U, 12 * U, 7.4, 8); return 19; }),
+      S("Bifurcation", (v, x) => { couloir(v, x + U, [4, 4], 3.5, 2); v.fixe(x + 5 * U, 12 * U, 3, 5); v.fixe(x + 5 * U, 12 * U, 0, 0.6); v.fixe(x + 5 * U, 12 * U, 7.4, 8);
+        v.anneau(x + 8 * U, 1.8); v.anneau(x + 13 * U, 1.8); v.boite(x + 11 * U, 6.2); return 19; }), // en bas 2 anneaux, en haut un objet
       S("Serré et piques", (v, x) => { couloir(v, x + U, [4, 4, 4, 4, 4, 4], 2.4, 3); for (let i = 2; i < 18; i += 2) { v.pique(x + i * U, 1.6); v.pique(x + i * U, 6.4, true); } return 20; }),
     ];
 
