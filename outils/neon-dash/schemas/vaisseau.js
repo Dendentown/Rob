@@ -3,9 +3,13 @@
 const B = require("../motifs/banc.js"), M = B.M, U = M.U, fs = require("fs"), dessinerSchema = require("./dessin.js");
 const dir = process.argv[2] || "classeur-vaisseau"; fs.mkdirSync(dir, { recursive: true });
 const VAI = M.MORCEAUX.find((c) => c.nom === "vaisseau");
+// ordre du tirage dans le moteur (le 1er tirage choisit le type)
 const TYPES = [["scies", "Scies"], ["cubes", "Cubes en lévitation"], ["serre", "Passage serré"], ["lasers", "Portes laser"],
   ["zigzag", "Zigzag"], ["courant", "Courant d'air"], ["vitesse", "Vitesse"], ["lasersH", "Lasers horizontaux"]];
-const cases = [];
+// les 6 sets vaisseau (04/12/2026) : chaque passage existant rangé dans son set
+const SETS_V = [["SCIES", ["scies"]], ["LASERS", ["lasers", "lasersH"]], ["PASSAGE SERRÉ", ["serre", "zigzag"]],
+  ["CUBES", ["cubes"]], ["COURANT D'AIR", ["courant"]], ["VITESSE", ["vitesse"]]];
+const cases = {};
 TYPES.forEach(([t, nom], i) => {
   const mo = { nom, f(h, x) {
     h.m.longVaisseau = 38; // un seul passage
@@ -16,7 +20,9 @@ TYPES.forEach(([t, nom], i) => {
   } };
   const f = `v_${i + 1}.svg`;
   fs.writeFileSync(`${dir}/${f}`, dessinerSchema(mo, 0, { top: 9, bot: 0 }));
-  cases.push([f, nom]);
+  cases[t] = [f, nom];
 });
-require("./page.js")(dir, "Néon Dash — classeur vaisseau", cases);
-console.log(cases.length, "schémas");
+const rangees = [];
+SETS_V.forEach(([set, l], k) => l.forEach((t) => rangees.push([cases[t][0], `V${k + 1} ${set} · ${cases[t][1]}`])));
+require("./page.js")(dir, "Néon Dash — classeur vaisseau", rangees, 4, 2);
+console.log(rangees.length, "schémas");
