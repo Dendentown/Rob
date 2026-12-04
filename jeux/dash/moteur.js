@@ -758,11 +758,20 @@
       S("Grands blocs", (v, x) => { [[3, 2.5, 5.5], [10, 0, 3], [10, 5.6, 8], [17, 3.5, 8]].forEach(([i, n1, n2]) => v.fixe(x + i * U, 3 * U, n1, n2)); // le dernier descend du plafond
         for (let i = 3; i < 21; i++) { if (i < 10 || i > 12) v.pique(x + i * U, 0); if ((i < 10 || i > 12) && (i < 17 || i > 19)) v.pique(x + i * U, 8, true); } return 22; }), // piques au sol et au plafond (pas sous les blocs)
       S("Slalom", (v, x) => { [6.5, 4, 1.5, 4, 6.5, 4].forEach((n, i) => v.fixe(x + (2 + i * 3) * U, 2 * U, n - 1.2, n + 1.2)); v.boite(x + 9 * U, 6.5); v.anneau(x + 18 * U, 6.6); return 21; }), // objet en haut au milieu du V ; anneau juste au-dessus du dernier bloc
-      S("Tunnel de cubes", (v, x) => { // tunnel de cubes avec des cubes dedans (en bas, en haut) ; dehors, piliers au sol et au plafond
-        for (let i = 0; i < 9; i++) { if (i !== 4) v.fixe(x + (2 + i * 2) * U, U, 5.5, 6.5); if (i !== 6) v.fixe(x + (2 + i * 2) * U, U, 1.5, 2.5); }
-        [[5, 2.5, 4.3], [9, 3.7, 5.5], [13, 2.5, 4.3], [17, 3.7, 5.5]].forEach(([i, n1, n2]) => v.fixe(x + i * U, U, n1, n2));
-        [[5, 0, 1.5], [17, 0, 1.5], [7, 6.5, 8], [19, 6.5, 8]].forEach(([i, n1, n2]) => v.fixe(x + i * U, U, n1, n2)); return 21; }),
-      S("Escalier flottant", (v, x) => { for (let i = 0; i < 7; i++) v.fixe(x + (2 + i * 2.5) * U, 1.5 * U, 0.8 + i * 0.9, 1.8 + i * 0.9); v.fixe(x + 8 * U, U, 6, 8); v.fixe(x + 16 * U, 3 * U, 7.2, 8); return 21; }), // plafond bouché à la fin : passer sous la dernière marche
+      S("Piliers et scies", (v, x) => { // comme la 1 : bloc hérissé, pilier à pique, scies, cube en lévitation
+        v.fixe(x + 3 * U, U, 3, 4); v.pique(x + 3 * U, 4); v.pique(x + 3 * U, 3, true); v.fixe(x + 3 * U, U, 7, 8);   // bloc hérissé + petit pilier du plafond
+        v.fixe(x + 8 * U, U, 0, 2.5); v.pique(x + 8 * U, 2.5); v.scie(x + 8.5 * U, 6.5, 0.5, 3, 0, 18);               // pilier à pique + scie lente en haut
+        v.scieH(x + 13.5 * U, 1.6, 1, 3, 0, 30); v.fixe(x + 13 * U, U, 6, 8); v.pique(x + 13 * U, 6, true);          // grosse scie en bas + pilier du plafond à pique
+        v.fixe(x + 18 * U, U, 4, 5); v.fixe(x + 18 * U, U, 0, 1); v.fixe(x + 18 * U, U, 7, 8);                        // cube en lévitation + petits piliers
+        v.fixe(x + 23 * U, U, 0, 4); v.scie(x + 23.5 * U, 4, 0, 1, 0, 12);                                            // grand pilier à scie : passer en haut
+        return 27; }),
+      S("Grand parcours", (v, x) => { // comme la 1 : on passe en bas, en haut, au milieu, en bas
+        v.fixe(x + 3 * U, U, 3, 8); v.pique(x + 3 * U, 3, true);                                                       // grand pilier du plafond à pique : en bas
+        v.fixe(x + 8 * U, U, 1.5, 2.5); v.pique(x + 8 * U, 2.5); v.pique(x + 8 * U, 1.5, true); v.fixe(x + 8 * U, U, 7, 8); // bloc hérissé en bas : en haut
+        v.fixe(x + 13 * U, U, 0, 2); v.pique(x + 13 * U, 2); v.fixe(x + 13 * U, U, 5, 6);                             // pilier à pique + cube en lévitation
+        v.scie(x + 18.5 * U, 4, 2, 3, 0, 22); v.fixe(x + 18 * U, U, 0, 1); v.fixe(x + 18 * U, U, 7, 8);               // grosse scie qui monte et descend
+        v.fixe(x + 23 * U, U, 5, 6); v.pique(x + 23 * U, 6); v.pique(x + 23 * U, 5, true); v.fixe(x + 23 * U, U, 0, 1.5); // bloc hérissé en haut + pilier
+        return 27; }),
     ];
 
     const COURANT = [
