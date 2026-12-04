@@ -2197,10 +2197,12 @@
           // sortie : le cube est au milieu de l'écran (sous le plafond au niveau 5) ; le portail le remet à l'endroit
           // et le sol (niveau 4) commence juste là : il ne tombe pas, il reste au milieu ; puis un petit plat au milieu
           m.reperes.push({ x: m.xGen, g: m.g, nom: "sortie", inv: true });
-          solHaut(m, m.xGen, m.xGen + 2 * U, m.g);
-          m.portails.push({ id: m.id++, x: m.xGen + 2 * U, haut: MIROIR - yDe(m.g), bas: yDe(m.g), grav: 1 });
-          sol(m, m.xGen + 2 * U, m.xGen + 12 * U, m.g);
-          m.xGen += 12 * U;
+          // couloir d'un bloc de haut (plafond 5, sol 4) sur 6 blocs avant le portail : on ne peut plus sauter vers le bas,
+          // donc on franchit forcément la ligne du portail, et on est à l'endroit pour les 10 blocs de plat qui suivent
+          solHaut(m, m.xGen, m.xGen + 6 * U, m.g);
+          m.portails.push({ id: m.id++, x: m.xGen + 6 * U, haut: MIROIR - yDe(m.g), bas: yDe(m.g), grav: 1 });
+          sol(m, m.xGen, m.xGen + 16 * U, m.g);
+          m.xGen += 16 * U;
           m.reperes.push({ x: m.xGen, g: m.g, nom: "plat" });
           sol(m, m.xGen, m.xGen + ecart, m.g);
         } else {
