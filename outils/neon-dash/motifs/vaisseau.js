@@ -50,7 +50,7 @@ const LASERS = [
   S("Portes laser", (v, x) => { const ph = v.a() * 6.283; [4, 15].forEach((i, q) => { v.laser(x + i * U, 0, 4, 1.4, ph + q * 1.7); v.laser(x + i * U, 4, 8, 1.4, ph + q * 1.7 + Math.PI); }); return 20; }),
   S("Lasers horizontaux", (v, x) => { v.laserH(x, 21, 3.5, 1.8, 0, { suit: true }); v.laserH(x, 21, 0.17, 1.8, 0, { toujours: true }); v.laserH(x, 21, 7.83, 1.8, 0, { toujours: true }); return 22; }),
   S("Portes dans le vent", (v, x) => { // 3 portes (moitiés haute et basse à tour de rôle) dans un courant d'air qui pousse vers le bas
-    v.courant(x + U, 19, 1100); [5, 11, 17].forEach((i, q) => { v.laser(x + i * U, 0, 4, 1.4, q * 1.7); v.laser(x + i * U, 4, 8, 1.4, q * 1.7 + Math.PI); }); return 21; }),
+    v.courant(x + U, 19, 1100); [5, 11, 17].forEach((i, q) => { v.laser(x + i * U, 0, 4, 3, q * 1.7); v.laser(x + i * U, 4, 8, 3, q * 1.7 + Math.PI); }); return 21; }), // clignotement lent (3 s)
   S("Anneaux contre le suiveur", (v, x) => { // laser qui suit la hauteur + anneaux en zigzag : aller d'un anneau à l'autre esquive le tir
     v.laserH(x, 21, 4, 1.8, 0, { suit: true }); v.laserH(x, 21, 0.17, 1.8, 0, { toujours: true }); v.laserH(x, 21, 7.83, 1.8, 0, { toujours: true });
     [[4, 6], [9, 2], [14, 6], [19, 2]].forEach(([i, n]) => v.anneau(x + i * U, n)); return 22; }),
