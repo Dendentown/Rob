@@ -65,7 +65,7 @@ const LASERS = [
     return 23; }),
   S("Lasers qui bougent", (v, x) => { // lasers verticaux toujours allumés (3 blocs) qui montent et descendent, décalés : passer quand ils s'écartent
     [4, 9, 14, 19].forEach((i, q) => v.laser(x + i * U, 2.5, 5.5, 1, 0, { toujours: true, amp: 2.5 * U, Pm: 2.4, phm: q * 2.2 })); return 22; }),
-  S("Escalier laser", (v, x) => { [[3, 0, 5], [8, 2, 7], [13, 3, 8], [18, 0, 5]].forEach(([i, n1, n2]) => { v.laser(x + i * U, n2, 8, 1, 0); if (n1 > 0) v.laser(x + i * U, 0, n1, 1, 0); }); return 21; }),
+  S("Escalier laser", (v, x) => { [[3, 0, 5], [8, 2, 7], [13, 3, 8], [18, 0, 5]].forEach(([i, n1, n2]) => { v.laser(x + i * U, n2, 8, 1, 0); if (n1 > 0) v.laser(x + i * U, 0, n1, 1, 0); }); [[4.5, 6.5], [14.5, 1.5], [19.5, 6.5]].forEach(([i, n]) => v.anneau(x + i * U, n)); return 21; }), // anneaux juste derrière les grands lasers : tentants, mais touché par un laser, l'anneau ne marche pas
 ];
 
 const SERRE = [
