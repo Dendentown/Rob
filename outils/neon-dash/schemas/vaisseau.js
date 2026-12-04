@@ -22,7 +22,8 @@ TYPES.forEach(([t, nom], i) => {
   fs.writeFileSync(`${dir}/${f}`, dessinerSchema(mo, 0, { top: 9, bot: 0 }));
   cases[t] = [f, nom];
 });
-const rangees = [];
-SETS_V.forEach(([set, l], k) => l.forEach((t) => rangees.push([cases[t][0], `V${k + 1} ${set} · ${cases[t][1]}`])));
-require("./page.js")(dir, "Néon Dash — classeur vaisseau", rangees, 4, 2);
+// une feuille par set vaisseau (comme le classeur des sets normaux), avec les situations déjà présentes
+const feuilles = SETS_V.map(([set, l], k) => ({ nom: "V" + (k + 1), cases: l.map((t, i) => [cases[t][0], `${set} ${i + 1} · ${cases[t][1]}`]) }));
+require("./classeurPage.js")(dir, "Néon Dash — classeur vaisseau", feuilles);
+const rangees = feuilles.flatMap((f) => f.cases);
 console.log(rangees.length, "schémas");
