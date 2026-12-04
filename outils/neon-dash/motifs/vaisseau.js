@@ -41,7 +41,7 @@ const SCIES = [
     for (let i = 0; i < 8; i++) v.scieH(x + (3 + i * 1.8) * U, 7.5 - i, 1, 4, i * Math.PI, 16); return 19; }), // étalé sur la longueur (sans piques)
   S("Scies rapides", (v, x) => { [3, 9, 15].forEach((i, k) => v.scie(x + i * U, 4, 2.5, 0.9, k * 2)); return 18; }),
   S("Couloir de scies", (v, x) => { couloir(v, x + U, [4, 4, 4, 4, 4, 4, 4], 2.6, 3); // haut-bas, gauche-droite, haut-bas, bien écartées
-    v.scie(x + 4 * U, 4, 1.6, 1.9, 0); v.scieH(x + 11 * U, 4, 1.5, 2.2, 0); v.scie(x + 18 * U, 4, 1.6, 1.9, 1.5); return 23; }),
+    v.scie(x + 4 * U, 4, 1.6, 1.3, 0); v.scieH(x + 11 * U, 4, 1.5, 1.5, 0); v.scie(x + 18 * U, 4, 1.6, 1.3, 1.5); return 23; }),
   S("Grille de scies", (v, x) => { [[3, 2], [3, 6], [8, 4], [13, 2], [13, 6], [18, 4]].forEach(([i, n]) => v.scie(x + i * U, n, 0.6, 1.2, i, 18)); return 21; }),
 ];
 
