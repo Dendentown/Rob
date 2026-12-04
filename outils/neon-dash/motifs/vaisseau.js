@@ -101,7 +101,7 @@ const CUBES = [
     v.fixe(x + 8 * U, U, 2, 3); v.pique(x + 8 * U, 3); v.pique(x + 8 * U, 2, true); v.fixe(x + 8 * U, U, 6.5, 8); // bloc hérissé + pilier du plafond
     v.fixe(x + 13 * U, U, 0, 1.5); v.scie(x + 13.5 * U, 5.8, 0.6, 3, 0, 18);                                  // petit pilier + scie lente
     v.fixe(x + 18 * U, U, 4, 5); v.pique(x + 18 * U, 5); v.pique(x + 18 * U, 4, true);                        // bloc hérissé au milieu
-    v.fixe(x + 23 * U, U, 6, 8); v.pique(x + 23 * U, 6, true); v.scieH(x + 23.5 * U, 1.6, 1.2, 3, 0, 24);     // pilier à pique du plafond + scie qui va et vient
+    v.fixe(x + 23 * U, U, 6, 8); v.pique(x + 23 * U, 6, true); v.scieH(x + 23.5 * U, 1.2, 1.2, 3, 0, 36);     // pilier à pique du plafond + scie qui va et vient
     return 27; }),
   S("Murs troués", (v, x) => { [[3, 5], [10, 1.5], [17, 4]].forEach(([i, t]) => { v.fixe(x + i * U, U, 0, t); v.fixe(x + i * U, U, t + 2.6, 8); }); return 20; }),
   S("Parcours d'obstacles", (v, x) => { // comme la 1, autre parcours : piliers à pique, blocs hérissés, scies, cubes en lévitation
