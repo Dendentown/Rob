@@ -112,7 +112,7 @@ const CUBES = [
     v.fixe(x + 23 * U, U, 3, 4); v.pique(x + 23 * U, 4); v.pique(x + 23 * U, 3, true); v.fixe(x + 23 * U, U, 6.5, 8); v.boite(x + 23.5 * U, 5.75); // bloc hérissé + pilier du plafond, objet coincé entre les deux
     return 27; }),
   S("Colonnes", (v, x) => { for (let i = 0; i < 6; i++) v.fixe(x + (2 + i * 3) * U, U, i % 2 ? 3.4 : 0, i % 2 ? 8 : 4.6); return 20; }),
-  S("Nuage de cubes", (v, x) => { [[2, 2], [4, 5.5], [5, 0], [6, 3.5], [7, 7], [8, 1], [9, 6.5], [11, 4], [10, 0.6], [11.5, 1.7], [12, 0], [13, 2], [14, 6], [15, 7], [16, 3.5], [17, 1.6], [18, 5.5]].forEach(([i, n]) => v.fixe(x + i * U, U, n, n + 1)); return 21; }), // cubes aussi au ras du sol et du plafond
+  S("Nuage de cubes", (v, x) => { [[2, 2], [4, 5.5], [5, 0], [6, 3.5], [7, 7], [8, 1], [9, 6.5], [11, 4], [10, 0.6], [11.5, 1.7], [12, 0], [13, 2], [15, 6], [15, 7], [16, 3.5], [17, 1.6], [18, 5.5]].forEach(([i, n]) => v.fixe(x + i * U, U, n, n + 1)); return 21; }), // cubes aussi au ras du sol et du plafond
   S("Stalactites", (v, x) => { // stalactites à pique (petit pilier au sol dessous) ; entre deux, un petit bloc à pique flotte au milieu du tunnel
     [[3, 5], [7, 4.5], [11, 5.5], [15, 4.5]].forEach(([i, b]) => { v.fixe(x + i * U, U, b, 8); v.pique(x + i * U, b, true); v.fixe(x + i * U, U, 0, 1.5); v.fixe(x + (i + 2) * U, U, 1.5, 2.5); v.pique(x + (i + 2) * U, 2.5); }); return 20; }),
   S("Grands blocs", (v, x) => { [[3, 2.5, 5.5], [10, 0, 3], [10, 5.6, 8], [17, 3.5, 8]].forEach(([i, n1, n2]) => v.fixe(x + i * U, 3 * U, n1, n2)); return 22; }), // le dernier descend du plafond
