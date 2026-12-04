@@ -698,10 +698,10 @@
     ];
 
     const SERRE = [
-      S("Passage serré", (v, x) => { const ch = []; let c = 4; for (let i = 0; i < 7; i++) { c = Math.max(3, Math.min(5, c + (v.a() < 0.5 ? -0.5 : 0.5))); ch.push(c); } couloir(v, x + U, ch, 2.25, 3); return 2 + ch.length * 3; }),
-      S("Zigzag", (v, x) => { const ch = [3, 3.5, 4, 4.5, 5, 5, 4.5, 4, 3.5, 3]; couloir(v, x + U, ch, (i) => 2.25 - (0.95 * i) / (ch.length - 1), 3); return 2 + ch.length * 3; }),
+      S("Passage serré", (v, x) => { const ch = []; let c = 4; for (let i = 0; i < 7; i++) { c = Math.max(3, Math.min(5, c + (v.a() < 0.5 ? -0.5 : 0.5))); ch.push(c); } couloir(v, x + U, ch, (i) => 2.25 - (1.05 * i) / (ch.length - 1), 3); return 2 + ch.length * 3; }), // se resserre jusqu'à 2,4 blocs à la fin
+      S("Zigzag", (v, x) => { const ch = [3, 3.5, 4, 4.5, 5, 5, 4.5, 4, 3.5, 3]; couloir(v, x + U, ch, (i) => 2.25 - (1.15 * i) / (ch.length - 1), 3); return 2 + ch.length * 3; }), // se resserre jusqu'à 2,2 blocs à la fin
       S("Vague", (v, x) => { const ch = []; for (let i = 0; i < 12; i++) ch.push(4 + 1.6 * Math.sin(i * 0.7)); couloir(v, x + U, ch, 1.8, 2); return 26; }),
-      S("Montée", (v, x) => { const ch = []; for (let i = 0; i < 10; i++) ch.push(2.2 + i * 0.4); couloir(v, x + U, ch, 1.8, 2); return 22; }),
+      S("Montée", (v, x) => { const ch = []; for (let i = 0; i < 10; i++) ch.push(2.2 + i * 0.4); couloir(v, x + U, ch, (i) => 1.8 - (0.7 * i) / 9, 2); return 22; }), // se resserre jusqu'à 2,2 blocs à la fin
       S("Descente", (v, x) => { const ch = []; for (let i = 0; i < 10; i++) ch.push(5.8 - i * 0.4); couloir(v, x + U, ch, 1.8, 2); return 22; }),
       S("Fente", (v, x) => { couloir(v, x + U, [4, 4, 4, 4], 2.4, 2); couloir(v, x + 9 * U, [4, 4, 4, 4, 4], 1.2, 2); return 20; }),
       S("Créneaux", (v, x) => { for (let i = 0; i < 6; i++) { v.fixe(x + (2 + i * 3) * U, 1.5 * U, 0, i % 2 ? 1 : 3.5); v.fixe(x + (2 + i * 3) * U, 1.5 * U, i % 2 ? 4.5 : 7, 8); } return 21; }),
