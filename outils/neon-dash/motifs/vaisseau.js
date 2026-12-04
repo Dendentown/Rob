@@ -9,7 +9,7 @@ const U = 30;
 function aides(m, sol0, a) {
   const yN = (n) => sol0 - n * U;
   return {
-    U, a, yN,
+    U, a, yN, m,
     fixe: (x, w, n1, n2) => m.rects.push({ id: m.id++, x, y: yN(n2), w, h: (n2 - n1) * U, type: "bloc", fixe: true }),
     pique: (x, n, bas) => m.piques.push({ id: m.id++, x, y: yN(n), bas: !!bas }),
     scie: (x, n, amp, P, ph, r) => m.scies.push({ id: m.id++, x, yc: yN(n), amp: amp * U, P: P || 1.6, ph: ph || 0, r: r || 14 }),
@@ -32,7 +32,7 @@ const ras = (v, x, a, b) => { for (let i = a; i < b; i++) { v.pique(x + i * U, 0
 const SCIES = [
   S("Scies", (v, x) => { for (let i = 0; i < 3; i++) v.scie(x + (3 + i * 4.5) * U, 4, 4 - 14 / U, 1.6 + v.a() * 0.8, v.a() * 6.283); return 16; }),
   S("Vague de scies", (v, x) => { [2, 4.5, 7, 12, 14.5, 17].forEach((i, k) => v.scie(x + i * U, 4, 3.4, 3.6, k * 0.7)); return 20; }), // lente ; deux vagues de 3 avec un espace au milieu pour souffler
-  S("Scies en quinconce", (v, x) => { for (let i = 0; i < 6; i++) v.scie(x + (2 + i * 3) * U, i % 2 ? 6 : 2, 0, 1, 0, 20); ras(v, x, 1, 19); return 20; }),
+  S("Scies en quinconce", (v, x) => { for (let i = 0; i < 6; i++) v.scie(x + (2 + i * 3) * U, i % 2 ? 6 : 2, 0, 1, 0, 20); v.m.scies.slice(-6).forEach((o) => (o.pousse = 0.4)); ras(v, x, 1, 19); return 20; }), // elles repoussent moins
   S("Scie géante", (v, x) => { v.scie(x + 8 * U, 4, 2.5, 3, 0, 42); ras(v, x, 4, 13); return 16; }),
   S("Scies en duo", (v, x) => { for (let i = 0; i < 3; i++) { v.scie(x + (3 + i * 7.5) * U, 4, 3.2, 6, i * 1.2); v.scie(x + (3 + i * 7.5) * U, 4, 3.2, 6, i * 1.2 + Math.PI); /* lentes et espacées (04/12) */ } return 21; }),
   S("Scies au ras", (v, x) => { for (let i = 0; i < 9; i++) { v.scie(x + (2 + i * 2) * U, 0, 0, 1, 0, 18); v.scie(x + (2 + i * 2) * U, 8, 0, 1, 0, 18); }

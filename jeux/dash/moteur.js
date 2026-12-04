@@ -2534,7 +2534,7 @@
       const cx = Math.max(j.x + 3, Math.min(sx, j.x + U - 3)), cy = Math.max(j.y + 3, Math.min(y, j.y + U - 3));
       if ((cx - sx) ** 2 + (cy - y) ** 2 < (o.r - 3) ** 2) {
         if (j.boost > 0) { o.detruit = true; ev.push("casse"); }
-        else if (j.recul <= 0) { j.recul = 0.3; j.v = 0; j.inv = 0.7; j.vy = y < j.y + U / 2 ? 200 : -200; ev.push("choc", "recul"); }
+        else if (j.recul <= 0) { const k = o.pousse != null ? o.pousse : 1; j.recul = 0.3 * k; j.v = 0; j.inv = 0.7; j.vy = (y < j.y + U / 2 ? 200 : -200) * k; ev.push("choc", "recul"); } // o.pousse : la scie repousse moins (< 1)
       }
     }
     if (j.y > H || j.y < -2 * U) {
