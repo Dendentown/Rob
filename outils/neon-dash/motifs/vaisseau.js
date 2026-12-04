@@ -96,19 +96,21 @@ const SERRE = [
 ];
 
 const CUBES = [
-  S("Cubes en lévitation", (v, x) => { for (let i = 0; i < 5; i++) { const ox = x + (2 + i * 4) * U, r = v.a();
-    if (r < 0.35) { const h = 1 + v.a() * 1.2; v.fixe(ox, U, 0, h); if (v.a() < 0.5) v.pique(ox, h); }
-    else if (r < 0.7) { const b = 6.3 + v.a() * 0.7; v.fixe(ox, U, b, 8); if (v.a() < 0.5) v.pique(ox, b, true); }
-    else { const n1 = 2.8 + v.a() * 1.6; v.fixe(ox, U * (v.a() < 0.4 ? 2 : 1), n1, n1 + 1); } } return 22; }),
+  S("Cubes en lévitation", (v, x) => { // piliers et cubes en lévitation : aucune hauteur fixe ne passe, il faut monter et descendre
+    [[2, [[0, 3], [5.5, 6.5]]], [6, [[2, 3.5], [5.5, 8]]], [10, [[0, 1.5], [3.5, 5], [7, 8]]], [14, [[0, 4.5], [6.5, 7.5]]], [18, [[0, 1.5], [4, 8]]]]
+      .forEach(([i, blocs]) => blocs.forEach(([n1, n2]) => v.fixe(x + i * U, U, n1, n2))); return 21; }),
   S("Murs troués", (v, x) => { [[3, 5], [10, 1.5], [17, 4]].forEach(([i, t]) => { v.fixe(x + i * U, U, 0, t); v.fixe(x + i * U, U, t + 2.6, 8); }); return 20; }),
-  S("Damier", (v, x) => { for (let i = 0; i < 6; i++) for (let k = 0; k < 2; k++) v.fixe(x + (2 + i * 3) * U, U, (i % 2 ? 1.5 : 3.5) + k * 4 - (k ? 1 : 0), (i % 2 ? 2.5 : 4.5) + k * 4 - (k ? 1 : 0)); return 20; }),
+  S("Damier", (v, x) => { for (let i = 0; i < 6; i++) [0, 4].forEach((n) => v.fixe(x + (2 + i * 3) * U, U, n + (i % 2 ? 0 : 2), n + (i % 2 ? 2.5 : 4.5))); return 20; }), // vrai damier : chaque hauteur est bouchée une colonne sur deux
   S("Colonnes", (v, x) => { for (let i = 0; i < 6; i++) v.fixe(x + (2 + i * 3) * U, U, i % 2 ? 3.4 : 0, i % 2 ? 8 : 4.6); return 20; }),
-  S("Nuage de cubes", (v, x) => { [[2, 2], [4, 5.5], [6, 3.5], [8, 1], [9, 6.5], [11, 4], [13, 2], [14, 6], [16, 3.5], [18, 5.5]].forEach(([i, n]) => v.fixe(x + i * U, U, n, n + 1)); return 21; }),
+  S("Nuage de cubes", (v, x) => { [[2, 2], [4, 5.5], [5, 0], [6, 3.5], [7, 7], [8, 1], [9, 6.5], [11, 4], [10, 0.6], [11.5, 1.7], [12, 0], [13, 2], [14, 6], [15, 7], [16, 3.5], [17, 1.6], [18, 5.5]].forEach(([i, n]) => v.fixe(x + i * U, U, n, n + 1)); return 21; }), // cubes aussi au ras du sol et du plafond
   S("Stalactites", (v, x) => { [[3, 4], [7, 3.2], [11, 4.5], [15, 3]].forEach(([i, b]) => { v.fixe(x + i * U, U, b, 8); v.pique(x + i * U, b, true); v.fixe(x + (i + 2) * U, U, 0, 1); v.pique(x + (i + 2) * U, 1); }); return 20; }),
-  S("Grands blocs", (v, x) => { [[3, 2.5, 5.5], [10, 0, 3], [10, 5.6, 8], [17, 2.5, 5.5]].forEach(([i, n1, n2]) => v.fixe(x + i * U, 3 * U, n1, n2)); return 22; }),
+  S("Grands blocs", (v, x) => { [[3, 2.5, 5.5], [10, 0, 3], [10, 5.6, 8], [17, 3.5, 8]].forEach(([i, n1, n2]) => v.fixe(x + i * U, 3 * U, n1, n2)); return 22; }), // le dernier descend du plafond
   S("Slalom", (v, x) => { [6.5, 4, 1.5, 4, 6.5, 4].forEach((n, i) => v.fixe(x + (2 + i * 3) * U, 2 * U, n - 1.2, n + 1.2)); return 21; }),
-  S("Tunnel de cubes", (v, x) => { for (let i = 0; i < 9; i++) { if (i !== 4) v.fixe(x + (2 + i * 2) * U, U, 5.5, 6.5); if (i !== 6) v.fixe(x + (2 + i * 2) * U, U, 1.5, 2.5); } return 21; }),
-  S("Escalier flottant", (v, x) => { for (let i = 0; i < 7; i++) v.fixe(x + (2 + i * 2.5) * U, 1.5 * U, 0.8 + i * 0.9, 1.8 + i * 0.9); v.fixe(x + 8 * U, U, 6, 8); return 21; }),
+  S("Tunnel de cubes", (v, x) => { // tunnel de cubes avec des cubes dedans (en bas, en haut) ; dehors, piliers au sol et au plafond
+    for (let i = 0; i < 9; i++) { if (i !== 4) v.fixe(x + (2 + i * 2) * U, U, 5.5, 6.5); if (i !== 6) v.fixe(x + (2 + i * 2) * U, U, 1.5, 2.5); }
+    [[5, 2.5, 4.3], [9, 3.7, 5.5], [13, 2.5, 4.3], [17, 3.7, 5.5]].forEach(([i, n1, n2]) => v.fixe(x + i * U, U, n1, n2));
+    [[5, 0, 1.5], [17, 0, 1.5], [7, 6.5, 8], [19, 6.5, 8]].forEach(([i, n1, n2]) => v.fixe(x + i * U, U, n1, n2)); return 21; }),
+  S("Escalier flottant", (v, x) => { for (let i = 0; i < 7; i++) v.fixe(x + (2 + i * 2.5) * U, 1.5 * U, 0.8 + i * 0.9, 1.8 + i * 0.9); v.fixe(x + 8 * U, U, 6, 8); v.fixe(x + 16 * U, 3 * U, 7.2, 8); return 21; }), // plafond bouché à la fin : passer sous la dernière marche
 ];
 
 const COURANT = [
