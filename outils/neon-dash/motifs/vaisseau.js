@@ -109,11 +109,12 @@ const CUBES = [
     v.fixe(x + 8 * U, U, 1.5, 2.5); v.pique(x + 8 * U, 2.5); v.pique(x + 8 * U, 1.5, true); v.scie(x + 8.5 * U, 6.5, 0.5, 3, 0, 18); // bloc hérissé + scie lente
     v.fixe(x + 13 * U, U, 0, 3); v.pique(x + 13 * U, 3); v.fixe(x + 13 * U, U, 6.5, 7.5);                       // pilier à pique + cube en lévitation
     v.fixe(x + 18 * U, U, 0, 1); v.scieH(x + 18.5 * U, 5.6, 1.2, 3, 0, 24);                                      // petit pilier + grosse scie qui va et vient
-    v.fixe(x + 23 * U, U, 3, 4); v.pique(x + 23 * U, 4); v.pique(x + 23 * U, 3, true); v.fixe(x + 23 * U, U, 6.5, 8); // bloc hérissé + pilier du plafond
+    v.fixe(x + 23 * U, U, 3, 4); v.pique(x + 23 * U, 4); v.pique(x + 23 * U, 3, true); v.fixe(x + 23 * U, U, 6.5, 8); v.boite(x + 23.5 * U, 5.75); // bloc hérissé + pilier du plafond, objet coincé entre les deux
     return 27; }),
   S("Colonnes", (v, x) => { for (let i = 0; i < 6; i++) v.fixe(x + (2 + i * 3) * U, U, i % 2 ? 3.4 : 0, i % 2 ? 8 : 4.6); return 20; }),
   S("Nuage de cubes", (v, x) => { [[2, 2], [4, 5.5], [5, 0], [6, 3.5], [7, 7], [8, 1], [9, 6.5], [11, 4], [10, 0.6], [11.5, 1.7], [12, 0], [13, 2], [14, 6], [15, 7], [16, 3.5], [17, 1.6], [18, 5.5]].forEach(([i, n]) => v.fixe(x + i * U, U, n, n + 1)); return 21; }), // cubes aussi au ras du sol et du plafond
-  S("Stalactites", (v, x) => { [[3, 4], [7, 3.2], [11, 4.5], [15, 3]].forEach(([i, b]) => { v.fixe(x + i * U, U, b, 8); v.pique(x + i * U, b, true); v.fixe(x + (i + 2) * U, U, 0, 1); v.pique(x + (i + 2) * U, 1); }); return 20; }),
+  S("Stalactites", (v, x) => { // stalactites à pique (petit pilier au sol dessous) ; entre deux, un petit bloc à pique flotte au milieu du tunnel
+    [[3, 5], [7, 4.5], [11, 5.5], [15, 4.5]].forEach(([i, b]) => { v.fixe(x + i * U, U, b, 8); v.pique(x + i * U, b, true); v.fixe(x + i * U, U, 0, 1.5); v.fixe(x + (i + 2) * U, U, 1.5, 2.5); v.pique(x + (i + 2) * U, 2.5); }); return 20; }),
   S("Grands blocs", (v, x) => { [[3, 2.5, 5.5], [10, 0, 3], [10, 5.6, 8], [17, 3.5, 8]].forEach(([i, n1, n2]) => v.fixe(x + i * U, 3 * U, n1, n2)); return 22; }), // le dernier descend du plafond
   S("Slalom", (v, x) => { [6.5, 4, 1.5, 4, 6.5, 4].forEach((n, i) => v.fixe(x + (2 + i * 3) * U, 2 * U, n - 1.2, n + 1.2)); return 21; }),
   S("Tunnel de cubes", (v, x) => { // tunnel de cubes avec des cubes dedans (en bas, en haut) ; dehors, piliers au sol et au plafond
