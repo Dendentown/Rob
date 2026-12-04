@@ -678,8 +678,11 @@
     const LASERS = [
       S("Portes laser", (v, x) => { const ph = v.a() * 6.283; [4, 15].forEach((i, q) => { v.laser(x + i * U, 0, 4, 1.4, ph + q * 1.7); v.laser(x + i * U, 4, 8, 1.4, ph + q * 1.7 + Math.PI); }); return 20; }),
       S("Lasers horizontaux", (v, x) => { v.laserH(x, 21, 3.5, 1.8, 0, { suit: true }); v.laserH(x, 21, 0.17, 1.8, 0, { toujours: true }); v.laserH(x, 21, 7.83, 1.8, 0, { toujours: true }); return 22; }),
-      S("Portes en cascade", (v, x) => { [3, 9, 15].forEach((i, q) => { v.laser(x + i * U, 0, 4, 1.4, q * 1.2); v.laser(x + i * U, 4, 8, 1.4, q * 1.2 + Math.PI); }); return 19; }),
-      S("Laser en trois", (v, x) => { [4, 13].forEach((i, q) => [0, 1, 2].forEach((t) => v.laser(x + i * U, t * 8 / 3, (t + 1) * 8 / 3, 2.1, q + t * 2.094))); return 18; }),
+      S("Anneaux piégés", (v, x) => { // 3 portes (moitiés haute et basse à tour de rôle) ; juste devant, un anneau accélérateur dans une moitié : risqué mais rapide
+        [5, 11, 17].forEach((i, q) => { v.laser(x + i * U, 0, 4, 1.4, q * 1.7); v.laser(x + i * U, 4, 8, 1.4, q * 1.7 + Math.PI); v.anneau(x + (i - 1.5) * U, q % 2 ? 2 : 6); }); return 20; }),
+      S("Anneaux contre le suiveur", (v, x) => { // laser qui suit la hauteur + anneaux en zigzag : aller d'un anneau à l'autre esquive le tir
+        v.laserH(x, 21, 4, 1.8, 0, { suit: true }); v.laserH(x, 21, 0.17, 1.8, 0, { toujours: true }); v.laserH(x, 21, 7.83, 1.8, 0, { toujours: true });
+        [[4, 6], [9, 2], [14, 6], [19, 2]].forEach(([i, n]) => v.anneau(x + i * U, n)); return 22; }),
       S("Portes et piliers", (v, x) => { [5, 14].forEach((i, q) => { v.fixe(x + (i - 2) * U, U, 0, 2); v.fixe(x + (i + 2) * U, U, 6, 8); v.laser(x + i * U, 0, 4, 1.4, q * 1.7); v.laser(x + i * U, 4, 8, 1.4, q * 1.7 + Math.PI); }); return 19; }),
       S("Deux voies", (v, x) => { // 1re porte : bas toujours allumé, haut jamais ; entre les portes, la ligne du milieu clignote ; 2e porte comme avant
         v.laserH(x, 5.5, 4, 1.8, 0, { toujours: true }); v.laserH(x + 5.5 * U, 7, 4, 1.8, 0); v.laserH(x + 12.5 * U, 7.5, 4, 1.8, 0, { toujours: true });
