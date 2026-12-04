@@ -2069,7 +2069,7 @@
   })();
   // zones tampon (passages simples qui temporisent entre les motifs) et situations spéciales gardées
   const TAMPONS = []; // (03/12/2026 : les zones tampon viennent du SET_TAMPON, placées tous les 333 blocs ; slalom retiré)
-  const ENVERS_MILIEU = 4; // à la sortie de l'envers : plafond au niveau 5, sol au niveau 4 → le cube est au milieu de l'écran
+  const ENVERS_MILIEU = 4, ENVERS_SORTIE = 1; // sortie de l'envers : sol d'arrivée au milieu de l'écran (niveau 4) ; plafond juste avant au moins au niveau 8
   const TAMPON_TOUS = 333, TAMPON_AVANCE = 40; // un passage du set tampon juste avant chaque 333e bloc (dès qu'on est à moins de 40 blocs)
   const SITUATIONS = []; // (mur-rebond → set 16, anneau retiré le 03/12/2026, portes → set 15, souterrain → set 9, zones sombres → set 10, lasers et tremplin → set 11, éboulement → set 12, effondrement → set 13, ascenseurs → set 14, deux-voies → set 7, pendules → set 1)
   let infosFaites = false;
@@ -2187,22 +2187,22 @@
       const v = vitesseBase(m.xGen);
       const ecart = Math.max(0.12 * v, (2.5 - d / 1000) * U) + m.alea() * 1.2 * U;
       if (envers) {
-        if (m.xGen >= m.enversFin && m.g !== ENVERS_MILIEU) {
-          // avant la sortie (04/12/2026) : on ramène le plafond au milieu de l'écran, marche par marche (un bloc à la fois)
-          const ng = m.g + Math.sign(ENVERS_MILIEU - m.g);
-          m.reperes.push({ x: m.xGen, g: ng, nom: "vers le milieu", inv: true });
+        if (m.xGen >= m.enversFin && m.g > ENVERS_SORTIE) {
+          // avant la sortie : si le plafond est bas, on le remonte un peu (marches d'un bloc), pour qu'un saut à l'envers
+          // ne puisse pas passer sous le sol d'arrivée
+          const ng = m.g - 1;
+          m.reperes.push({ x: m.xGen, g: ng, nom: "avant la sortie", inv: true });
           solHaut(m, m.xGen, m.xGen + 4 * U, ng); m.g = ng; m.xGen += 4 * U;
         } else if (m.xGen >= m.enversFin) {
           m.envers = 0;
-          // sortie : le cube est au milieu de l'écran (sous le plafond au niveau 5) ; le portail le remet à l'endroit
-          // et le sol (niveau 4) commence juste là : il ne tombe pas, il reste au milieu ; puis un petit plat au milieu
+          // sortie (04/12/2026) : le portail remet simplement la gravité à l'endroit (dès qu'on franchit la ligne) ; le cube
+          // retombe sur un sol au milieu de l'écran (niveau 4), 10 blocs de plat à l'endroit, puis les situations reprennent
           m.reperes.push({ x: m.xGen, g: m.g, nom: "sortie", inv: true });
-          // couloir d'un bloc de haut (plafond 5, sol 4) sur 6 blocs avant le portail : on ne peut plus sauter vers le bas,
-          // donc on franchit forcément la ligne du portail, et on est à l'endroit pour les 10 blocs de plat qui suivent
-          solHaut(m, m.xGen, m.xGen + 6 * U, m.g);
-          m.portails.push({ id: m.id++, x: m.xGen + 6 * U, haut: MIROIR - yDe(m.g), bas: yDe(m.g), grav: 1 });
-          sol(m, m.xGen, m.xGen + 16 * U, m.g);
-          m.xGen += 16 * U;
+          solHaut(m, m.xGen, m.xGen + 2 * U, m.g);
+          m.portails.push({ id: m.id++, x: m.xGen + 2 * U, haut: MIROIR - yDe(m.g), bas: yDe(ENVERS_MILIEU), grav: 1 });
+          m.g = ENVERS_MILIEU;
+          sol(m, m.xGen + 2 * U, m.xGen + 12 * U, m.g);
+          m.xGen += 12 * U;
           m.reperes.push({ x: m.xGen, g: m.g, nom: "plat" });
           sol(m, m.xGen, m.xGen + ecart, m.g);
         } else {
