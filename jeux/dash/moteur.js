@@ -715,8 +715,8 @@
         return 22; }),
       S("Fente", (v, x) => { couloir(v, x + U, [4, 4, 4, 4], 2.4, 2); couloir(v, x + 9 * U, [4, 4, 4, 4], 1.6, 2); couloir(v, x + 17 * U, [4, 4, 4, 4], 1.1, 2); return 26; }), // trois rétrécissements
       S("Créneaux", (v, x) => { for (let i = 0; i < 6; i++) { v.fixe(x + (2 + i * 3) * U, 1.5 * U, 0, i % 2 ? 1 : 3.5); v.fixe(x + (2 + i * 3) * U, 1.5 * U, i % 2 ? 4.5 : 7, 8); } return 21; }),
-      S("Escalier", (v, x) => { // monte puis descend ; dans la descente, le bas n'est pas un escalier : blocs qui alternent
-        const ch = [2.5, 2.5, 4, 4, 5.5, 5.5, 4, 4, 2.5, 2.5], alterne = [0, 0, 0, 0, 0, 0, 0.8, -0.4, 0.7, -0.3];
+      S("Escalier", (v, x) => { // en U : descend puis remonte ; dans la descente, le bas n'est pas un escalier : blocs qui alternent
+        const ch = [5.5, 5.5, 4, 4, 2.5, 2.5, 4, 4, 5.5, 5.5], alterne = [0, 0, 0.8, -0.4, 0.7, -0.3, 0, 0, 0, 0];
         ch.forEach((c, i) => { v.fixe(x + (1 + i * 2) * U, 2 * U, 0, c - 1.7 + alterne[i]); v.fixe(x + (1 + i * 2) * U, 2 * U, c + 1.7, 8); });
         return 22; }),
       S("Bifurcation", (v, x) => { couloir(v, x + U, [4, 4], 3.5, 2); v.fixe(x + 5 * U, 12 * U, 3, 5); v.fixe(x + 5 * U, 12 * U, 0, 0.6); v.fixe(x + 5 * U, 12 * U, 7.4, 8);
