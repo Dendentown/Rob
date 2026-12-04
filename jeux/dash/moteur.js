@@ -688,7 +688,10 @@
         v.laserH(x, 5.5, 4, 1.8, 0, { toujours: true }); v.laserH(x + 5.5 * U, 7, 4, 1.8, 0); v.laserH(x + 12.5 * U, 7.5, 4, 1.8, 0, { toujours: true });
         v.laser(x + 5 * U, 0, 4, 1.4, 0, { toujours: true }); v.laser(x + 12 * U, 0, 4, 1.4, 1.7); v.laser(x + 12 * U, 4, 8, 1.4, 1.7 + Math.PI); return 21; }),
       S("Double suiveur", (v, x) => { v.laserH(x, 21, 2.5, 1.8, 0, { suit: true }); v.laserH(x, 21, 5.5, 1.8, Math.PI, { suit: true, decal: 1 }); return 22; }), // deux suiveurs en quinconce : le 2e part 1 s après le 1er
-      S("Couloir de lasers", (v, x) => { v.laserH(x, 20, 1.5, 1.8, 0, { toujours: true }); v.laserH(x, 20, 6.5, 1.8, 0, { toujours: true }); [6, 13].forEach((i, q) => v.laser(x + i * U, 1.5, 6.5, 1.2, q * 1.5)); return 21; }),
+      S("Couloir de lasers", (v, x) => { // petit couloir qui rétrécit, des lasers toujours allumés le long des murs
+        const demi = (i) => 3 - i * 0.25; couloir(v, x + U, [4, 4, 4, 4, 4, 4, 4], demi, 3);
+        for (let i = 0; i < 7; i++) { const d = demi(i); v.laserH(x + (1 + i * 3) * U, 3, 4 - d + 0.17, 1.8, 0, { toujours: true }); v.laserH(x + (1 + i * 3) * U, 3, 4 + d - 0.17, 1.8, 0, { toujours: true }); }
+        return 23; }),
       S("Portes rapides", (v, x) => { [3, 8, 13, 18].forEach((i, q) => { v.laser(x + i * U, 0, 4, 0.9, q * 1.3); v.laser(x + i * U, 4, 8, 0.9, q * 1.3 + Math.PI); }); return 21; }),
       S("Escalier laser", (v, x) => { [[3, 0, 5], [8, 2, 7], [13, 3, 8], [18, 0, 5]].forEach(([i, n1, n2]) => { v.laser(x + i * U, n2, 8, 1, 0); if (n1 > 0) v.laser(x + i * U, 0, n1, 1, 0); }); return 21; }),
     ];
