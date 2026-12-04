@@ -28,7 +28,7 @@ const S = (nom, f) => ({ nom, f });
 
 const SCIES = [
   S("Scies", (v, x) => { for (let i = 0; i < 3; i++) v.scie(x + (3 + i * 4.5) * U, 4, 4 - 14 / U, 1.6 + v.a() * 0.8, v.a() * 6.283); return 16; }),
-  S("Vague de scies", (v, x) => { for (let i = 0; i < 6; i++) v.scie(x + (2 + i * 2.5) * U, 4, 3.4, 3.6, i * 0.7); return 18; }), // lente (04/12 : 1,8 → 3,6 s)
+  S("Vague de scies", (v, x) => { [2, 4.5, 7, 12, 14.5, 17].forEach((i, k) => v.scie(x + i * U, 4, 3.4, 3.6, k * 0.7)); return 20; }), // lente ; deux vagues de 3 avec un espace au milieu pour souffler
   S("Scies en quinconce", (v, x) => { for (let i = 0; i < 6; i++) v.scie(x + (2 + i * 3) * U, i % 2 ? 6 : 2, 0, 1, 0, 20); return 20; }),
   S("Scie géante", (v, x) => { v.scie(x + 8 * U, 4, 2.5, 3, 0, 42); return 16; }),
   S("Scies en duo", (v, x) => { for (let i = 0; i < 3; i++) { v.scie(x + (3 + i * 5) * U, 4, 3.2, 1.8, i * 1.2); v.scie(x + (3 + i * 5) * U, 4, 3.2, 1.8, i * 1.2 + Math.PI); } return 18; }),
