@@ -55,7 +55,6 @@ Denis visualise les motifs sur des **artefacts** (pages claude.ai) : une page pa
 | Set 15 | f6003b4c-eeb0-4045-8a8d-b47f7ce2aa16 | https://claude.ai/artifact/XNt39VUG18f3nvVrEczK5o |
 | Set 16 | 905e027f-49d0-4b18-acde-2f24cc5f2b5e | https://claude.ai/artifact/JpyJL36JoQjyARVKG7oK2m |
 | Set tampon (`motifs/set17.js`) | e4e77b2e-4958-45e9-a033-1faf01a2aba8 | https://claude.ai/artifact/VGS4KxAndT2g7UpkCjNHwd |
-<!-- Zone vaisseau (04/12/2026) : uniquement les 6 sets vaisseau (bloc SETS_VAISSEAU de moteur.js, source motifs/vaisseau.js) ; jamais deux situations du même set à la suite ; les anciens passages au hasard sont retirés. -->
 | Vaisseau V1 scies (`essai/vaisseau.js 1`) | ef38f52e-ec21-40c6-a327-2a2826e14373 | https://claude.ai/artifact/WYLH462g2f6B2LEEwXdgXk |
 | Vaisseau V2 lasers | e937ed31-f147-4179-9efd-fa5f30404e44 | https://claude.ai/artifact/VoLCS6sHUvkP2EMU1F1xDq |
 | Vaisseau V3 passage serré | 3929bae6-a31a-450c-9dee-792589501b47 | https://claude.ai/artifact/84QaJoMRDwgKyLsqsiVeuU |
@@ -89,3 +88,5 @@ Denis visualise les motifs sur des **artefacts** (pages claude.ai) : une page pa
 
 ## Fin de tâche
 Résumé court pour Denis : ce qui a changé, ce qui a été testé (avec chiffres), ce qui ne l'a pas été.
+
+- Zone vaisseau (04/12/2026) : uniquement les 6 sets vaisseau (bloc `SETS_VAISSEAU` de `moteur.js`, source `outils/neon-dash/motifs/vaisseau.js`, à recopier après chaque changement) ; jamais deux situations du même set à la suite ; plus de passages au hasard hors set.
