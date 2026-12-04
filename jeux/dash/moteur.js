@@ -2665,8 +2665,18 @@
     // le grappin ne casse rien : tout obstacle touché arrête le balancement
     const heurte = rectsDuMoment(m, j).some((r) => !r.detruit && !(r.src && r.src.detruit) && p.x + U - 3 > r.x && p.x + 3 < r.x + r.w && p.y + U - 3 > r.y && p.y + 3 < r.y + r.h);
     if (heurte) { lacher(j, ev, true); return; }
+    const xa = j.x;
     j.x = p.x; j.y = p.y;
     j.rot = c.th * s;
+    // un portail franchi en se balançant (04/12/2026) : on lâche le câble et le portail agit tout de suite (gravité, vaisseau)
+    for (const o of m.portails) {
+      if (!(xa + U / 2 < o.x && j.x + U / 2 >= o.x)) continue;
+      if (o.mode ? j.mode !== o.mode : j.grav !== o.grav) {
+        lacher(j, ev, false);
+        if (o.mode) { j.mode = o.mode; j.vy *= 0.3; } else { j.grav = o.grav; j.sol = false; }
+        j.tenu = false; ev.push("portail"); return;
+      }
+    }
   }
   // Grappin sur un adversaire (course) : on est tiré de plus en plus vite, vitesse MAXIMALE à la fin
   function tirer(j, duree) {
