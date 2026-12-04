@@ -8,6 +8,7 @@ const bout = (debut, fin) => src.slice(src.indexOf(debut), src.indexOf(fin, src.
 const fichier = `const U = 30;
 ${bout("function aides(", "\n}\n")}
 ${bout("const couloir = ", "});\n")}
+${bout("const ras = ", "} };\n")}
 const r0 = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const SITU = [${liste.map((s) => `[${JSON.stringify(s.nom)}, ${s.f.toString()}]`).join(",\n")}];
 module.exports = SITU.map(([nom, sf], i) => ({ nom, f(h, x) {

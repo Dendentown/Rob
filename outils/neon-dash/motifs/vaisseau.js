@@ -25,12 +25,14 @@ const couloir = (v, x, chemin, demi, pas) => chemin.forEach((c, i) => {
   v.fixe(x + i * pas * U, pas * U, 0, c - d); v.fixe(x + i * pas * U, pas * U, c + d, 8);
 });
 const S = (nom, f) => ({ nom, f });
+// piques tout le long du sol et du plafond, de a à b : impossible de passer collé au sol ou au plafond
+const ras = (v, x, a, b) => { for (let i = a; i < b; i++) { v.pique(x + i * U, 0); v.pique(x + i * U, 8, true); } };
 
 const SCIES = [
   S("Scies", (v, x) => { for (let i = 0; i < 3; i++) v.scie(x + (3 + i * 4.5) * U, 4, 4 - 14 / U, 1.6 + v.a() * 0.8, v.a() * 6.283); return 16; }),
-  S("Vague de scies", (v, x) => { [2, 4.5, 7, 12, 14.5, 17].forEach((i, k) => v.scie(x + i * U, 4, 3.4, 3.6, k * 0.7)); return 20; }), // lente ; deux vagues de 3 avec un espace au milieu pour souffler
+  S("Vague de scies", (v, x) => { [2, 4.5, 7, 12, 14.5, 17].forEach((i, k) => v.scie(x + i * U, 4, 3.4, 3.6, k * 0.7)); ras(v, x, 1, 19); return 20; }), // lente ; deux vagues de 3 avec un espace au milieu pour souffler
   S("Scies en quinconce", (v, x) => { for (let i = 0; i < 6; i++) v.scie(x + (2 + i * 3) * U, i % 2 ? 6 : 2, 0, 1, 0, 20); return 20; }),
-  S("Scie géante", (v, x) => { v.scie(x + 8 * U, 4, 2.5, 3, 0, 42); return 16; }),
+  S("Scie géante", (v, x) => { v.scie(x + 8 * U, 4, 2.5, 3, 0, 42); ras(v, x, 4, 13); return 16; }),
   S("Scies en duo", (v, x) => { for (let i = 0; i < 3; i++) { v.scie(x + (3 + i * 5) * U, 4, 3.2, 1.8, i * 1.2); v.scie(x + (3 + i * 5) * U, 4, 3.2, 1.8, i * 1.2 + Math.PI); } return 18; }),
   S("Scies au ras", (v, x) => { for (let i = 0; i < 8; i++) { v.scie(x + (2 + i * 2) * U, 0, 0, 1, 0, 18); v.scie(x + (2 + i * 2) * U, 8, 0, 1, 0, 18); } v.scie(x + 9 * U, 4, 2, 1.4); return 19; }),
   S("Escalier de scies", (v, x) => { for (let i = 0; i < 6; i++) v.scie(x + (2 + i * 2.5) * U, 6.5 - i * 1, 0, 1, 0, 16); v.scie(x + 9 * U, 7, 0, 1, 0, 16); return 18; }),
