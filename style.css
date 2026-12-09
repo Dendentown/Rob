@@ -150,6 +150,9 @@ body::after {
    ============================================================ */
 .entete { text-align: center; padding: clamp(10px, 3vh, 32px) 1rem clamp(6px, 1.5vh, 16px); flex: none; }
 .entete .titre { font-size: clamp(2rem, 9vh, 4.5rem); letter-spacing: 0.15em; }
+.entete { position: relative; }
+#btn-installer { position: absolute; top: 8px; right: 8px; --c: var(--rose); color: var(--rose); }
+#btn-installer[hidden] { display: none; }
 body[data-ecran="ecran-lobby"] .entete, body[data-ecran="ecran-classements"] .entete { display: none; }
 
 .ecrans {

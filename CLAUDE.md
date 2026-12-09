@@ -13,6 +13,7 @@ Réponds toujours en **français**. Guide complet : `README.md` ici, et dans le 
 ## Organisation
 - `index.html` / `app.js` / `style.css` : menu, lobby, classements. `jeux.js` : liste des jeux. `jeux/_modele/` : modèle de jeu.
 - `commun/` : `reseau.js` (Firebase, lobby), `salle.js` (chacun sa partie), `coop.js` (à deux), `scores.js`, `page.js`, `navigation.js` (◀ = écran précédent via `Navigation.precedent(f)`, bouton menu = menu des jeux).
+- Application installable : `manifest.webmanifest`, icônes `icone*.png` / `icone.svg` (borne d'arcade), `sw.js` (aucun cache, tout passe par le réseau), `commun/installer.js` (bouton `#btn-installer` du menu, visible seulement si le navigateur propose l'installation).
 - Hébergement GitHub Pages (branche `main`), Firebase seulement comme relais (`games/<CODE>`, `rob/scores/…`).
 - `outils/neon-dash/` : outils de test (motifs, simulateurs, bots, Playwright + Firebase local) — réutilisables pour tous les jeux.
 - `outils/neon-jam/` : simulations de matchs, trajectoires du disque, captures navigateur de Néon Jam.
